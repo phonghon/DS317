@@ -122,15 +122,17 @@ class Preprocessing:
         ])
         return self.numeric_array(frame), cat
 
+    def tree_array(self, numeric, cat):
+        return np.column_stack([
+            self.scaler.transform(numeric).astype(np.float32, copy=False),
+            *[np.eye(size, dtype=np.float32)[cat[:, i]]
+              for i, size in enumerate(self.cardinalities)],
+        ])
+
     def save_arrays(self, folder, numeric, cat, needs_tree, needs_dense):
         if needs_tree or needs_dense:
-            scaled = self.scaler.transform(numeric).astype(np.float32, copy=False)
-            n_num = scaled.shape[1]
-            tree_matrix = np.column_stack([
-                scaled,
-                *[np.eye(size, dtype=np.float32)[cat[:, i]]
-                  for i, size in enumerate(self.cardinalities)],
-            ])
+            n_num = numeric.shape[1]
+            tree_matrix = self.tree_array(numeric, cat)
             if needs_tree and self.imputer is None:
                 np.save(folder / "tree.npy", tree_matrix)
             if needs_dense or self.imputer is not None:

@@ -87,25 +87,22 @@ export default function OperationsPage({ overview, experiments, error }: {
 
   return (
     <>
-      <PageHeader eyebrow="Giá trị nghiệp vụ" title="Vận hành & công bằng">
-        Quy đổi điểm số mô hình sang khối lượng công việc của bộ phận rà soát, và kiểm tra mô hình có cảnh báo nhầm
-        một nhóm khách hàng nhiều hơn nhóm khác hay không.
-      </PageHeader>
+      <PageHeader title="Giám sát và công bằng" />
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Stat label="Hồ sơ tháng 7" value={int(m7.n)} hint={<>{int(m7.fraud)} gian lận ({pct(m7.fraud / m7.n, 2)})</>} />
         <Stat label="Cần rà soát" value={int(m7.alerts)} hint={<>≈ {int(Math.round(m7.alerts / 30))} hồ sơ mỗi ngày</>} />
-        <Stat label="Gian lận chặn được" value={int(m7.caught)} hint={<>bỏ sót {int(m7.missed)} hồ sơ</>} />
+        <Stat label="Gian lận phát hiện" value={int(m7.caught)} hint={<>bỏ sót {int(m7.missed)} hồ sơ</>} />
         <Stat label="Hiệu quả rà soát" value={`${num(perHundred, 0)} / 100`} hint="cảnh báo là gian lận thật" />
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
-        <Card title="Đánh đổi recall – precision (tháng 7)"
-          subtitle="Hạ ngưỡng thì bắt thêm gian lận nhưng nhiều cảnh báo nhầm hơn. Điểm đen là ngưỡng đã khóa ở tháng 6.">
+        <Card title="Precision và Recall theo ngưỡng"
+          subtitle="Điểm đen là ngưỡng đã khóa ở tháng 6. Đường cong dùng dữ liệu tháng 7.">
           <Chart option={pr} height={320} />
         </Card>
         <Card title="Tỷ lệ cảnh báo nhầm theo nhóm tuổi"
-          subtitle="FPR trên khách hàng hợp lệ của mô hình demo. Khách từ 50 tuổi bị cảnh báo nhầm nhiều hơn rõ rệt.">
+          subtitle="Tính trên hồ sơ hợp lệ trong từng nhóm tuổi.">
           <Chart option={ageChart} height={320} />
           <p className="mt-2 text-[12.5px] text-ink-2">
             Tháng 7: nhóm từ {overview.older_age} tuổi bị cảnh báo nhầm gấp{" "}
@@ -116,7 +113,7 @@ export default function OperationsPage({ overview, experiments, error }: {
 
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <Card title="Chênh lệch theo tuổi qua các kịch bản dữ liệu"
-          subtitle="FPR tháng 7, trung bình trên mọi phương pháp và seed của từng phiên bản. Không kịch bản xử lý nào xóa được chênh lệch.">
+          subtitle="FPR tháng 7, trung bình qua các phương pháp và seed trong từng phiên bản.">
           {fairChart ? <Chart option={fairChart} height={300} /> : <Loading error={error} />}
         </Card>
         <Card title="Đặc trưng quan trọng nhất" subtitle="Tỷ trọng gain của LightGBM trong mô hình demo.">

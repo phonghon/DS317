@@ -40,7 +40,7 @@ export type Experiments = {
 };
 export type CsvResult = {
   threshold: number;
-  summary: { n: number; alerts: number; fraud?: number; caught?: number; false_alerts?: number };
+  summary: { n: number; alerts: number; fraud?: number; caught?: number; false_alerts?: number; enqueued?: number };
   rows: (Prediction & { id: string; label: number | null })[];
 };
 
@@ -61,10 +61,10 @@ export const api = {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ records }),
     }),
-  predictCsv: (file: File) => {
+  predictCsv: (file: File, enqueue = false) => {
     const form = new FormData();
     form.append("file", file);
-    return request<CsvResult>("/predict-csv", { method: "POST", body: form });
+    return request<CsvResult>(`/predict-csv?enqueue=${enqueue}`, { method: "POST", body: form });
   },
 };
 
@@ -76,18 +76,20 @@ export type CaseSummary = {
   id: string; submitted_at: string; probability: number; risk_ratio: number; level: Level;
   age: number; source: string; device_os: string; payment_type: string; reasons: string[];
   decision: DecisionRecord | null;
+  registration?: Record<string, string>; threshold?: number; alert?: boolean;
 };
 export type CaseDetail = CaseSummary & {
-  drivers: Driver[]; record: Record<string, string | number | null>; label: number;
+  origins?: Record<string, string>;
+  drivers: Driver[]; record: Record<string, string | number | null>; label: number | null;
 };
 export type Queue = {
   threshold: number; default_threshold: number;
-  day: { n: number; flagged: number; decided: number; pending: number; by_action: Record<Action, number> };
+  day: { n: number; flagged: number; decided: number; pending: number; received: number; by_action: Record<Action, number> };
   cases: CaseSummary[];
 };
 export type CurvePoint = { threshold: number; alert_rate: number; recall: number; fpr: number; precision: number };
 export type ThresholdCurve = {
-  default_threshold: number; max_fpr: number; daily_applications: number; curve: CurvePoint[];
+  default_threshold: number; max_fpr: number; daily_applications: number; prevalence: number; curve: CurvePoint[];
 };
 
 const json = (body: unknown): RequestInit => ({
@@ -98,8 +100,8 @@ export const review = {
   queue: (threshold?: number) => request<Queue>(`/review/queue${threshold ? `?threshold=${threshold}` : ""}`),
   case: (id: string, threshold?: number) =>
     request<CaseDetail>(`/review/case/${id}${threshold ? `?threshold=${threshold}` : ""}`),
-  decide: (id: string, action: Action | null, note = "") =>
-    request<{ ok: boolean; decision: DecisionRecord | null }>(`/review/case/${id}/decision`, json({ action, note })),
+  decide: (id: string, action: Action | null, note = "", threshold?: number) =>
+    request<{ ok: boolean; decision: DecisionRecord | null }>(`/review/case/${id}/decision`, json({ action, note, threshold })),
   reset: () => request<{ ok: boolean }>("/review/reset", { method: "POST" }),
   curve: () => request<ThresholdCurve>("/review/threshold-curve"),
 };

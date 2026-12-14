@@ -31,6 +31,23 @@ export const FEATURE_LABELS: Record<string, string> = {
   device_fraud_count: "Số lần gian lận của thiết bị",
 };
 
+export const BAF_DATASHEET = "https://raw.githubusercontent.com/feedzai/bank-account-fraud/main/documents/datasheet.pdf#page=2";
+
+const anonymizedFields = new Set(["housing_status", "payment_type", "employment_status"]);
+
+const publicCategories: Record<string, Record<string, string>> = {
+  source: { INTERNET: "Trình duyệt", TELEAPP: "Ứng dụng" },
+  device_os: { windows: "Windows", macintosh: "macOS", linux: "Linux", x11: "X11", other: "Khác" },
+};
+
+export function isAnonymizedCategory(feature: string) {
+  return anonymizedFields.has(feature);
+}
+
+export function categoryLabel(feature: string, value: string) {
+  return publicCategories[feature]?.[value] ?? (isAnonymizedCategory(feature) && /^[A-Z]{2}$/.test(value) ? "Mã " + value : value);
+}
+
 export const FIELD_GROUPS: { title: string; fields: string[] }[] = [
   { title: "Khách hàng", fields: ["customer_age", "income", "employment_status", "housing_status",
     "credit_risk_score", "proposed_credit_limit", "has_other_cards"] },

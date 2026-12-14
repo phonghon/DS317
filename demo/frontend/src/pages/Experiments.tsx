@@ -135,9 +135,8 @@ export default function ExperimentsPage({ data, error }: { data: Experiments | n
 
   return (
     <>
-      <PageHeader eyebrow="Kết quả thực nghiệm" title="Kịch bản xử lý × phương pháp">
-        Mỗi phiên bản dữ liệu là một tổ hợp kịch bản xử lý giá trị thiếu và mất cân bằng lớp. 22 phương pháp được chạy
-        trên từng phiên bản (3 seed) để trả lời: phương pháp nào phù hợp với phiên bản dữ liệu nào?
+      <PageHeader title="Kết quả thực nghiệm">
+        22 phương pháp trên 6 phiên bản dữ liệu. Mỗi cấu hình chạy với 3 seed.
       </PageHeader>
 
       <div className="mb-6 flex flex-wrap items-center gap-3">

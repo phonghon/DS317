@@ -10,6 +10,8 @@ export default function ThresholdPage() {
   const [data, setData] = useState<ThresholdCurve | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
+  const [missCost, setMissCost] = useState(5_000_000);
+  const [reviewCost, setReviewCost] = useState(50_000);
   const [saved, setSaved] = useState(storedThreshold);
 
   useEffect(() => {
@@ -25,6 +27,9 @@ export default function ThresholdPage() {
 
   const p = data.curve[index];
   const perDay = Math.round(p.alert_rate * data.daily_applications);
+  const caught = Math.round(data.prevalence * data.daily_applications * p.recall);
+  const missed = Math.round(data.prevalence * data.daily_applications * (1 - p.recall));
+  const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
   const tooLoose = p.fpr > data.max_fpr;
   const isDefault = index === nearest(data, data.default_threshold);
   const active = saved ?? data.default_threshold;
@@ -78,6 +83,19 @@ export default function ThresholdPage() {
             </span>
           )}
         </div>
+      </section>
+      <section className="rounded-2xl bg-surface p-6 ring-1 ring-black/[0.06]">
+        <h2 className="font-semibold">Chi phí và giá trị nghiệp vụ ước tính mỗi ngày</h2>
+        <div className="table-tools">
+          <label>Thiệt hại mỗi vụ <input type="number" min={0} value={missCost} onChange={e => setMissCost(Math.max(0, Number(e.target.value)))} /></label>
+          <label>Chi phí rà soát mỗi hồ sơ <input type="number" min={0} value={reviewCost} onChange={e => setReviewCost(Math.max(0, Number(e.target.value)))} /></label>
+        </div>
+        <dl className="quality-list">
+          <dt>Rà soát</dt><dd>{money.format(perDay * reviewCost)}</dd>
+          <dt>Gian lận bỏ sót</dt><dd>{money.format(missed * missCost)}</dd>
+          <dt>Giá trị ước tính</dt><dd>{money.format(caught * missCost - perDay * reviewCost)}</dd>
+        </dl>
+        <p className="mt-3 text-sm">Giả định do người dùng nhập. Giá trị bằng số vụ phát hiện × thiệt hại mỗi vụ, trừ số hồ sơ rà soát × chi phí mỗi hồ sơ.</p>
       </section>
 
       <section className="rounded-2xl bg-surface p-6 ring-1 ring-black/[0.06]">

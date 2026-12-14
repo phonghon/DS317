@@ -1,0 +1,189 @@
+{
+  "standard": [
+    {
+      "id": "s1",
+      "label": "Email có tên tương ứng, cư trú ổn định",
+      "name": "Nguyễn Minh An",
+      "birth": "1990-05-12",
+      "email": "nguyenminhan@hopthu.example",
+      "province": "TP. Hồ Chí Minh",
+      "employment": "CA",
+      "housing": "BB",
+      "income": 15000000,
+      "months_here": 58,
+      "bank_months": 24,
+      "signals": {}
+    },
+    {
+      "id": "s2",
+      "label": "Khách hàng mới chuyển nơi ở",
+      "name": "Lê Ngọc Hân",
+      "birth": "1998-10-24",
+      "email": "lengochan@thugui.example",
+      "province": "Đà Nẵng",
+      "employment": "CA",
+      "housing": "BA",
+      "income": 12000000,
+      "months_here": 3,
+      "bank_months": 19,
+      "signals": {}
+    },
+    {
+      "id": "s3",
+      "label": "Sinh viên mới bắt đầu dùng ngân hàng",
+      "name": "Trần Hải Nam",
+      "birth": "2005-03-08",
+      "email": "tranhainam@hocvien.example",
+      "province": "Cần Thơ",
+      "employment": "CD",
+      "housing": "BC",
+      "income": 2800000,
+      "months_here": 33,
+      "bank_months": 3,
+      "signals": {}
+    },
+    {
+      "id": "s4",
+      "label": "Người bán hàng tự do có lịch sử ngân hàng",
+      "name": "Võ Mai Linh",
+      "birth": "1985-11-27",
+      "email": "vomainlinh@thugui.example",
+      "province": "Hà Nội",
+      "employment": "CB",
+      "housing": "BE",
+      "income": 24000000,
+      "months_here": 76,
+      "bank_months": 32,
+      "signals": {}
+    }
+  ],
+  "attention": [
+    {
+      "id": "a1",
+      "label": "Email ít trùng tên, cần đối chiếu liên hệ",
+      "name": "Phạm Quốc Huy",
+      "birth": "1991-04-05",
+      "email": "nhomx@hopthu.example",
+      "province": "Hải Phòng",
+      "employment": "CB",
+      "housing": "BC",
+      "income": 17500000,
+      "months_here": 28,
+      "bank_months": 14,
+      "signals": {}
+    },
+    {
+      "id": "a2",
+      "label": "Số di động chưa xác minh được trong mô phỏng",
+      "name": "Đỗ Khánh Ngọc",
+      "birth": "1996-03-22",
+      "email": "dokhanhngoc@thugui.example",
+      "province": "Huế",
+      "employment": "CA",
+      "housing": "BB",
+      "income": 12500000,
+      "months_here": 44,
+      "bank_months": 20,
+      "signals": {
+        "phone_mobile_valid": 0
+      }
+    },
+    {
+      "id": "a3",
+      "label": "Thiết bị từng dùng hai email trong 8 tuần",
+      "name": "Lâm Tú Anh",
+      "birth": "1999-02-13",
+      "email": "lamtuanh@hopthu.example",
+      "province": "Biên Hòa",
+      "employment": "CA",
+      "housing": "BA",
+      "income": 13500000,
+      "months_here": 8,
+      "bank_months": 10,
+      "signals": {
+        "device_distinct_emails_8w": 2
+      }
+    },
+    {
+      "id": "a4",
+      "label": "Chưa có thông tin lịch sử ngân hàng",
+      "name": "Vũ Thanh Phúc",
+      "birth": "1989-05-16",
+      "email": "vuthanhphuc@thugui.example",
+      "province": "Nha Trang",
+      "employment": "CA",
+      "housing": "BD",
+      "income": 11000000,
+      "months_here": 15,
+      "bank_months": null,
+      "signals": {}
+    }
+  ],
+  "unusual": [
+    {
+      "id": "u1",
+      "label": "Tên và email ít trùng, số di động chưa xác minh được",
+      "name": "Nguyễn Minh An",
+      "birth": "1990-05-12",
+      "email": "mz79@hopthu.example",
+      "province": "TP. Hồ Chí Minh",
+      "employment": "CC",
+      "housing": "BA",
+      "income": 3500000,
+      "months_here": 0,
+      "bank_months": null,
+      "signals": {
+        "phone_mobile_valid": 0
+      }
+    },
+    {
+      "id": "u2",
+      "label": "Thiết bị từng dùng hai email, số di động chưa xác minh được",
+      "name": "Bùi Thu Trang",
+      "birth": "1993-07-14",
+      "email": "xv84@hopthu.example",
+      "province": "Đà Nẵng",
+      "employment": "CB",
+      "housing": "BA",
+      "income": 9000000,
+      "months_here": 1,
+      "bank_months": 3,
+      "signals": {
+        "device_distinct_emails_8w": 2,
+        "phone_mobile_valid": 0
+      }
+    },
+    {
+      "id": "u3",
+      "label": "Email ít trùng tên và thiết bị dùng chung",
+      "name": "Phan Đức Hải",
+      "birth": "1994-11-09",
+      "email": "zc72@thugui.example",
+      "province": "Hà Nội",
+      "employment": "CA",
+      "housing": "BA",
+      "income": 14000000,
+      "months_here": 2,
+      "bank_months": 8,
+      "signals": {
+        "device_distinct_emails_8w": 2
+      }
+    },
+    {
+      "id": "u4",
+      "label": "Email ít trùng tên, lịch sử ngân hàng chưa khai",
+      "name": "Hồ Minh Thư",
+      "birth": "1997-05-26",
+      "email": "wy41@hopthu.example",
+      "province": "Cần Thơ",
+      "employment": "CA",
+      "housing": "BC",
+      "income": 16500000,
+      "months_here": 5,
+      "bank_months": null,
+      "signals": {
+        "phone_mobile_valid": 0
+      }
+    }
+  ]
+}

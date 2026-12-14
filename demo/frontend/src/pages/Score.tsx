@@ -1,8 +1,9 @@
+import { downloadCsv } from "./Analytics";
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, Download, FileUp, Shuffle } from "lucide-react";
 import { api, type CsvResult, type Field, type Overview, type Prediction, type Sample } from "../api";
 import { Card, Chart, DIVERGING, INK, Loading, Segmented, Select, axisStyle } from "../components/ui";
-import { FIELD_GROUPS, int, label, num, pct } from "../labels";
+import { BAF_DATASHEET, categoryLabel, FIELD_GROUPS, int, isAnonymizedCategory, label, num, pct } from "../labels";
 import { PageHeader } from "../components/ui";
 
 type Values = Record<string, string | number>;
@@ -15,10 +16,7 @@ export default function ScorePage({ overview }: { overview: Overview | null }) {
   const [mode, setMode] = useState<"single" | "csv">("single");
   return (
     <>
-      <PageHeader eyebrow="Demo sản phẩm" title="Chấm điểm hồ sơ">
-        Nhập một hồ sơ hoặc tải lên danh sách hồ sơ. Mô hình trả về xác suất gian lận, quyết định cảnh báo theo
-        ngưỡng đã khóa ở tháng 6, và những đặc trưng đẩy điểm rủi ro lên hoặc xuống.
-      </PageHeader>
+      <PageHeader title="Chấm điểm kỹ thuật và CSV" />
       <div className="mb-5">
         <Segmented value={mode} onChange={setMode}
           options={[{ value: "single", label: "Một hồ sơ" }, { value: "csv", label: "Tải lên CSV" }]} />
@@ -36,6 +34,7 @@ function Single({ overview }: { overview: Overview | null }) {
   const [values, setValues] = useState<Values>({});
   const [edited, setEdited] = useState(false);
   const [result, setResult] = useState<Prediction | null>(null);
+  const [baseline, setBaseline] = useState<Prediction | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -54,7 +53,11 @@ function Single({ overview }: { overview: Overview | null }) {
 
   async function run(v: Values) {
     setBusy(true); setError(null);
-    try { setResult((await api.predict([v])).results[0]); }
+    try {
+      const next = (await api.predict([v])).results[0];
+      setResult(next);
+      if (!edited || v !== values) setBaseline(next);
+    }
     catch (e) { setError((e as Error).message); setResult(null); }
     finally { setBusy(false); }
   }
@@ -72,7 +75,8 @@ function Single({ overview }: { overview: Overview | null }) {
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-6">
-        <Card title="Chọn hồ sơ mẫu" subtitle="300 hồ sơ thật của tháng 7 (mô hình chưa từng thấy), kèm nhãn thật để đối chiếu.">
+        <Card title="Chọn hồ sơ mẫu" subtitle="300 hồ sơ mẫu từ BAF Base tháng 7, kèm nhãn để đối chiếu.">
+
           <div className="flex flex-wrap items-center gap-3">
             <Segmented value={filter} onChange={setFilter} options={[
               { value: "all", label: "Tất cả" }, { value: "fraud", label: "Gian lận" }, { value: "legit", label: "Hợp lệ" }]} />
@@ -92,7 +96,7 @@ function Single({ overview }: { overview: Overview | null }) {
         </Card>
 
         <Card title="Thông tin hồ sơ"
-          subtitle="Sửa bất kỳ trường nào rồi bấm Chấm điểm để xem điểm rủi ro thay đổi. Giá trị −1 nghĩa là không có thông tin."
+          subtitle="Sửa giá trị rồi chấm lại. −1 là mã dữ liệu thiếu."
           action={
             <button onClick={() => run(values)} disabled={busy}
               className="shrink-0 whitespace-nowrap rounded-lg bg-brand px-4 py-2 text-[13.5px] font-semibold text-white hover:bg-[#1757ac] disabled:opacity-60">
@@ -117,6 +121,9 @@ function Single({ overview }: { overview: Overview | null }) {
       <div className="space-y-6 xl:sticky xl:top-6">
         <ResultCard result={result} threshold={overview?.threshold} error={error}
           truth={selected && !edited ? selected.fraud_bool : null} />
+        {result && baseline && edited && <Card title="So sánh với hồ sơ ban đầu">
+          <p>{pct(baseline.probability, 2)} → {pct(result.probability, 2)} · chênh {((result.probability - baseline.probability) * 100).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} điểm phần trăm</p>
+        </Card>}
         {result && <Drivers result={result} />}
       </div>
     </div>
@@ -129,7 +136,7 @@ function FieldInput({ field, value, onChange }: { field: Field; value: string | 
   if (field.type === "categorical") {
     input = (
       <select className={common} value={String(value ?? field.default)} onChange={(e) => onChange(e.target.value)}>
-        {field.options.map((o) => <option key={o} value={o}>{o}</option>)}
+        {field.options.map((o) => <option key={o} value={o}>{categoryLabel(field.name, o)}</option>)}
       </select>
     );
   } else if (field.type === "integer" && field.min === 0 && field.max === 1) {
@@ -151,6 +158,9 @@ function FieldInput({ field, value, onChange }: { field: Field; value: string | 
     <label className="block text-[12.5px] text-ink-2">
       {label(field.name)}
       {input}
+      {isAnonymizedCategory(field.name) && <small className="mt-1 block text-xs text-ink-2">
+        Feedzai ẩn danh các nhóm và không công bố bảng giải mã. <a href={BAF_DATASHEET} target="_blank" rel="noreferrer" className="underline">Tài liệu BAF</a>
+      </small>}
     </label>
   );
 }
@@ -241,38 +251,51 @@ function Batch() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function upload(file: File) {
+  const [file, setFile] = useState<File>();
+  const [preview, setPreview] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [ascending, setAscending] = useState(false);
+  const [page, setPage] = useState(0);
+  async function selectFile(next: File) {
+    setFile(undefined); setResult(null); setPreview(""); setError(null); setPage(0);
+    if (next.size > 20 * 1024 * 1024) { setError("Tệp tối đa 20 MB."); return; }
+    const text = await next.slice(0, 4096).text();
+    setPreview(text.split(/\r?\n/).slice(0, 4).join("\n"));
+    setFile(next);
+  }
+  async function upload(enqueue = false) {
+    if (!file) return;
     setBusy(true); setError(null);
-    try { setResult(await api.predictCsv(file)); } catch (e) { setError((e as Error).message); }
+    try { setResult(await api.predictCsv(file, enqueue)); } catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
   }
   async function downloadTemplate() {
-    const rows = (await api.samples()).rows;
-    const cols = Object.keys(rows[0]);
-    const csv = [cols.join(","), ...rows.map((r) => cols.map((c) => r[c]).join(","))].join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    a.download = "ho_so_mau_thang7.csv"; a.click();
+    try { downloadCsv("ho_so_mau_thang7.csv", (await api.samples()).rows); }
+    catch (e) { setError((e as Error).message); }
   }
-  const sorted = result ? [...result.rows].sort((a, b) => b.probability - a.probability) : [];
+  const sorted = result ? result.rows
+    .filter(row => filter === "all" || row.alert === (filter === "alert"))
+    .sort((a, b) => (ascending ? 1 : -1) * (a.probability - b.probability)) : [];
   const s = result?.summary;
 
   return (
     <div className="space-y-6">
       <Card title="Tải lên danh sách hồ sơ"
         subtitle="CSV có đủ 30 cột đặc trưng của BAF (tối đa 5.000 dòng). Cột application_id và fraud_bool là tùy chọn – nếu có nhãn, demo sẽ tính số gian lận bắt được.">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) void selectFile(f); }}>
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-brand px-4 py-2 text-[13.5px] font-semibold text-white hover:bg-[#1757ac]">
-            <FileUp size={16} /> {busy ? "Đang chấm…" : "Chọn file CSV"}
+            <FileUp size={16} /> {busy ? "Đang chấm…" : "Chọn hoặc thả tệp CSV"}
             <input type="file" accept=".csv" className="hidden"
-              onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ""; }} />
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) void selectFile(f); e.target.value = ""; }} />
           </label>
           <button onClick={downloadTemplate}
             className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-medium text-brand ring-1 ring-brand/30 hover:bg-brand-soft">
             <Download size={15} /> Tải file mẫu (300 hồ sơ tháng 7)
           </button>
         </div>
-        {error && <p className="mt-3 text-[13px] text-critical-ink">{error}</p>}
+        {file && <div className="mt-3"><p>{file.name}</p><pre className="table-wrap text-xs">{preview}</pre>
+          <button className="primary-button mt-3" disabled={busy} onClick={() => void upload()}>Chấm tệp CSV</button></div>}
+        {error && <p role="alert" className="mt-3 text-[13px] text-critical-ink">{error}</p>}
       </Card>
 
       {result && s && (
@@ -284,6 +307,12 @@ function Batch() {
             {s.false_alerts !== undefined && <Mini label="Cảnh báo nhầm" value={int(s.false_alerts)} />}
           </div>
           <Card title="Danh sách ưu tiên rà soát" subtitle="Sắp theo xác suất gian lận giảm dần.">
+            <div className="table-tools"><select aria-label="Lọc kết quả" value={filter} onChange={e => { setFilter(e.target.value); setPage(0); }}>
+              <option value="all">Tất cả</option><option value="alert">Có cảnh báo</option><option value="safe">Dưới ngưỡng</option></select>
+              <button onClick={() => setAscending(!ascending)}>Đảo thứ tự điểm</button>
+              <button onClick={() => downloadCsv("ket_qua_cham_diem.csv", sorted.map(r => ({ id: r.id, probability: r.probability, alert: r.alert, label: r.label })))}>Xuất CSV</button>
+              <button disabled={busy || !s.alerts || s.enqueued !== undefined} onClick={() => void upload(true)}>{s.enqueued === undefined ? "Chuyển cảnh báo vào hàng đợi" : "Đã chuyển " + s.enqueued + " hồ sơ"}</button>
+            </div>
             <div className="max-h-[520px] overflow-auto rounded-lg ring-1 ring-black/[0.06]">
               <table className="w-full text-[13px]">
                 <thead className="sticky top-0 bg-page text-left text-[12px] text-ink-2">
@@ -296,8 +325,8 @@ function Batch() {
                   </tr>
                 </thead>
                 <tbody className="tabular">
-                  {sorted.map((r) => (
-                    <tr key={r.id} className="border-t border-line">
+                  {sorted.slice(page * 20, (page + 1) * 20).map((r, i) => (
+                    <tr key={r.id + i} className="border-t border-line">
                       <td className="px-3 py-2 font-medium">{r.id}</td>
                       <td className="px-3 py-2 text-right">{pct(r.probability, 2)}</td>
                       <td className="px-3 py-2">
@@ -314,6 +343,7 @@ function Batch() {
                 </tbody>
               </table>
             </div>
+            <div className="table-tools"><button disabled={page === 0} onClick={() => setPage(page - 1)}>Trước</button><button disabled={(page + 1) * 20 >= sorted.length} onClick={() => setPage(page + 1)}>Sau</button></div>
           </Card>
         </>
       )}

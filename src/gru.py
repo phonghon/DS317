@@ -1743,8 +1743,6 @@ def research_fit_xgboost(study, recipe, seed, folder):
 
 
 def research_fit_lgbm(study, recipe, seed, folder):
-    import lightgbm as lgb
-
     weights = (
         np.load(study.output / "auxiliary/weights.npy")
         if recipe["method"].endswith("weighted")
@@ -1754,33 +1752,11 @@ def research_fit_lgbm(study, recipe, seed, folder):
         weights = np.asarray(study.counts.sum() / (2 * study.counts))[
             study.train_rows["y"]
         ]
-    model = lgb.LGBMClassifier(
-        n_estimators=study.config.tree_rounds,
-        num_leaves=recipe["leaves"],
-        learning_rate=0.05,
-        min_child_samples=100,
-        reg_lambda=1.0,
-        subsample=0.9,
-        subsample_freq=1,
-        colsample_bytree=0.9,
-        n_jobs=study.config.threads,
-        random_state=seed,
-        verbosity=-1,
-        metric="None",
-        deterministic=True,
-        force_col_wise=True,
-    )
-
-    def metric(labels, scores):
-        return "unweighted_AP", average_precision_score(labels, scores), True
-
-    model.fit(
-        study.feature("train"),
-        study.train_rows["y"],
-        sample_weight=weights,
-        eval_set=[(study.feature("validation"), study.validation_rows["y"])],
-        eval_metric=metric,
-        callbacks=[lgb.early_stopping(30, first_metric_only=True, verbose=False)],
+    model = baf.fit_research_lightgbm(
+        study.feature("train"), study.train_rows["y"],
+        study.feature("validation"), study.validation_rows["y"],
+        weights=weights, leaves=recipe["leaves"], seed=seed,
+        threads=study.config.threads, rounds=study.config.tree_rounds,
     )
     model.booster_.save_model(
         str(folder / "model.txt"), num_iteration=model.best_iteration_

@@ -2212,3 +2212,37 @@ def export_weighting_proof(output, proof_root):
     print(stdout.getvalue())
     print("Proof ZIP:", archive)
     return archive
+
+
+def fit_research_lightgbm(train, train_labels, validation, validation_labels, *, weights, leaves, seed, threads, rounds):
+    import lightgbm as lgb
+
+    model = lgb.LGBMClassifier(
+        n_estimators=rounds,
+        num_leaves=leaves,
+        learning_rate=0.05,
+        min_child_samples=100,
+        reg_lambda=1.0,
+        subsample=0.9,
+        subsample_freq=1,
+        colsample_bytree=0.9,
+        n_jobs=threads,
+        random_state=seed,
+        verbosity=-1,
+        metric="None",
+        deterministic=True,
+        force_col_wise=True,
+    )
+
+    def metric(labels, scores):
+        return "unweighted_AP", average_precision_score(labels, scores), True
+
+    model.fit(
+        train,
+        train_labels,
+        sample_weight=weights,
+        eval_set=[(validation, validation_labels)],
+        eval_metric=metric,
+        callbacks=[lgb.early_stopping(30, first_metric_only=True, verbose=False)],
+    )
+    return model

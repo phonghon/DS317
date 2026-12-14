@@ -1,0 +1,44 @@
+{
+  "employment": {
+    "CA": "Nhân viên hưởng lương",
+    "CB": "Kinh doanh tự do",
+    "CC": "Chưa có việc làm",
+    "CD": "Sinh viên",
+    "CE": "Nội trợ",
+    "CF": "Đã nghỉ hưu",
+    "CG": "Khác"
+  },
+  "housing": {
+    "BA": "Thuê nhà",
+    "BB": "Sở hữu nhà",
+    "BC": "Sống cùng gia đình",
+    "BD": "Nhà ở tập thể",
+    "BE": "Nhà đang trả góp",
+    "BF": "Nhà ở tạm thời",
+    "BG": "Khác"
+  },
+  "income_limits": [
+    4000000,
+    6000000,
+    8000000,
+    10000000,
+    13000000,
+    17000000,
+    23000000,
+    35000000
+  ],
+  "scenarios": {
+    "standard": {
+      "label": "Khách hàng thông thường",
+      "quantile": 0.25
+    },
+    "attention": {
+      "label": "Hồ sơ cần chú ý",
+      "quantile": 0.94
+    },
+    "unusual": {
+      "label": "Nhiều tín hiệu bất thường",
+      "quantile": 1
+    }
+  }
+}
