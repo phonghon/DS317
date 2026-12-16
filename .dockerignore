@@ -1,0 +1,13 @@
+# Only what demo/Dockerfile copies; everything else stays out of the build context.
+*
+!src/
+!supplement/
+!results/report/data_versions/bi_metrics.csv
+!data/raw/Base.csv
+!demo/backend/
+!demo/data/
+!demo/frontend/
+demo/backend/artifacts/
+demo/frontend/node_modules/
+demo/frontend/dist/
+**/__pycache__/

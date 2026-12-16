@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Trophy } from "lucide-react";
 import type { ExperimentRow, Experiments } from "../api";
-import { Card, Chart, DIVERGING, INK, Loading, SEQ_BLUE, Segmented, Select, axisStyle } from "../components/ui";
+import { Card, Chart, DIVERGING, ExportButton, INK, Loading, SEQ_BLUE, Segmented, Select, SortTh, axisStyle, downloadCsv, sortBy, type Sort } from "../components/ui";
 import { METRICS, methodLabel, num, pct } from "../labels";
 import { PageHeader } from "../components/ui";
 
@@ -30,6 +30,7 @@ export default function ExperimentsPage({ data, error }: { data: Experiments | n
   const [month, setMonth] = useState<"7" | "6">("7");
   const [metricKey, setMetricKey] = useState("ap");
   const [pairIndex, setPairIndex] = useState(0);
+  const [sort, setSort] = useState<Sort>({ key: "family", dir: 1 });
 
   const metric = METRICS.find((m) => m.key === metricKey)!;
   const fmt = (x: number) => (metric.format === "pct" ? pct(x) : num(x));
@@ -100,6 +101,22 @@ export default function ExperimentsPage({ data, error }: { data: Experiments | n
       },
       emphasis: { itemStyle: { borderColor: INK.primary, borderWidth: 1.5 } },
     }],
+  };
+
+  const tableRows = sortBy(methods, sort, {
+    method: (m) => methodLabel(m),
+    family: (m) => SUITE_ORDER.indexOf(suiteOf.get(m)!),
+    ...Object.fromEntries(versions.map((v) => [v, (m: string) => cells.get(`${m}|${v}`)?.mean])),
+  });
+  const exportTable = () => downloadCsv(`ket_qua_${metricKey}_thang${month}.csv`,
+    ["Phương pháp", "Mã phương pháp", "Họ", ...versions.flatMap((v) => [`${v} trung bình`, `${v} độ lệch seed`, `${v} số seed`])],
+    tableRows.map((m) => [methodLabel(m), m, data.suites[suiteOf.get(m)!], ...versions.flatMap((v): (number | null)[] => {
+      const c = cells.get(`${m}|${v}`);
+      return c ? [c.mean, c.sd, c.n] : [null, null, null];
+    })]));
+  const exportRaw = () => {
+    const cols = Object.keys(data.rows[0] ?? {}) as (keyof (typeof data.rows)[number])[];
+    downloadCsv("ket_qua_theo_seed_V1-V6.csv", cols as string[], data.rows.map((r) => cols.map((c) => r[c])));
   };
 
   const pair = data.pairs[pairIndex];
@@ -201,15 +218,24 @@ export default function ExperimentsPage({ data, error }: { data: Experiments | n
         )}
       </Card>
 
-      <Card className="mt-6" title="Bảng số liệu" subtitle="Cùng dữ liệu với heatmap, dạng bảng để tra cứu.">
+      <Card className="mt-6" title="Bảng số liệu"
+        subtitle={<>{metric.label} trung bình 3 seed · tháng {month}. Bấm tiêu đề cột để sắp xếp.</>}
+        action={<div className="flex flex-wrap gap-2">
+          <ExportButton onClick={exportTable}>Xuất bảng này</ExportButton>
+          <ExportButton onClick={exportRaw}>Xuất toàn bộ theo seed</ExportButton>
+        </div>}>
         <div className="overflow-auto">
           <table className="w-full text-[12.5px] tabular">
-            <thead className="text-left text-ink-2">
-              <tr><th className="py-2 pr-3 font-medium">Phương pháp</th><th className="py-2 pr-3 font-medium">Họ</th>
-                {versions.map((v) => <th key={v} className="py-2 pr-3 text-right font-medium">{v}</th>)}</tr>
+            <thead className="text-ink-2">
+              <tr>
+                <SortTh label="Phương pháp" sortKey="method" sort={sort} onSort={setSort} defaultDir={1} className="py-2 pr-3" />
+                <SortTh label="Họ" sortKey="family" sort={sort} onSort={setSort} defaultDir={1} className="py-2 pr-3" />
+                {versions.map((v) => <SortTh key={v} label={v} sortKey={v} sort={sort} onSort={setSort} align="right"
+                  defaultDir={metric.higherBetter ? -1 : 1} className="py-2 pr-3" />)}
+              </tr>
             </thead>
             <tbody>
-              {methods.map((m) => (
+              {tableRows.map((m) => (
                 <tr key={m} className="border-t border-line">
                   <td className="py-1.5 pr-3 font-medium">{methodLabel(m)}</td>
                   <td className="py-1.5 pr-3 text-ink-2">{data.suites[suiteOf.get(m)!]}</td>

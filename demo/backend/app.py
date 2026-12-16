@@ -22,6 +22,7 @@ import threading
 from datetime import datetime
 from pathlib import Path
 
+import joblib
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
@@ -31,9 +32,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-import baf  # noqa: E402
+sys.path.insert(0, str(HERE))
+import pipeline  # noqa: E402  (adds src/ and supplement/ to sys.path)
+from pipeline import baf  # noqa: E402
 
 ARTIFACTS = HERE / "artifacts"
 METRICS_DIR = Path(os.environ.get("BI_METRICS_DIR", HERE.parent / "data" / "bi_metrics"))
@@ -61,16 +62,19 @@ SUITE_LABELS = {
 
 
 def load_artifacts():
-    if not (ARTIFACTS / "model.txt").is_file():
+    if not (ARTIFACTS / "encoder.joblib").is_file():
         raise RuntimeError("Chưa có mô hình. Chạy: python demo/backend/train_model.py --data <Base.csv>")
     meta = json.loads((ARTIFACTS / "meta.json").read_text(encoding="utf-8"))
     booster = lgb.Booster(model_str=(ARTIFACTS / "model.txt").read_text(encoding="utf-8"))
+    encoder = joblib.load(ARTIFACTS / "encoder.joblib")
     samples = pd.read_csv(ARTIFACTS / "samples.csv")
-    return meta, booster, samples
+    return meta, booster, encoder, samples
 
 
-META, BOOSTER, SAMPLES = load_artifacts()
+META, BOOSTER, ENCODER, SAMPLES = load_artifacts()
 FEATURES = META["feature_order"]
+# SHAP is computed per matrix column (scaled numerics + one-hot blocks); sum it back per input field.
+OWNER_INDEX = pd.Index(FEATURES).get_indexer(pipeline.column_owners(ENCODER))
 SCHEMA = {f["name"]: f for f in META["schema"]}
 
 app = FastAPI(title="BAF Fraud Demo – Nhóm 7 DS317")
@@ -94,23 +98,26 @@ def prepare(records: list[dict]) -> pd.DataFrame:
         unknown = set(features[column].dropna()) - set(values)
         if unknown:
             raise HTTPException(422, f"{column}: giá trị lạ {sorted(unknown)}")
-        features[column] = features[column].astype(pd.CategoricalDtype(categories=values))
     return features
 
 
 def score(records: list[dict], top_k: int = 6) -> list[dict]:
+    """Same path as training: baf.clean_features -> group's V1 Preprocessing -> LightGBM."""
     features = prepare(records)
-    probs = BOOSTER.predict(features)
-    contrib = BOOSTER.predict(features, pred_contrib=True)  # log-odds, last column = bias
+    x = pipeline.matrix(ENCODER, features)
+    probs = BOOSTER.predict(x)
+    raw = BOOSTER.predict(x, pred_contrib=True)  # log-odds per matrix column, last column = bias
+    contrib = np.zeros((len(x), len(FEATURES)))
+    np.add.at(contrib.T, OWNER_INDEX, raw[:, :-1].T)
     results = []
     for i, p in enumerate(probs):
-        row = contrib[i, :-1]
+        row = contrib[i]
         order = np.argsort(-np.abs(row))[:top_k]
         results.append({
             "probability": float(p),
             "alert": bool(p >= META["threshold"]),
             "risk_ratio": float(p / META["threshold"]),
-            "base_logit": float(contrib[i, -1]),
+            "base_logit": float(raw[i, -1]),
             "drivers": [{
                 "feature": FEATURES[j],
                 "value": None if pd.isna(features.iloc[i, j]) else str(features.iloc[i, j]),
@@ -127,7 +134,7 @@ class PredictRequest(BaseModel):
 @app.get("/api/overview")
 def overview():
     keys = ("model", "seed", "params", "fit_seconds", "threshold", "max_fpr", "older_age",
-            "split", "metrics", "months", "pr_curve_test", "importance")
+            "split", "metrics", "months", "pr_curve_test", "importance", "report_check")
     return {k: META[k] for k in keys}
 
 
@@ -136,7 +143,7 @@ def schema():
     return {"fields": META["schema"]}
 
 
-SAMPLE_PROBS = BOOSTER.predict(prepare(SAMPLES.to_dict(orient="records")))
+SAMPLE_PROBS = BOOSTER.predict(pipeline.matrix(ENCODER, prepare(SAMPLES.to_dict(orient="records"))))
 
 
 @app.get("/api/samples")

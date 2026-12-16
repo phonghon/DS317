@@ -14,6 +14,10 @@ export type Overview = {
   months: Record<"6" | "7", MonthSummary>;
   pr_curve_test: { recall: number; precision: number }[];
   importance: { feature: string; gain: number }[];
+  report_check: {
+    source: string; max_abs_diff: number;
+    splits: Record<"validation" | "test", Record<string, { demo: number; report: number }>>;
+  };
 };
 export type Field =
   | { name: string; type: "categorical"; options: string[]; default: string }

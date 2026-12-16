@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CircleCheck, TriangleAlert } from "lucide-react";
 import type { Experiments, Overview } from "../api";
 import { Card, Loading, Stat } from "../components/ui";
 import { int, num, pct } from "../labels";
@@ -38,6 +38,8 @@ export default function OverviewPage({ overview, experiments, error }: {
           hint={<>{pct(test.alert_rate_frozen_threshold)} tổng số hồ sơ tháng 7</>} />
       </div>
 
+      <ReportCheck check={overview.report_check} />
+
       <Card className="mt-6" title="Chia dữ liệu theo thời gian"
         subtitle="Mô hình chỉ học từ quá khứ và được đánh giá trên tháng tương lai – như khi ngân hàng triển khai thật.">
         <Timeline overview={overview} />
@@ -63,6 +65,7 @@ export default function OverviewPage({ overview, experiments, error }: {
           <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-[13.5px]">
             <dt className="text-ink-2">Mô hình</dt><dd className="font-medium">LightGBM không trọng số</dd>
             <dt className="text-ink-2">Kịch bản dữ liệu</dt><dd className="font-medium">V1 – giữ nguyên ô thiếu, không tăng cường</dd>
+            <dt className="text-ink-2">Tiền xử lý</dt><dd className="font-medium">Pipeline V1 của nhóm: chuẩn hoá cột số, one-hot cột phân loại</dd>
             <dt className="text-ink-2">Ngưỡng cảnh báo</dt><dd className="font-medium tabular">{num(overview.threshold, 4)} (chọn ở tháng 6)</dd>
             <dt className="text-ink-2">AP tháng 6 / 7</dt><dd className="font-medium tabular">{num(overview.metrics.validation.ap)} / {num(test.ap)}</dd>
             <dt className="text-ink-2">ROC-AUC tháng 7</dt><dd className="font-medium tabular">{num(test.roc_auc)}</dd>
@@ -128,5 +131,66 @@ function Timeline({ overview }: { overview: Overview }) {
         })}
       </div>
     </div>
+  );
+}
+
+const CHECK_ROWS: [string, string, (v: number) => string][] = [
+  ["ap", "AP", (v) => num(v, 6)],
+  ["roc_auc", "ROC-AUC", (v) => num(v, 6)],
+  ["recall_frozen_threshold", "Recall tại ngưỡng khóa", (v) => pct(v, 2)],
+  ["fpr_frozen_threshold", "FPR tại ngưỡng khóa", (v) => pct(v, 2)],
+  ["precision_frozen_threshold", "Precision tại ngưỡng khóa", (v) => pct(v, 2)],
+  ["alert_rate_frozen_threshold", "Tỉ lệ hồ sơ bị giữ", (v) => pct(v, 2)],
+  ["recall_at_fpr5_curve", "Recall tốt nhất khi FPR ≤ 5%", (v) => pct(v, 2)],
+];
+
+/** Live model metrics next to the numbers in the report table (V1 · LightGBM · seed 42). */
+function ReportCheck({ check }: { check: Overview["report_check"] }) {
+  const ok = check.max_abs_diff <= 1e-6;
+  const Icon = ok ? CircleCheck : TriangleAlert;
+  return (
+    <Card className="mt-6" title="Đối chiếu với báo cáo"
+      subtitle={<>Số do mô hình trong demo tính trực tiếp, đặt cạnh số trong bảng kết quả của nhóm
+        (<code className="text-[12px]">{check.source}</code>, dòng V1 · LightGBM · seed 42).</>}
+      action={
+        <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[12.5px] font-medium ${
+          ok ? "bg-good-soft text-good-ink" : "bg-critical-soft text-critical-ink"}`}>
+          <Icon className="size-4" /> {ok ? "Khớp toàn bộ" : `Lệch tối đa ${check.max_abs_diff.toExponential(1)}`}
+        </span>
+      }>
+      <div className="overflow-x-auto">
+        <table className="w-full text-[13px] tabular">
+          <thead>
+            <tr className="border-b border-line text-left text-[12px] text-ink-3">
+              <th className="py-2 pr-4 font-medium">Độ đo</th>
+              <th className="py-2 pr-4 text-right font-medium">Tháng 6 · demo</th>
+              <th className="py-2 pr-4 text-right font-medium">Tháng 6 · báo cáo</th>
+              <th className="py-2 pr-4 text-right font-medium">Tháng 7 · demo</th>
+              <th className="py-2 pr-4 text-right font-medium">Tháng 7 · báo cáo</th>
+              <th className="py-2 text-right font-medium">Khớp</th>
+            </tr>
+          </thead>
+          <tbody>
+            {CHECK_ROWS.map(([key, name, fmt]) => {
+              const v = check.splits.validation[key], t = check.splits.test[key];
+              const same = Math.abs(v.demo - v.report) <= 1e-6 && Math.abs(t.demo - t.report) <= 1e-6;
+              return (
+                <tr key={key} className="border-b border-line/60 last:border-0">
+                  <td className="py-2 pr-4 text-ink">{name}</td>
+                  <td className="py-2 pr-4 text-right text-ink">{fmt(v.demo)}</td>
+                  <td className="py-2 pr-4 text-right text-ink-2">{fmt(v.report)}</td>
+                  <td className="py-2 pr-4 text-right text-ink">{fmt(t.demo)}</td>
+                  <td className="py-2 pr-4 text-right text-ink-2">{fmt(t.report)}</td>
+                  <td className="py-2 text-right">
+                    {same ? <span className="inline-flex items-center gap-1 text-good-ink"><CircleCheck className="size-3.5" /> Khớp</span>
+                      : <span className="inline-flex items-center gap-1 text-critical-ink"><TriangleAlert className="size-3.5" /> Lệch</span>}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </Card>
   );
 }

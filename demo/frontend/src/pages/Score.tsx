@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, Download, FileUp, Shuffle } from "lucide-react";
 import { api, type CsvResult, type Field, type Overview, type Prediction, type Sample } from "../api";
-import { Card, Chart, DIVERGING, INK, Loading, Segmented, Select, axisStyle } from "../components/ui";
+import { Card, Chart, DIVERGING, ExportButton, INK, Loading, Segmented, Select, SortTh, axisStyle, downloadCsv, sortBy, type Sort } from "../components/ui";
 import { FIELD_GROUPS, int, label, num, pct } from "../labels";
 import { PageHeader } from "../components/ui";
 
@@ -240,6 +240,8 @@ function Batch() {
   const [result, setResult] = useState<CsvResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sort, setSort] = useState<Sort>({ key: "probability", dir: -1 });
+  const [show, setShow] = useState<"all" | "alert" | "pass">("all");
 
   async function upload(file: File) {
     setBusy(true); setError(null);
@@ -254,7 +256,20 @@ function Batch() {
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     a.download = "ho_so_mau_thang7.csv"; a.click();
   }
-  const sorted = result ? [...result.rows].sort((a, b) => b.probability - a.probability) : [];
+  const reasons = (r: CsvResult["rows"][number]) =>
+    r.drivers.filter((d) => d.contribution > 0).slice(0, 3).map((d) => label(d.feature));
+  const visible = (result?.rows ?? []).filter((r) => show === "all" || (show === "alert") === r.alert);
+  const sorted = sortBy(visible, sort, {
+    id: (r) => r.id, probability: (r) => r.probability, alert: (r) => Number(r.alert), label: (r) => r.label,
+  });
+  const exportResult = () => result && downloadCsv("ket_qua_cham_diem.csv",
+    ["Mã hồ sơ", "Xác suất gian lận", "Gấp mấy lần ngưỡng", "Quyết định", "Lý do 1", "Lý do 2", "Lý do 3", "Nhãn thật"],
+    sortBy(result.rows, { key: "probability", dir: -1 }, { probability: (r) => r.probability }).map((r) => {
+      const why = reasons(r);
+      return [r.id, r.probability.toFixed(6), (r.probability / result.threshold).toFixed(2),
+        r.alert ? "Cảnh báo" : "Bỏ qua", why[0], why[1], why[2],
+        r.label === null ? "" : r.label ? "Gian lận" : "Hợp lệ"];
+    }));
   const s = result?.summary;
 
   return (
@@ -283,16 +298,21 @@ function Batch() {
             {s.fraud !== undefined && <Mini label="Gian lận bắt được" value={`${int(s.caught!)} / ${int(s.fraud)}`} />}
             {s.false_alerts !== undefined && <Mini label="Cảnh báo nhầm" value={int(s.false_alerts)} />}
           </div>
-          <Card title="Danh sách ưu tiên rà soát" subtitle="Sắp theo xác suất gian lận giảm dần.">
+          <Card title="Danh sách ưu tiên rà soát" subtitle="Mặc định sắp theo xác suất gian lận giảm dần. Bấm tiêu đề cột để đổi cách sắp xếp."
+            action={<div className="flex flex-wrap items-center gap-2">
+              <Segmented value={show} onChange={setShow} options={[
+                { value: "all", label: "Tất cả" }, { value: "alert", label: "Cảnh báo" }, { value: "pass", label: "Bỏ qua" }]} />
+              <ExportButton onClick={exportResult}>Xuất kết quả</ExportButton>
+            </div>}>
             <div className="max-h-[520px] overflow-auto rounded-lg ring-1 ring-black/[0.06]">
               <table className="w-full text-[13px]">
                 <thead className="sticky top-0 bg-page text-left text-[12px] text-ink-2">
                   <tr>
-                    <th className="px-3 py-2 font-medium">Hồ sơ</th>
-                    <th className="px-3 py-2 text-right font-medium">Xác suất</th>
-                    <th className="px-3 py-2 font-medium">Quyết định</th>
+                    <SortTh label="Hồ sơ" sortKey="id" sort={sort} onSort={setSort} defaultDir={1} className="px-3 py-2" />
+                    <SortTh label="Xác suất" sortKey="probability" sort={sort} onSort={setSort} align="right" className="px-3 py-2" />
+                    <SortTh label="Quyết định" sortKey="alert" sort={sort} onSort={setSort} className="px-3 py-2" />
                     <th className="px-3 py-2 font-medium">Lý do chính</th>
-                    <th className="px-3 py-2 font-medium">Nhãn thật</th>
+                    <SortTh label="Nhãn thật" sortKey="label" sort={sort} onSort={setSort} className="px-3 py-2" />
                   </tr>
                 </thead>
                 <tbody className="tabular">
@@ -306,7 +326,7 @@ function Batch() {
                           : <span className="inline-flex items-center gap-1 text-good-ink"><CheckCircle2 size={14} /> Bỏ qua</span>}
                       </td>
                       <td className="px-3 py-2 text-ink-2">
-                        {r.drivers.filter((d) => d.contribution > 0).slice(0, 2).map((d) => label(d.feature)).join(", ") || "—"}
+                        {reasons(r).slice(0, 2).join(", ") || "—"}
                       </td>
                       <td className="px-3 py-2">{r.label === null ? "—" : r.label ? "Gian lận" : "Hợp lệ"}</td>
                     </tr>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { ChevronDown, ChevronUp, ChevronsUpDown, Download } from "lucide-react";
 import * as echarts from "echarts";
 
 export function Card({ title, subtitle, action, children, className = "" }: {
@@ -112,5 +113,65 @@ export function PageHeader({ eyebrow, title, children }: { eyebrow: string; titl
       <h1 className="mt-1.5 text-[26px] font-semibold tracking-tight text-ink">{title}</h1>
       {children && <p className="mt-2 max-w-3xl text-[14.5px] leading-relaxed text-ink-2">{children}</p>}
     </div>
+  );
+}
+
+// ---------------------------------------------------------------- export & sorting
+
+type CsvCell = string | number | boolean | null | undefined;
+
+/** Download rows as a UTF-8 CSV that Excel opens with Vietnamese text intact (BOM + quoting). */
+export function downloadCsv(filename: string, header: string[], rows: CsvCell[][]) {
+  const quote = (v: CsvCell) => {
+    const s = v === null || v === undefined ? "" : String(v);
+    return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const text = "﻿" + [header, ...rows].map((r) => r.map(quote).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+export function ExportButton({ onClick, children = "Xuất CSV" }: { onClick: () => void; children?: ReactNode }) {
+  return (
+    <button onClick={onClick}
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium text-brand ring-1 ring-brand/30 hover:bg-brand-soft">
+      <Download className="size-4" /> {children}
+    </button>
+  );
+}
+
+export type Sort = { key: string; dir: 1 | -1 };
+type SortValue = string | number | null | undefined;
+
+/** Rows sorted by the getter registered for the active key; missing values always go last. */
+export function sortBy<T>(rows: T[], sort: Sort, getters: Record<string, (row: T) => SortValue>): T[] {
+  const get = getters[sort.key];
+  if (!get) return rows;
+  return [...rows].sort((a, b) => {
+    const x = get(a), y = get(b);
+    if (x === null || x === undefined) return y === null || y === undefined ? 0 : 1;
+    if (y === null || y === undefined) return -1;
+    return (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "vi")) * sort.dir;
+  });
+}
+
+/** Clickable column header: first click sorts by `defaultDir`, next click flips. */
+export function SortTh({ label, sortKey, sort, onSort, align = "left", defaultDir = -1, className = "" }: {
+  label: ReactNode; sortKey: string; sort: Sort; onSort: (s: Sort) => void;
+  align?: "left" | "right"; defaultDir?: 1 | -1; className?: string;
+}) {
+  const active = sort.key === sortKey;
+  const Icon = !active ? ChevronsUpDown : sort.dir === 1 ? ChevronUp : ChevronDown;
+  return (
+    <th className={`font-medium ${align === "right" ? "text-right" : "text-left"} ${className}`}
+      aria-sort={active ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
+      <button onClick={() => onSort({ key: sortKey, dir: active ? (-sort.dir as 1 | -1) : defaultDir })}
+        className={`inline-flex items-center gap-1 hover:text-ink ${active ? "text-ink" : ""} ${align === "right" ? "flex-row-reverse" : ""}`}>
+        {label}<Icon className={`size-3.5 ${active ? "" : "opacity-40"}`} />
+      </button>
+    </th>
   );
 }

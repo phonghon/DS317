@@ -1,8 +1,9 @@
 """Train the LightGBM model served by the demo.
 
-Same protocol as the group's pipeline: train on months 0-5 (V1: keep missing
-values, no resampling), pick the alert threshold on month 6 at FPR <= 5%,
-report month 7. Writes demo/backend/artifacts/ (git-ignored, re-creatable).
+Reproduces the report's V1 / lgbm_none / seed 42 model with the group's own
+preprocessing (see pipeline.py): train on months 0-5, early-stop and pick the
+alert threshold on month 6 (FPR <= 5%), report month 7. Every metric is checked
+against results/report/data_versions/bi_metrics.csv and stored in meta.json. Writes demo/backend/artifacts/ (git-ignored, re-creatable).
 
     python demo/backend/train_model.py --data data/raw/Base.csv
 """
@@ -11,33 +12,25 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
+import joblib
 import numpy as np
 import pandas as pd
-from lightgbm import LGBMClassifier
 from sklearn.metrics import precision_recall_curve
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "src"))
-import baf  # noqa: E402
+import pipeline
+from pipeline import ROOT, baf
+import reporting  # supplement/reporting.py, the metric code behind the report tables
 
 ARTIFACTS = Path(__file__).resolve().parent / "artifacts"
+REFERENCE = ROOT / "results/report/data_versions/bi_metrics.csv"
 SEED = 42
 OLDER_AGE = 50
-
-
-def categorical_vocab(train):
-    return {c: sorted(map(str, train[c].dropna().unique())) for c in baf.CATEGORICAL_COLUMNS}
-
-
-def to_model_frame(features, vocab):
-    out = features.copy()
-    for column, values in vocab.items():
-        out[column] = out[column].astype(pd.CategoricalDtype(categories=values))
-    return out
+CHECKED = ("ap", "roc_auc", "recall_at_fpr5_curve", "recall_frozen_threshold",
+           "fpr_frozen_threshold", "precision_frozen_threshold", "alert_rate_frozen_threshold")
 
 
 def month_summary(labels, scores, threshold, ages):
@@ -112,30 +105,37 @@ def main():
     parser.add_argument("--threads", type=int, default=8)
     args = parser.parse_args()
 
-    frame = baf.load_data(args.data)
-    parts = baf.temporal_parts(frame)
+    if baf.sha256(args.data) != pipeline.BASE_SHA256:
+        raise SystemExit("Base.csv không khớp SHA-256 của bộ BAF mà nhóm dùng.")
+    # Same partitions as the experiment: months 0-5 minus the 256-row month-5 reference set.
+    parts = pipeline.partitions(args.data, SimpleNamespace(mode="full", meta_per_class=128))
     train = baf.clean_features(parts["train"])
-    vocab = categorical_vocab(train)
+    encoder = pipeline.fit_encoder(train)
+    x = {name: pipeline.matrix(encoder, baf.clean_features(parts[name])) for name in ("train", "validation", "test")}
+
+    reference = pd.read_csv(REFERENCE).query("version == 'V1' and method == 'lgbm_none' and seed == @SEED")
+    reference = reference.set_index("split")
+    candidate = int(reference.loc["validation", "candidate"])
 
     start = time.perf_counter()
-    model = LGBMClassifier(**baf.TREE_PARAMETERS, random_state=SEED, n_jobs=args.threads)
-    model.fit(to_model_frame(train, vocab), parts["train"].fraud_bool,
-              categorical_feature=baf.CATEGORICAL_COLUMNS)
+    model = pipeline.fit_lightgbm(x["train"], parts["train"].fraud_bool.to_numpy(),
+                                  x["validation"], parts["validation"].fraud_bool.to_numpy(),
+                                  leaves=pipeline.LEAVES[candidate], seed=SEED, threads=args.threads)
     fit_seconds = time.perf_counter() - start
+    booster_text = model.booster_.model_to_string(num_iteration=model.best_iteration_)
 
-    scores = {}
-    for name in ("validation", "test"):
-        scores[name] = model.predict_proba(to_model_frame(baf.clean_features(parts[name]), vocab))[:, 1]
-    threshold = baf.select_threshold(parts["validation"].fraud_bool, scores["validation"])
+    # Scores are float32 in the experiment (validation_score.npy); keep that for identical ties.
+    scores = {name: model.predict_proba(x[name])[:, 1].astype(np.float32) for name in ("validation", "test")}
+    threshold = baf.select_threshold(parts["validation"].fraud_bool, scores["validation"], 0.05)
 
-    metrics, months = {}, {}
+    metrics, months, report_check = {}, {}, {}
     for name, month in (("validation", 6), ("test", 7)):
         y = parts[name].fraud_bool.to_numpy()
-        m = baf.evaluate(y, scores[name], threshold)
-        metrics[name] = {k: m[k] for k in (
-            "ap", "roc_auc", "recall_at_fpr5_curve", "recall_frozen_threshold",
-            "fpr_frozen_threshold", "precision_frozen_threshold", "alert_rate_frozen_threshold")}
+        m = reporting.metrics(y, scores[name], parts[name].customer_age.to_numpy(), threshold)
+        metrics[name] = {k: m[k] for k in CHECKED}
         months[str(month)] = month_summary(y, scores[name], threshold, parts[name].customer_age)
+        report_check[name] = {k: {"demo": m[k], "report": float(reference.loc[name, k])} for k in CHECKED}
+    worst = max(abs(v["demo"] - v["report"]) for split in report_check.values() for v in split.values())
 
     y_test = parts["test"].fraud_bool.to_numpy()
     rng = np.random.default_rng(SEED)
@@ -153,20 +153,23 @@ def main():
     day.insert(0, "submitted_at", [f"{s // 3600:02d}:{s % 3600 // 60:02d}" for s in seconds])
     day.insert(0, "application_id", [f"HS-{7_000_000 + i}" for i in day_idx])
 
-    gain = model.booster_.feature_importance("gain")
-    importance = sorted(
-        ({"feature": f, "gain": float(g)} for f, g in zip(model.booster_.feature_name(), gain)),
-        key=lambda r: -r["gain"])
+    gain = pd.Series(model.booster_.feature_importance("gain"), index=pipeline.column_owners(encoder))
+    gain = gain.groupby(level=0).sum().sort_values(ascending=False)
+    importance = [{"feature": f, "gain": float(g)} for f, g in gain.items()]
 
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     # LightGBM's C writer fails on non-ASCII paths (e.g. "Đại học"), so write from Python.
-    (ARTIFACTS / "model.txt").write_text(model.booster_.model_to_string(), encoding="utf-8")
+    (ARTIFACTS / "model.txt").write_text(booster_text, encoding="utf-8")
+    joblib.dump(encoder, ARTIFACTS / "encoder.joblib")
     samples.to_csv(ARTIFACTS / "samples.csv", index=False)
     day.to_csv(ARTIFACTS / "day.csv", index=False)
     meta = {
         "model": "LightGBM (lgbm_none), data scenario V1",
         "seed": SEED,
-        "params": baf.TREE_PARAMETERS,
+        "candidate": candidate,
+        "params": {"num_leaves": pipeline.LEAVES[candidate], "learning_rate": 0.05, "min_child_samples": 100,
+                   "reg_lambda": 1.0, "subsample": 0.9, "colsample_bytree": 0.9,
+                   "best_iteration": int(model.best_iteration_), "max_rounds": pipeline.TREE_ROUNDS},
         "fit_seconds": fit_seconds,
         "threshold": threshold,
         "max_fpr": 0.05,
@@ -178,14 +181,19 @@ def main():
         "pr_curve_test": pr_points(y_test, scores["test"]),
         "threshold_curve": threshold_curve(parts["validation"].fraud_bool.to_numpy(), scores["validation"]),
         "importance": importance,
-        "categorical_vocab": vocab,
+        "categorical_vocab": {name: [v for v in values if v != "__MISSING__"]
+                              for name, values in encoder.categories.items()},
+        "report_check": {"source": REFERENCE.relative_to(ROOT).as_posix(), "max_abs_diff": worst,
+                         "splits": report_check},
         "feature_order": list(train.columns),
         "schema": feature_schema(parts["train"]),
         "base_sha256": baf.sha256(args.data),
     }
     baf.write_json(ARTIFACTS / "meta.json", meta)
     print(json.dumps({"threshold": threshold, **{k: v["ap"] for k, v in metrics.items()},
-                      "fit_seconds": round(fit_seconds, 1)}, indent=2))
+                      "fit_seconds": round(fit_seconds, 1), "max_abs_diff_vs_report": worst}, indent=2))
+    if worst > 1e-6:
+        raise SystemExit(f"Kết quả lệch báo cáo {worst:.2e} – kiểm tra lại phiên bản thư viện/dữ liệu.")
 
 
 if __name__ == "__main__":

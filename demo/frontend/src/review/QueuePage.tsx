@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Search, RotateCcw, Undo2, FlaskConical } from "lucide-react";
 import { review, type Action, type CaseDetail, type Driver, type Level, type Queue } from "../api";
 import { FEATURE_LABELS, FIELD_GROUPS, label } from "../labels";
-import { Loading, Segmented } from "../components/ui";
+import { ExportButton, Loading, Segmented, Select, downloadCsv, sortBy } from "../components/ui";
 import { ACTIONS, ActionBadge, LevelBadge, storedThreshold } from "./shared";
 
 type LevelFilter = "all" | Level;
@@ -29,6 +29,24 @@ export function showValue(feature: string, raw: string | number | null | undefin
 
 const pct1 = (v: number) => `${(v * 100).toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 
+type Order = "risk" | "newest" | "oldest";
+const ORDERS: Record<Order, { label: string; sort: { key: string; dir: 1 | -1 } }> = {
+  risk: { label: "Rủi ro cao trước", sort: { key: "probability", dir: -1 } },
+  newest: { label: "Nộp mới nhất trước", sort: { key: "submitted_at", dir: -1 } },
+  oldest: { label: "Nộp sớm nhất trước", sort: { key: "submitted_at", dir: 1 } },
+};
+const LEVEL_TEXT: Record<Level, string> = { critical: "Rất cao", high: "Cao", review: "Cần xem" };
+
+/** End-of-day report: every held application with its risk, reasons and the analyst's decision. */
+function exportDay(queue: Queue) {
+  downloadCsv(`bao_cao_ra_soat_${new Date().toISOString().slice(0, 10)}.csv`,
+    ["Mã hồ sơ", "Giờ nộp", "Mức rủi ro", "Xác suất gian lận", "Gấp mấy lần ngưỡng", "Lý do 1", "Lý do 2", "Lý do 3",
+      "Quyết định", "Ghi chú", "Giờ quyết định"],
+    queue.cases.map((c) => [c.id, c.submitted_at, LEVEL_TEXT[c.level], c.probability.toFixed(6), c.risk_ratio.toFixed(2),
+      ...[0, 1, 2].map((i) => (c.reasons[i] ? label(c.reasons[i]) : "")),
+      c.decision ? ACTIONS[c.decision.action].short : "Chờ xử lý", c.decision?.note ?? "", c.decision?.at ?? ""]));
+}
+
 export default function QueuePage() {
   const [threshold] = useState(storedThreshold);
   const [queue, setQueue] = useState<Queue | null>(null);
@@ -38,14 +56,17 @@ export default function QueuePage() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [demo, setDemo] = useState(false);
+  const [order, setOrder] = useState<Order>("risk");
 
   const load = useCallback(() => review.queue(threshold).then(setQueue).catch((e) => setError(e.message)), [threshold]);
   useEffect(() => { load(); }, [load]);
 
-  const visible = useMemo(() => (queue?.cases ?? []).filter((c) =>
+  const visible = useMemo(() => sortBy((queue?.cases ?? []).filter((c) =>
     (level === "all" || c.level === level) &&
     (status === "all" || (status === "done") === Boolean(c.decision)) &&
-    (!query || c.id.toLowerCase().includes(query.trim().toLowerCase()))), [queue, level, status, query]);
+    (!query || c.id.toLowerCase().includes(query.trim().toLowerCase()))), ORDERS[order].sort, {
+    probability: (c) => c.probability, submitted_at: (c) => c.submitted_at,
+  }), [queue, level, status, query, order]);
 
   // keep a valid selection when filters change
   useEffect(() => {
@@ -75,7 +96,8 @@ export default function QueuePage() {
     <div className="space-y-5">
       <Kpis queue={queue} threshold={threshold} />
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+       <div className="flex flex-wrap items-center gap-3">
         <Segmented value={status} onChange={setStatus} options={[
           { value: "pending", label: `Chờ xử lý · ${day.pending}` },
           { value: "done", label: `Đã xử lý · ${day.decided}` },
@@ -87,23 +109,30 @@ export default function QueuePage() {
           { value: "high", label: `Cao · ${counts.high}` },
           { value: "review", label: `Cần xem · ${counts.review}` },
         ]} />
-        <label className="flex min-w-48 flex-1 items-center gap-2 rounded-lg bg-surface px-3 py-1.5 ring-1 ring-black/[0.1] focus-within:ring-2 focus-within:ring-brand">
+        <label className="flex w-64 items-center gap-2 rounded-lg bg-surface px-3 py-1.5 ring-1 ring-black/[0.1] focus-within:ring-2 focus-within:ring-brand">
           <Search className="size-4 text-ink-3" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm mã hồ sơ, ví dụ HS-7000123"
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm mã hồ sơ (HS-…)"
             className="w-full bg-transparent text-[13px] outline-none placeholder:text-ink-3" />
         </label>
+       </div>
+       <div className="flex flex-wrap items-center gap-3">
         <label className="flex cursor-pointer items-center gap-2 text-[13px] text-ink-2" title="Hiện nhãn thật của dữ liệu – chỉ dùng khi trình bày đồ án">
           <input type="checkbox" checked={demo} onChange={(e) => setDemo(e.target.checked)} className="accent-brand" />
           <FlaskConical className="size-4" /> Hiện đáp án (demo)
         </label>
+        <Select value={order} onChange={(v) => setOrder(v as Order)}>
+          {(Object.keys(ORDERS) as Order[]).map((o) => <option key={o} value={o}>{ORDERS[o].label}</option>)}
+        </Select>
+        <ExportButton onClick={() => exportDay(queue)}>Xuất báo cáo ngày</ExportButton>
         <button onClick={async () => { if (confirm("Xoá toàn bộ quyết định đã lưu trong ngày?")) { await review.reset(); load(); } }}
           className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] text-ink-2 hover:bg-black/[0.04] hover:text-ink">
           <RotateCcw className="size-3.5" /> Làm lại từ đầu
         </button>
+       </div>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
-        <CaseList cases={visible} selected={selected} onSelect={setSelected} />
+        <CaseList cases={visible} selected={selected} onSelect={setSelected} orderLabel={ORDERS[order].label.toLowerCase()} />
         {selected
           ? <CaseView key={selected} id={selected} threshold={threshold} demo={demo} onDecided={onDecided}
               onMove={(step) => {
@@ -156,8 +185,8 @@ function Kpi({ label: l, value, hint }: { label: string; value: string; hint: Re
   );
 }
 
-function CaseList({ cases, selected, onSelect }: {
-  cases: Queue["cases"]; selected: string | null; onSelect: (id: string) => void;
+function CaseList({ cases, selected, onSelect, orderLabel }: {
+  cases: Queue["cases"]; selected: string | null; onSelect: (id: string) => void; orderLabel: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -166,7 +195,7 @@ function CaseList({ cases, selected, onSelect }: {
   return (
     <div className="overflow-hidden rounded-2xl bg-surface ring-1 ring-black/[0.06]">
       <div className="border-b border-line px-4 py-2.5 text-[12px] font-medium text-ink-3">
-        {cases.length} hồ sơ · xếp theo mức rủi ro giảm dần
+        {cases.length} hồ sơ · {orderLabel}
       </div>
       <div ref={ref} className="max-h-[calc(100vh-290px)] min-h-72 overflow-y-auto">
         {cases.map((c) => (
