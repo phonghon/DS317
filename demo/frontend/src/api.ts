@@ -144,11 +144,16 @@ export const review = {
 
 export type ApplicationForm = {
   profile: "typical" | "unusual"; name: string; birth: string; email: string; phone: string; address: string;
-  residence: string; bank_months: number | null; keep_alive: boolean; opened_at: string; consent: boolean;
+  residence: string; bank_months: number | null; employment: string; housing: string; income_band: number;
+  keep_alive: boolean; opened_at: string; consent: boolean;
+};
+export type ApplicationOptions = {
+  note: string; employment: Record<string, string>; housing: Record<string, string>; income_bands: string[];
 };
 export type ApplicationStatus = { id: string; status: "pending" | Action; decided_by: "auto" | "analyst" };
 
 export const applications = {
+  options: () => request<ApplicationOptions>("/applications/options"),
   submit: (form: ApplicationForm) => request<{ id: string; token: string }>("/applications", json(form)),
   status: (id: string, token: string) =>
     request<ApplicationStatus>(`/applications/${id}/status`, { headers: { Authorization: `Bearer ${token}` } }),

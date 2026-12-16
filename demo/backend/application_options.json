@@ -1,0 +1,32 @@
+{
+  "note": "Quy ước mô phỏng: BAF đã ẩn danh các mã việc làm, nhà ở và chỉ công bố thu nhập dạng phân vị 0,1–0,9. Nhãn tiếng Việt và mức thu nhập bằng VND dưới đây do nhóm đặt để form giống thực tế, không phải ý nghĩa gốc của dữ liệu.",
+  "employment": {
+    "CA": "Nhân viên hưởng lương",
+    "CB": "Kinh doanh tự do",
+    "CC": "Chưa có việc làm",
+    "CD": "Sinh viên",
+    "CE": "Nội trợ",
+    "CF": "Đã nghỉ hưu",
+    "CG": "Khác"
+  },
+  "housing": {
+    "BA": "Thuê nhà",
+    "BB": "Sở hữu nhà",
+    "BC": "Sống cùng gia đình",
+    "BD": "Nhà ở tập thể",
+    "BE": "Nhà đang trả góp",
+    "BF": "Nhà ở tạm thời",
+    "BG": "Khác"
+  },
+  "income_bands": [
+    "Dưới 4 triệu",
+    "4 – 6 triệu",
+    "6 – 8 triệu",
+    "8 – 10 triệu",
+    "10 – 13 triệu",
+    "13 – 17 triệu",
+    "17 – 23 triệu",
+    "23 – 35 triệu",
+    "Từ 35 triệu"
+  ]
+}

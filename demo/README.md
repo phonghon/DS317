@@ -27,14 +27,15 @@ Khung giao diện (thanh bên tối), Dashboard dữ liệu, trang Đánh giá v
 
 ### Hồ sơ trực tuyến
 
-BAF đã ẩn danh phần lớn trường (thu nhập theo phân vị, mã việc làm CA–CG, mã nhà ở BA–BG, bộ đếm hành vi, điểm tín dụng…), nên form **không hỏi** những trường này và không tự đặt nghĩa cho các mã. `demo/backend/applications.py` ghép hồ sơ như sau, và màn hình rà soát tô màu nguồn của từng trường:
+`demo/backend/applications.py` ghép 30 trường BAF như sau, và màn hình rà soát tô màu nguồn của từng trường:
 
 - **Khách hàng khai:** tuổi (quy về nhóm 10 năm như BAF), số tháng ở địa chỉ hiện tại, số tháng dùng ngân hàng (bỏ trống = không khai).
 - **Tính từ thông tin khách khai:** độ giống tên – email, email miễn phí, số di động hợp lệ.
 - **Hệ thống ghi nhận:** kênh Internet, hệ điều hành theo User-Agent, thời lượng phiên từ lúc mở form, ghi nhớ đăng nhập.
-- **Hồ sơ nền BAF tháng 7:** các trường còn lại lấy từ một hồ sơ thật trong `samples.csv` – mô hình chấm dưới ½ ngưỡng nếu chọn "Khách hàng thông thường", trên 2× ngưỡng nếu chọn "Hồ sơ có dấu hiệu bất thường".
+- **Khách chọn · quy ước mô phỏng:** việc làm, nhà ở, thu nhập. BAF đã ẩn danh các trường này (mã CA–CG, BA–BG, thu nhập theo phân vị 0,1–0,9). Nhãn tiếng Việt và mức VND trong `demo/backend/application_options.json` **do nhóm tự đặt** để form giống thực tế, không phải ý nghĩa gốc của dữ liệu. Nhãn chỉ hiện trên trang khách (kèm mã và dòng ghi chú); mô hình chỉ nhận mã, và mọi trang phân tích, lý do SHAP, Dashboard vẫn dùng mã BAF.
+- **Tín hiệu nội bộ mô phỏng:** các tín hiệu ngân hàng thật lấy từ hệ thống tín dụng, nhận diện thiết bị, lịch sử hồ sơ (điểm tín dụng, bộ đếm hồ sơ, số email trên thiết bị…) lấy từ một hồ sơ thật trong `samples.csv`. Ô *Tín hiệu nội bộ (mô phỏng)* chọn hồ sơ mô hình chấm dưới ½ ngưỡng ("không có tín hiệu bất thường") hoặc trên 2× ngưỡng ("có tín hiệu bất thường").
 
-Nút "Điền thông tin mẫu" sinh khách hàng giả theo tỉ lệ gian lận đo trên BAF Base (gian lận cao hơn ở khách ≥ 50 tuổi, ở lâu một địa chỉ, email không giống tên, không có lịch sử ngân hàng). Thử 30 lần mỗi loại: mẫu thông thường bị giữ 0/30, mẫu bất thường bị giữ 30/30. Hồ sơ lưu ở `demo/backend/artifacts/web_applications.json`.
+Lựa chọn của khách có tác động thật: với tín hiệu nội bộ "không có", khách khai CA + BE bị giữ 1/20 lần, đổi sang BA bị giữ 8/20 lần. Nút "Điền thông tin mẫu" sinh khách giả theo tỉ lệ gian lận đo trên BAF Base; thử 100 lần mỗi loại: mẫu thông thường bị giữ 0/100, mẫu bất thường bị giữ 99/100. Hồ sơ lưu ở `demo/backend/artifacts/web_applications.json`.
 
 ## Chạy
 
@@ -68,7 +69,7 @@ python -m pip install -r demo/tests/requirements.txt
 python -m pytest demo/tests -q
 ```
 
-15 test API, không cần `Base.csv`: số liệu trên web khớp `bi_metrics.csv` (sai lệch ≤ 1e-6), bảng thực nghiệm đủ 792 dòng, chấm JSON và CSV cho cùng kết quả, đóng góp SHAP cộng lại đúng điểm của mô hình, dữ liệu lỗi bị từ chối kèm thông báo, hàng đợi sắp theo rủi ro và có lý do, ngưỡng thay đổi được số hồ sơ cần rà soát, luồng khách nộp hồ sơ → nhân viên quyết định → khách thấy kết quả, số CCRW-E khớp CSV pilot và các quy tắc giám sát. Test ghi quyết định vào thư mục tạm (`DEMO_STATE_DIR`) nên không ảnh hưởng hàng đợi đang trình diễn.
+16 test API, không cần `Base.csv`: số liệu trên web khớp `bi_metrics.csv` (sai lệch ≤ 1e-6), bảng thực nghiệm đủ 792 dòng, chấm JSON và CSV cho cùng kết quả, đóng góp SHAP cộng lại đúng điểm của mô hình, dữ liệu lỗi bị từ chối kèm thông báo, hàng đợi sắp theo rủi ro và có lý do, ngưỡng thay đổi được số hồ sơ cần rà soát, luồng khách nộp hồ sơ → nhân viên quyết định → khách thấy kết quả, lựa chọn việc làm/nhà ở/thu nhập đến mô hình dưới dạng mã BAF, số CCRW-E khớp CSV pilot và các quy tắc giám sát. Test ghi quyết định vào thư mục tạm (`DEMO_STATE_DIR`) nên không ảnh hưởng hàng đợi đang trình diễn.
 
 ## Docker
 

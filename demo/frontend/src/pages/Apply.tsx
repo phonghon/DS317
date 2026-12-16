@@ -1,16 +1,22 @@
 // Public account-opening form (customer side). Submissions are scored at once and, if held,
 // land in the analyst queue. Flow adapted from the demo_an branch; see backend/applications.py
 // for which fields come from the form and which from a real BAF background profile.
+// Employment, housing and income labels are a simulation convention (BAF anonymises them);
+// they appear on this page only, every analyst page keeps the BAF codes.
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock, ExternalLink, FileWarning, ShieldCheck, XCircle } from "lucide-react";
-import { applications, type ApplicationForm, type ApplicationStatus } from "../api";
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock, ExternalLink, FileWarning, Info, ShieldCheck, XCircle } from "lucide-react";
+import { applications, type ApplicationForm, type ApplicationOptions, type ApplicationStatus } from "../api";
 
 type Profile = ApplicationForm["profile"];
-type Fields = { name: string; birth: string; email: string; phone: string; address: string; residence: string; bank_months: string };
+type Fields = {
+  name: string; birth: string; email: string; phone: string; address: string; residence: string; bank_months: string;
+  employment: string; housing: string; income_band: string;
+};
 type Receipt = { id: string; token: string };
 
-const BLANK: Fields = { name: "", birth: "", email: "", phone: "", address: "", residence: "", bank_months: "" };
-const STEPS = ["Thông tin cá nhân", "Cư trú và ngân hàng", "Xác nhận"];
+const BLANK: Fields = { name: "", birth: "", email: "", phone: "", address: "", residence: "", bank_months: "",
+  employment: "", housing: "", income_band: "" };
+const STEPS = ["Thông tin cá nhân", "Cư trú, việc làm và thu nhập", "Xác nhận"];
 const RECEIPT_KEY = "ds317-application";
 
 const SURNAMES = ["Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Võ", "Đặng", "Bùi"];
@@ -25,8 +31,19 @@ const monthsAgo = (n: number) => { const d = new Date(); d.setDate(1); d.setMont
  * Made-up applicant. "unusual" follows fraud rates measured on BAF Base: fraud is more common among
  * older applicants (50+: 2-5% vs 0.5% for 20-29), long-time residents (>5 years: ~1.7% vs 0.4% for
  * recent movers), emails unrelated to the name (1.9%), and applicants with no bank history (1.6%).
+ * The typical sample keeps to housing codes BC/BE and employment CA so the outcome stays predictable;
+ * the unusual one picks any code.
  */
-function sample(profile: Profile): Fields {
+function sample(profile: Profile, options: ApplicationOptions | null): Fields {
+  const codes = (xs: Record<string, string> | undefined) => Object.keys(xs ?? {});
+  const extra = profile === "typical"
+    ? { employment: "CA", housing: pick(["BC", "BE"]), income_band: String(3 + Math.floor(Math.random() * 4)) }
+    : { employment: pick(codes(options?.employment)) ?? "CA", housing: pick(codes(options?.housing)) ?? "BC",
+        income_band: String(Math.floor(Math.random() * 9)) };
+  return { ...person(profile), ...extra };
+}
+
+function person(profile: Profile): Omit<Fields, "employment" | "housing" | "income_band"> {
   const name = `${pick(SURNAMES)} ${pick(MIDDLE)} ${pick(GIVEN)}`;
   const year = new Date().getFullYear() - (profile === "typical" ? 22 + Math.floor(Math.random() * 12) : 52 + Math.floor(Math.random() * 14));
   const birth = `${year}-0${1 + Math.floor(Math.random() * 9)}-1${Math.floor(Math.random() * 9)}`;
@@ -68,6 +85,9 @@ export default function Apply() {
     try { return JSON.parse(sessionStorage.getItem(RECEIPT_KEY) ?? "null"); } catch { return null; }
   });
   const [status, setStatus] = useState<ApplicationStatus | null>(null);
+  const [options, setOptions] = useState<ApplicationOptions | null>(null);
+
+  useEffect(() => { applications.options().then(setOptions).catch((e) => setError(e.message)); }, []);
 
   useEffect(() => {
     if (!receipt) return;
@@ -91,6 +111,7 @@ export default function Apply() {
       const result = await applications.submit({
         profile, name: fields.name, birth: fields.birth, email: fields.email, phone: fields.phone, address: fields.address,
         residence: fields.residence + "-01", bank_months: fields.bank_months === "" ? null : Number(fields.bank_months),
+        employment: fields.employment, housing: fields.housing, income_band: Number(fields.income_band),
         keep_alive: keepAlive, opened_at: openedAt, consent,
       });
       sessionStorage.setItem(RECEIPT_KEY, JSON.stringify(result));
@@ -130,19 +151,20 @@ export default function Apply() {
             <form onSubmit={submit}>
               {step === 0 && (
                 <div className="mb-6 flex flex-wrap items-end gap-3 rounded-xl bg-page px-4 py-3">
-                  <label className="text-[13px] text-ink-2">Bối cảnh trình diễn
+                  <label className="text-[13px] text-ink-2">Tín hiệu nội bộ (mô phỏng)
                     <select className={input} value={profile} onChange={(e) => setProfile(e.target.value as Profile)}>
-                      <option value="typical">Khách hàng thông thường</option>
-                      <option value="unusual">Hồ sơ có dấu hiệu bất thường</option>
+                      <option value="typical">Không có tín hiệu bất thường</option>
+                      <option value="unusual">Có tín hiệu bất thường</option>
                     </select>
                   </label>
-                  <button type="button" className={secondary} onClick={() => { setFields(sample(profile)); setKeepAlive(profile === "typical"); setOpenedAt(new Date().toISOString()); }}>
+                  <button type="button" className={secondary} onClick={() => { setFields(sample(profile, options)); setKeepAlive(profile === "typical"); setOpenedAt(new Date().toISOString()); }}>
                     Điền thông tin mẫu
                   </button>
                   <p className="basis-full text-[12.5px] leading-relaxed text-ink-3">
-                    BAF đã ẩn danh thu nhập, việc làm, nhà ở và các bộ đếm hành vi, nên những trường đó lấy từ một hồ sơ thật của tháng 7
-                    (mô hình chấm thấp nếu chọn "thông thường", cao nếu chọn "bất thường"). Tuổi, email, thời gian cư trú, lịch sử ngân hàng,
-                    thiết bị và thời lượng phiên lấy từ chính đơn này.
+                    Ngân hàng thật còn dùng dữ liệu từ hệ thống tín dụng, nhận diện thiết bị và lịch sử hồ sơ (điểm tín dụng, số hồ sơ
+                    cùng thiết bị hay cùng mã bưu chính gần đây…), những thứ khách không tự khai. Demo mô phỏng các tín hiệu này bằng một
+                    hồ sơ BAF thật của tháng 7: mô hình chấm hồ sơ đó dưới ½ ngưỡng nếu chọn "không có", trên 2 lần ngưỡng nếu chọn "có".
+                    Các thông tin còn lại lấy từ chính đơn này.
                   </p>
                 </div>
               )}
@@ -171,6 +193,30 @@ export default function Apply() {
                   <Field label="Đã dùng dịch vụ ngân hàng bao nhiêu tháng (không bắt buộc)">
                     <input className={input} type="number" min={0} max={1200} value={fields.bank_months} onChange={set("bank_months")} />
                   </Field>
+                  <Field label="Tình trạng việc làm">
+                    <select className={input} required value={fields.employment} onChange={set("employment")}>
+                      <option value="" disabled>Chọn…</option>
+                      {Object.entries(options?.employment ?? {}).map(([code, text]) => <option key={code} value={code}>{text} ({code})</option>)}
+                    </select>
+                  </Field>
+                  <Field label="Tình trạng nhà ở">
+                    <select className={input} required value={fields.housing} onChange={set("housing")}>
+                      <option value="" disabled>Chọn…</option>
+                      {Object.entries(options?.housing ?? {}).map(([code, text]) => <option key={code} value={code}>{text} ({code})</option>)}
+                    </select>
+                  </Field>
+                  <Field label="Thu nhập hằng tháng">
+                    <select className={input} required value={fields.income_band} onChange={set("income_band")}>
+                      <option value="" disabled>Chọn…</option>
+                      {(options?.income_bands ?? []).map((text, i) => <option key={i} value={i}>{text}</option>)}
+                    </select>
+                  </Field>
+                  <p className="flex gap-2 rounded-lg bg-[#fff8e6] px-3 py-2 text-[12.5px] leading-relaxed text-[#7a5200] sm:col-span-2">
+                    <Info className="mt-0.5 size-4 shrink-0" />
+                    <span><b>Quy ước mô phỏng:</b> BAF đã ẩn danh việc làm và nhà ở thành mã (CA…, BA…) và chỉ cho thu nhập theo
+                    phân vị. Nhãn tiếng Việt và mức VND ở đây do nhóm đặt để form giống thực tế, không phải ý nghĩa gốc của dữ liệu.
+                    Mô hình chỉ nhận mã và phân vị.</span>
+                  </p>
                 </div>
               )}
               {step === 2 && (
@@ -178,7 +224,10 @@ export default function Apply() {
                   <dl className="grid gap-x-6 gap-y-3 rounded-xl bg-page p-4 text-[13.5px] sm:grid-cols-2">
                     {([["Họ và tên", fields.name], ["Ngày sinh", fields.birth], ["Email", fields.email], ["Điện thoại", fields.phone],
                       ["Địa chỉ", fields.address], ["Ở địa chỉ này từ", fields.residence],
-                      ["Số tháng dùng ngân hàng", fields.bank_months || "Không khai"]] as const).map(([k, v]) => (
+                      ["Số tháng dùng ngân hàng", fields.bank_months || "Không khai"],
+                      ["Việc làm", options?.employment[fields.employment] ?? fields.employment],
+                      ["Nhà ở", options?.housing[fields.housing] ?? fields.housing],
+                      ["Thu nhập hằng tháng", options?.income_bands[Number(fields.income_band)] ?? ""]] as const).map(([k, v]) => (
                       <div key={k} className="min-w-0"><dt className="text-ink-2">{k}</dt><dd className="break-words font-medium text-ink">{v}</dd></div>
                     ))}
                   </dl>

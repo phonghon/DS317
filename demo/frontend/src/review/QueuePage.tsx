@@ -32,12 +32,14 @@ const ORIGIN_STYLE: Record<string, string> = {
   "Khách hàng khai": "bg-brand-soft text-brand",
   "Tính từ thông tin khách khai": "bg-[#efe9ff] text-[#5b3fc4]",
   "Hệ thống ghi nhận": "bg-good-soft text-good-ink",
-  "Hồ sơ nền BAF tháng 7": "bg-page text-ink-3",
+  "Khách chọn · quy ước mô phỏng": "bg-[#fff4d6] text-[#8a5a00]",
+  "Tín hiệu nội bộ mô phỏng": "bg-page text-ink-3",
 };
 
 const ORIGIN_DOT: Record<string, string> = {
   "Khách hàng khai": "bg-brand", "Tính từ thông tin khách khai": "bg-[#7c5cdb]",
-  "Hệ thống ghi nhận": "bg-good", "Hồ sơ nền BAF tháng 7": "bg-axis",
+  "Hệ thống ghi nhận": "bg-good", "Khách chọn · quy ước mô phỏng": "bg-[#e0a100]",
+  "Tín hiệu nội bộ mô phỏng": "bg-axis", "Hồ sơ nền BAF tháng 7": "bg-axis",
 };
 
 function WebChip() {
@@ -315,7 +317,8 @@ function CaseView({ id, threshold, demo, onDecided, onMove }: {
         )}
         {demo && detail.label === null && (
           <div className="mt-4 rounded-lg bg-page px-3 py-2 text-[13px] text-ink-2">
-            Hồ sơ nộp qua trang mở tài khoản nên không có đáp án. Các trường BAF đã ẩn danh lấy từ hồ sơ nền {detail.base_id}.
+            Hồ sơ nộp qua trang mở tài khoản nên không có đáp án. Tín hiệu nội bộ (điểm tín dụng, bộ đếm hồ sơ, lịch sử thiết bị…) được mô phỏng bằng hồ sơ BAF {detail.base_id}.
+            Việc làm, nhà ở, thu nhập là mã BAF quy đổi từ lựa chọn của khách theo quy ước mô phỏng.
           </div>
         )}
       </section>

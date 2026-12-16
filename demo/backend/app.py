@@ -366,6 +366,12 @@ def _digest(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+@app.get("/api/applications/options")
+def application_options():
+    """Labels for the customer form only; see the note in application_options.json."""
+    return applications.OPTIONS
+
+
 @app.post("/api/applications", status_code=201)
 def submit_application(form: applications.Application, request: Request):
     now = datetime.now(timezone.utc)

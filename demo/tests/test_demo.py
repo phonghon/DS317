@@ -119,11 +119,13 @@ def test_threshold_curve_contains_locked_point():
 
 
 # --- Luồng nghiệp vụ: khách nộp hồ sơ -> mô hình chấm -> nhân viên quyết định ----------
-def application(profile):
-    form = {"profile": profile, "name": "Nguyễn Văn Thử", "birth": "1990-05-12",
-            "email": "nguyenvanthu@gmail.com", "phone": "0912345678", "address": "12 Đường Minh Họa",
-            "residence": "2020-06-01", "bank_months": 24,
-            "opened_at": datetime.now(timezone.utc).isoformat(), "consent": True}
+FORM = {"name": "Nguyễn Văn Thử", "birth": "1990-05-12", "email": "nguyenvanthu@gmail.com",
+        "phone": "0912345678", "address": "12 Đường Minh Họa", "residence": "2020-06-01", "bank_months": 24,
+        "employment": "CA", "housing": "BE", "income_band": 4, "consent": True}
+
+
+def application(profile, **changes):
+    form = {**FORM, **changes, "profile": profile, "opened_at": datetime.now(timezone.utc).isoformat()}
     response = client.post("/api/applications", json=form, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0)"})
     assert response.status_code == 201, response.text
     return response.json()
@@ -133,16 +135,31 @@ def status(app_id, token):
     return client.get(f"/api/applications/{app_id}/status", headers={"Authorization": f"Bearer {token}"})
 
 
+def test_form_choices_reach_the_model_as_baf_codes():
+    client.post("/api/review/reset")
+    receipt = application("unusual", employment="CC", housing="BA", income_band=8)
+    case = client.get(f"/api/review/case/{receipt['id']}").json()
+    assert (case["record"]["employment_status"], case["record"]["housing_status"], case["record"]["income"]) == ("CC", "BA", 0.9)
+    assert case["origins"]["housing_status"] == "Khách chọn · quy ước mô phỏng"
+    assert case["origins"]["credit_risk_score"] == "Tín hiệu nội bộ mô phỏng"
+    assert "Thuê nhà → BA" in case["registration"]["Nhà ở (khách chọn)"]
+    # Drivers name the BAF field and its code, never the made-up label.
+    assert all("Thuê" not in str(d["value"]) for d in case["drivers"])
+    bad = {**FORM, "profile": "typical", "housing": "ZZ", "opened_at": datetime.now(timezone.utc).isoformat()}
+    assert client.post("/api/applications", json=bad).status_code == 422
+    assert set(client.get("/api/applications/options").json()["housing"]) == {"BA", "BB", "BC", "BD", "BE", "BF", "BG"}
+    client.post("/api/review/reset")
+
+
 def test_online_application_lifecycle():
     client.post("/api/review/reset")
-    typical, unusual = application("typical"), application("unusual")
-    assert status(typical["id"], typical["token"]).json()["status"] == "approve"
-    assert status(unusual["id"], unusual["token"]).json()["status"] == "pending"
+    receipts = [application("typical") for _ in range(3)] + [application("unusual", housing="BA") for _ in range(3)]
+    queue_ids = {c["id"] for c in client.get("/api/review/queue").json()["cases"]}
+    for r in receipts:
+        # Held by the model <=> waiting for an analyst; otherwise approved automatically.
+        assert status(r["id"], r["token"]).json()["status"] == ("pending" if r["id"] in queue_ids else "approve")
+    unusual = next(r for r in receipts[3:] if r["id"] in queue_ids)
     assert status(unusual["id"], "sai-ma").status_code == 404
-
-    queue = client.get("/api/review/queue").json()
-    ids = [c["id"] for c in queue["cases"]]
-    assert unusual["id"] in ids and typical["id"] not in ids
     case = client.get(f"/api/review/case/{unusual['id']}").json()
     assert case["record"]["source"] == "INTERNET" and case["record"]["device_os"] == "windows"
     assert case["origins"]
