@@ -50,6 +50,30 @@ export type CsvResult = {
   rows: (Prediction & { id: string; label: number | null })[];
 };
 
+type WithSd<K extends string> = { [P in K]: number } & { [P in `${K}_sd`]: number | null };
+export type CcrwPilot = { method: string; month: 6 | 7; seeds: number } & WithSd<
+  "ap" | "roc_auc" | "recall_frozen_threshold" | "fpr_frozen_threshold" | "precision_frozen_threshold" |
+  "older_fpr" | "younger_fpr" | "fpr_ratio_min_max">;
+export type CcrwSlice = { method: string; group: string; rows: number; positive: number; negative: number; seeds: number }
+  & WithSd<"recall" | "fpr" | "precision">;
+export type RollingRow = { window: string; candidate: string; ap: number; recall_frozen_threshold: number;
+  fpr_frozen_threshold: number; fpr_gap_older_minus_younger: number };
+export type CcrwE = {
+  methods: Record<string, string>; slices: Record<string, string>;
+  config: { method: string; q: number; rho_0: number; rho_1: number; min_ess_fraction: number }[];
+  pilot: CcrwPilot[]; error_slices: CcrwSlice[];
+  disagreements: { group: string; cw_only_fraud: number; ccrw_e_only_fraud: number; cw_only_legit: number; ccrw_e_only_legit: number }[];
+  rolling_validation: { candidate: string; D1: number; D2: number; D3: number; mean_ap: number; delta_vs_cw: number }[];
+  rolling_next_month: RollingRow[];
+  windows: Record<string, { train: string; threshold: string; next: string }>;
+};
+export type MonitorCheck = { name: string; value: number; limit: number; status: "ok" | "warn"; unit: "pct" | "pp" | "rel" | "x"; note: string };
+export type Monitoring = {
+  checks: MonitorCheck[]; max_fpr: number; train_fraud_rate: number;
+  monthly: { month: number; rows: number; fraud: number; legit: number; fraud_share: number }[];
+  months: Record<"6" | "7", MonthSummary>; rolling: RollingRow[]; rolling_over_limit: string[];
+};
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api${path}`, init);
   const body = await response.json().catch(() => ({}));
@@ -66,6 +90,8 @@ export const api = {
   schema: () => request<{ fields: Field[] }>("/schema"),
   samples: () => request<{ rows: Sample[] }>("/samples"),
   experiments: () => request<Experiments>("/experiments"),
+  ccrwE: () => request<CcrwE>("/ccrw-e"),
+  monitoring: () => request<Monitoring>("/monitoring"),
   predict: (records: Record<string, unknown>[]) =>
     request<{ threshold: number; results: Prediction[] }>("/predict", {
       method: "POST", headers: { "Content-Type": "application/json" },

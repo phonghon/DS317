@@ -80,7 +80,7 @@ export default function EvaluationPage({ overview, error }: { overview: Overview
       <div className="grid gap-4 xl:grid-cols-2">
         <Card title="Đường ROC" subtitle={`ROC-AUC = ${num(t.roc_auc, 4)}. Đường chéo là mô hình đoán ngẫu nhiên.`}>
           <Chart height={320} option={{
-            grid, tooltip: { trigger: "axis", formatter: (ps: { value: number[] }[]) => `FPR ${pct(ps[0].value[0], 1)}<br/>Recall ${pct(ps[0].value[1], 1)}` },
+            grid: { ...grid, bottom: 34 }, tooltip: { trigger: "axis", formatter: (ps: { value: number[] }[]) => `FPR ${pct(ps[0].value[0], 1)}<br/>Recall ${pct(ps[0].value[1], 1)}` },
             xAxis: unitAxis("FPR (tỉ lệ khách thật bị giữ nhầm)"), yAxis: { ...unitAxis("Recall"), nameGap: 36 },
             series: [
               curve(overview.roc_curve_test.map((p) => [p.fpr, p.tpr])),
@@ -91,7 +91,7 @@ export default function EvaluationPage({ overview, error }: { overview: Overview
         </Card>
         <Card title="Đường Precision – Recall" subtitle={`AP = ${num(t.ap, 4)}. Đường ngang là precision nếu cảnh báo ngẫu nhiên (${pct(prevalence, 2)}).`}>
           <Chart height={320} option={{
-            grid, tooltip: { trigger: "axis", formatter: (ps: { value: number[] }[]) => `Recall ${pct(ps[0].value[0], 1)}<br/>Precision ${pct(ps[0].value[1], 1)}` },
+            grid: { ...grid, bottom: 34 }, tooltip: { trigger: "axis", formatter: (ps: { value: number[] }[]) => `Recall ${pct(ps[0].value[0], 1)}<br/>Precision ${pct(ps[0].value[1], 1)}` },
             xAxis: unitAxis("Recall (tỉ lệ gian lận bắt được)"), yAxis: { ...unitAxis("Precision"), nameGap: 36 },
             series: [
               curve(overview.pr_curve_test.map((p) => [p.recall, p.precision]), SERIES[0]),

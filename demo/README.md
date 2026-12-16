@@ -20,8 +20,8 @@ Một trang web duy nhất, thanh điều hướng bên trái chia hai nhóm.
 | Tổng quan đồ án | Bài toán, KPI tháng 7, **bảng đối chiếu số của demo với bảng kết quả trong báo cáo**, cách chia tháng 0–5 / 6 / 7, quy trình thực nghiệm |
 | Dashboard dữ liệu | Toàn bộ BAF Base, **lọc theo khoảng tháng, kênh nộp, hệ điều hành**: KPI, gian lận theo tháng, theo hệ điều hành, nhóm tuổi, kênh, heatmap tháng × nhóm, phân bố đặc trưng theo nhãn, boxplot thời lượng phiên; xuất số liệu theo tháng ra CSV. Số liệu tổng hợp sẵn bằng `build_dashboard.py` → `demo/data/dashboard.json` |
 | Đánh giá mô hình | Ma trận nhầm lẫn tại ngưỡng đã khóa, đủ 8 độ đo, phân bố điểm rủi ro hai lớp, đường ROC và PR (đánh dấu điểm vận hành), đặc trưng quan trọng nhất |
-| Kịch bản × phương pháp | Heatmap 22 phương pháp × V1–V6, so sánh từng cặp kịch bản, bảng sắp xếp được, **xuất bảng đang xem hoặc toàn bộ kết quả theo seed** |
-| Vận hành & công bằng | Số hồ sơ phải rà soát, đường recall–precision, FPR theo nhóm tuổi |
+| Kịch bản × phương pháp | Heatmap 22 phương pháp × V1–V6, so sánh từng cặp kịch bản, bảng sắp xếp được, **xuất bảng đang xem hoặc toàn bộ kết quả theo seed**; thử nghiệm CCRW-E (U, CW, CCRW-E qua 3 seed, recall/FPR theo nhóm tuổi, kiểm tra cuốn chiếu D1–D3) |
+| Vận hành & công bằng | Số hồ sơ phải rà soát, đường recall–precision, FPR theo nhóm tuổi; **giám sát sau triển khai**: 5 quy tắc kiểm tra tháng 7 (FPR, recall, khối lượng cảnh báo, dịch chuyển tỉ lệ gian lận, chênh lệch theo tuổi) và bằng chứng D1–D3 cho việc hiệu chỉnh ngưỡng hằng tháng |
 
 Khung giao diện (thanh bên tối), Dashboard dữ liệu, trang Đánh giá và luồng Mở tài khoản được chuyển từ nhánh `demo_an` và nối vào backend của nhánh này. Link cũ `/app.html` chuyển về `/#queue`.
 
@@ -60,6 +60,15 @@ Khi sửa giao diện, chạy thêm `npm run dev` trong `demo/frontend` và mở
 ## Cập nhật kết quả thực nghiệm
 
 Trang *Kịch bản × phương pháp* đọc mọi file `V*_bi_metrics.csv` trong `demo/data/bi_metrics/` mỗi lần tải trang. Thêm phiên bản mới (ví dụ `V5_bi_metrics.csv`) chỉ cần chép file vào thư mục đó rồi bấm F5, không cần build lại. Có thể trỏ sang thư mục khác bằng biến môi trường `BI_METRICS_DIR`.
+
+## Kiểm thử
+
+```powershell
+python -m pip install -r demo/tests/requirements.txt
+python -m pytest demo/tests -q
+```
+
+15 test API, không cần `Base.csv`: số liệu trên web khớp `bi_metrics.csv` (sai lệch ≤ 1e-6), bảng thực nghiệm đủ 792 dòng, chấm JSON và CSV cho cùng kết quả, đóng góp SHAP cộng lại đúng điểm của mô hình, dữ liệu lỗi bị từ chối kèm thông báo, hàng đợi sắp theo rủi ro và có lý do, ngưỡng thay đổi được số hồ sơ cần rà soát, luồng khách nộp hồ sơ → nhân viên quyết định → khách thấy kết quả, số CCRW-E khớp CSV pilot và các quy tắc giám sát. Test ghi quyết định vào thư mục tạm (`DEMO_STATE_DIR`) nên không ảnh hưởng hàng đợi đang trình diễn.
 
 ## Docker
 

@@ -4,6 +4,7 @@ import type { ExperimentRow, Experiments } from "../api";
 import { Card, Chart, DIVERGING, ExportButton, INK, Loading, SEQ_BLUE, Segmented, Select, SortTh, axisStyle, downloadCsv, sortBy, type Sort } from "../components/ui";
 import { METRICS, methodLabel, num, pct } from "../labels";
 import { PageHeader } from "../components/ui";
+import CcrwESection from "./CcrwE";
 
 const SUITE_ORDER = ["lightgbm", "xgboost", "lsr", "losses", "meta"];
 
@@ -250,6 +251,7 @@ export default function ExperimentsPage({ data, error }: { data: Experiments | n
           </table>
         </div>
       </Card>
+      <CcrwESection />
     </>
   );
 }

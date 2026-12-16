@@ -215,7 +215,8 @@ function Heatmap({ rows, monthNames }: { rows: Segment[]; monthNames: string[] }
       grid: { ...grid, top: 8, bottom: 48 }, xAxis: category(monthNames), yAxis: category(rows.map((r) => r.name)),
       tooltip: { confine: true, formatter: ({ value }: { value: number[] }) =>
         `${monthNames[value[0]]} · ${rows[value[1]].name}<br/>${pctText(value[2])} · ${fmt(value[3])}/${fmt(value[4])} hồ sơ` },
-      visualMap: { min: 0, max, orient: "horizontal", left: "center", bottom: 0, itemHeight: 160, text: [pctText(max), "0%"],
+      // cells are [x, y, rate, fraud, n]; colour by the rate, not by the last dimension (n)
+      visualMap: { min: 0, max, dimension: 2, orient: "horizontal", left: "center", bottom: 0, itemHeight: 160, text: [pctText(max), "0%"],
         textStyle: { color: "#5f6368" }, inRange: { color: ["#eef5fe", "#6aabf1", "#1757ac", "#0e3d7e"] } },
       series: [{ type: "heatmap", data: cells, itemStyle: { borderColor: "#fff", borderWidth: 2 } }],
     }} />

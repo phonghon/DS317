@@ -229,8 +229,11 @@ def experiments():
 DAY = pd.read_csv(ARTIFACTS / "day.csv")
 DAY_RESULTS = score(DAY.to_dict(orient="records"), top_k=8)
 DAY_INDEX = {aid: i for i, aid in enumerate(DAY["application_id"])}
-DECISIONS_FILE = ARTIFACTS / "decisions.json"
-WEB_FILE = ARTIFACTS / "web_applications.json"
+# DEMO_STATE_DIR lets tests (or a second presenter) keep decisions and applications apart.
+STATE = Path(os.environ.get("DEMO_STATE_DIR", ARTIFACTS))
+STATE.mkdir(parents=True, exist_ok=True)
+DECISIONS_FILE = STATE / "decisions.json"
+WEB_FILE = STATE / "web_applications.json"
 ACTIONS = {"approve", "verify", "reject"}
 _lock = threading.Lock()
 
@@ -394,10 +397,117 @@ def application_status(case_id: str, authorization: str = Header(default="")):
     return {"id": case_id, "status": status, "decided_by": "analyst" if decision else "auto"}
 
 
+def _curve_with_default():
+    """The stored curve is sampled on a log grid, so the locked threshold usually falls between two
+    points and the slider would snap to a neighbour (FPR > 5%). Insert the exact month-6 point."""
+    v = META["metrics"]["validation"]
+    exact = {"threshold": META["threshold"], "alert_rate": v["alert_rate_frozen_threshold"],
+             "recall": v["recall_frozen_threshold"], "fpr": v["fpr_frozen_threshold"],
+             "precision": v["precision_frozen_threshold"]}
+    curve = [p for p in META["threshold_curve"] if p["threshold"] != exact["threshold"]] + [exact]
+    return sorted(curve, key=lambda p: (p["alert_rate"], -p["threshold"]))
+
+
+THRESHOLD_CURVE = _curve_with_default()
+
+
 @app.get("/api/review/threshold-curve")
 def review_threshold_curve():
     return {"default_threshold": META["threshold"], "max_fpr": META["max_fpr"],
             "daily_applications": len(DAY), "curve": THRESHOLD_CURVE}
+
+
+# ---------------------------------------------------------------- CCRW-E and monitoring
+# Both read the frozen report tables in results/report, so they need no raw data.
+REPORT = Path(os.environ.get("REPORT_DIR", HERE.parents[1] / "results" / "report"))
+CCRW_METHODS = {"u": "Không trọng số (U)", "cw": "Cân bằng lớp (CW)", "ccrw_e": "CCRW-E"}
+SLICES = {"overall": "Toàn bộ", "under_50": "Dưới 50 tuổi", "50_or_older": "Từ 50 tuổi",
+          "any_missing": "Có ô thiếu", "no_missing": "Đủ giá trị"}
+PILOT_COLS = ["ap", "roc_auc", "recall_frozen_threshold", "fpr_frozen_threshold",
+              "precision_frozen_threshold", "older_fpr", "younger_fpr", "fpr_ratio_min_max"]
+
+
+def _report(name: str) -> pd.DataFrame:
+    path = REPORT / name
+    if not path.is_file():
+        raise HTTPException(503, f"Thiếu bảng kết quả {name} trong results/report.")
+    return pd.read_csv(path)
+
+
+def _records(frame: pd.DataFrame) -> list[dict]:
+    frame = frame.replace([np.inf, -np.inf], np.nan).astype(object)
+    return frame.where(frame.notna(), None).to_dict(orient="records")
+
+
+def _mean_sd(frame: pd.DataFrame, by: list[str], cols: list[str]) -> pd.DataFrame:
+    g = frame.groupby(by, sort=False)[cols]
+    out = g.mean().join(g.std(ddof=1).add_suffix("_sd")).join(g.size().rename("seeds"))
+    return out.reset_index()
+
+
+@app.get("/api/ccrw-e")
+def ccrw_e():
+    """Pilot on V1 (3 seeds) for U, CW and CCRW-E, the D1–D3 rolling check and error slices."""
+    pilot = pd.concat([_report("ccrw_e/pilot_month_6.csv").assign(month=6),
+                       _report("ccrw_e/pilot_month_7.csv").assign(month=7)], ignore_index=True)
+    config = pilot.drop_duplicates("method")[["method", "q", "rho_0", "rho_1", "min_ess_fraction"]]
+    summary = _mean_sd(pilot, ["method", "month"], PILOT_COLS)
+    slices = _report("ccrw_e/error_slices_by_seed.csv")
+    slices = _mean_sd(slices, ["method", "group"], ["recall", "fpr", "precision"]).merge(
+        slices.drop_duplicates(["method", "group"])[["method", "group", "rows", "positive", "negative"]])
+    disagree = _report("ccrw_e/alert_disagreements_by_seed.csv").groupby("group", sort=False).mean(
+        numeric_only=True).drop(columns="seed").reset_index()
+    return {
+        "methods": CCRW_METHODS, "slices": SLICES, "config": _records(config),
+        "pilot": _records(summary), "error_slices": _records(slices), "disagreements": _records(disagree),
+        "rolling_validation": _records(_report("ccrw_e/rolling_validation.csv")),
+        "rolling_next_month": _records(_report("ccrw_e/rolling_next_month.csv")),
+        # tune_ccrw_e.py: window Dk trains on months <= last, locks the threshold on last+1, scores last+2.
+        "windows": {"D1": {"train": "T0–T2", "threshold": "T3", "next": "T4"},
+                    "D2": {"train": "T0–T3", "threshold": "T4", "next": "T5"},
+                    "D3": {"train": "T0–T4", "threshold": "T5", "next": "T6"}},
+    }
+
+
+def _check(name: str, value: float, limit: float, ok: bool, unit: str, note: str) -> dict:
+    return {"name": name, "value": value, "limit": limit, "status": "ok" if ok else "warn",
+            "unit": unit, "note": note}
+
+
+@app.get("/api/monitoring")
+def monitoring():
+    """Monitoring rules evaluated on month 7 against month 6 and the training months."""
+    months = _report("eda/class_by_month.csv")
+    m6, m7 = META["months"]["6"], META["months"]["7"]
+    test, val = META["metrics"]["test"], META["metrics"]["validation"]
+    train_rate = months.loc[months.month <= 5, "fraud"].sum() / months.loc[months.month <= 5, "rows"].sum()
+    rate7 = m7["fraud"] / m7["n"]
+    alert6, alert7 = m6["alerts"] / m6["n"], m7["alerts"] / m7["n"]
+    ratio = m7["fpr_older"] / m7["fpr_younger"]
+    rolling = _report("ccrw_e/rolling_next_month.csv")
+    over = rolling[(rolling.candidate == "cw") & (rolling.fpr_frozen_threshold > META["max_fpr"])]
+    checks = [
+        _check("FPR tại ngưỡng đã khóa", test["fpr_frozen_threshold"], META["max_fpr"],
+               test["fpr_frozen_threshold"] <= META["max_fpr"], "pct",
+               "Ngưỡng chọn ở tháng 6 với FPR ≤ 5%; vượt mức thì phải hiệu chỉnh lại ngưỡng."),
+        _check("Recall thay đổi so với tháng 6", test["recall_frozen_threshold"] - val["recall_frozen_threshold"], -0.05,
+               test["recall_frozen_threshold"] - val["recall_frozen_threshold"] >= -0.05, "pp",
+               "Recall tháng mới thấp hơn tháng xác thực quá 5 điểm % thì xem xét huấn luyện lại."),
+        _check("Tỉ lệ cảnh báo thay đổi so với tháng 6", alert7 / alert6 - 1, 0.20,
+               abs(alert7 / alert6 - 1) <= 0.20, "rel",
+               "Khối lượng hồ sơ cần rà soát lệch quá ±20% thì phải điều chỉnh nhân lực."),
+        _check("Tỉ lệ gian lận so với các tháng huấn luyện", rate7 / train_rate - 1, 0.25,
+               abs(rate7 / train_rate - 1) <= 0.25, "rel",
+               "Tỉ lệ gian lận tăng mạnh là dấu hiệu dịch chuyển phân phối, nên lên lịch huấn luyện lại."),
+        _check("FPR nhóm ≥ 50 tuổi / nhóm < 50 tuổi", ratio, 1.25, ratio <= 1.25, "x",
+               "Nhóm lớn tuổi bị giữ nhầm nhiều hơn gấp 1,25 lần thì đưa vào rà soát công bằng."),
+    ]
+    return {
+        "checks": checks, "monthly": _records(months), "train_fraud_rate": train_rate,
+        "months": META["months"], "max_fpr": META["max_fpr"],
+        "rolling": _records(rolling[rolling.candidate == "cw"]),
+        "rolling_over_limit": over.window.tolist(),
+    }
 
 
 @app.get("/app.html", include_in_schema=False)

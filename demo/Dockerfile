@@ -22,6 +22,8 @@ RUN pip install --no-cache-dir -r demo/backend/requirements.txt
 COPY src/ src/
 COPY supplement/ supplement/
 COPY results/report/data_versions/bi_metrics.csv results/report/data_versions/bi_metrics.csv
+COPY results/report/ccrw_e/ results/report/ccrw_e/
+COPY results/report/eda/ results/report/eda/
 COPY demo/backend/ demo/backend/
 COPY demo/data/ demo/data/
 COPY data/raw/Base.csv /tmp/Base.csv

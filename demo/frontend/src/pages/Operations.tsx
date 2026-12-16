@@ -3,6 +3,7 @@ import type { Experiments, Overview } from "../api";
 import { Card, Chart, INK, Loading, SERIES, Stat, axisStyle } from "../components/ui";
 import { int, label, num, pct } from "../labels";
 import { PageHeader } from "../components/ui";
+import MonitoringPanel from "./Monitoring";
 
 export default function OperationsPage({ overview, experiments, error }: {
   overview: Overview | null; experiments: Experiments | null; error: string | null;
@@ -146,6 +147,7 @@ export default function OperationsPage({ overview, experiments, error }: {
           </tbody>
         </table>
       </Card>
+      <MonitoringPanel />
     </>
   );
 }

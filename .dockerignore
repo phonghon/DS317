@@ -3,6 +3,8 @@
 !src/
 !supplement/
 !results/report/data_versions/bi_metrics.csv
+!results/report/ccrw_e/*.csv
+!results/report/eda/*.csv
 !data/raw/Base.csv
 !demo/backend/
 !demo/data/
