@@ -13,6 +13,8 @@ export type Overview = {
   metrics: Record<"validation" | "test", SplitMetrics>;
   months: Record<"6" | "7", MonthSummary>;
   pr_curve_test: { recall: number; precision: number }[];
+  roc_curve_test: { fpr: number; tpr: number }[];
+  score_histogram_test: { edges: number[]; legit: number[]; fraud: number[] };
   importance: { feature: string; gain: number }[];
   report_check: {
     source: string; max_abs_diff: number;
@@ -51,7 +53,11 @@ export type CsvResult = {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api${path}`, init);
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.detail ?? `Lỗi ${response.status}`);
+  if (!response.ok) {
+    // FastAPI validation errors come as a list of {loc, msg}; show one readable line instead.
+    const detail = Array.isArray(body.detail) ? "Một số trường chưa hợp lệ, hãy kiểm tra lại." : body.detail;
+    throw new Error(detail ?? `Lỗi ${response.status}`);
+  }
   return body as T;
 }
 
@@ -80,13 +86,15 @@ export type CaseSummary = {
   id: string; submitted_at: string; probability: number; risk_ratio: number; level: Level;
   age: number; source: string; device_os: string; payment_type: string; reasons: string[];
   decision: DecisionRecord | null;
+  web: boolean;
 };
 export type CaseDetail = CaseSummary & {
-  drivers: Driver[]; record: Record<string, string | number | null>; label: number;
+  drivers: Driver[]; record: Record<string, string | number | null>; label: number | null;
+  origins?: Record<string, string>; registration?: Record<string, string>; base_id?: string;
 };
 export type Queue = {
   threshold: number; default_threshold: number;
-  day: { n: number; flagged: number; decided: number; pending: number; by_action: Record<Action, number> };
+  day: { n: number; web: number; flagged: number; decided: number; pending: number; by_action: Record<Action, number> };
   cases: CaseSummary[];
 };
 export type CurvePoint = { threshold: number; alert_rate: number; recall: number; fpr: number; precision: number };
@@ -106,4 +114,16 @@ export const review = {
     request<{ ok: boolean; decision: DecisionRecord | null }>(`/review/case/${id}/decision`, json({ action, note })),
   reset: () => request<{ ok: boolean }>("/review/reset", { method: "POST" }),
   curve: () => request<ThresholdCurve>("/review/threshold-curve"),
+};
+
+export type ApplicationForm = {
+  profile: "typical" | "unusual"; name: string; birth: string; email: string; phone: string; address: string;
+  residence: string; bank_months: number | null; keep_alive: boolean; opened_at: string; consent: boolean;
+};
+export type ApplicationStatus = { id: string; status: "pending" | Action; decided_by: "auto" | "analyst" };
+
+export const applications = {
+  submit: (form: ApplicationForm) => request<{ id: string; token: string }>("/applications", json(form)),
+  status: (id: string, token: string) =>
+    request<ApplicationStatus>(`/applications/${id}/status`, { headers: { Authorization: `Bearer ${token}` } }),
 };

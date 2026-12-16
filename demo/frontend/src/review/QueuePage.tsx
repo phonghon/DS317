@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Search, RotateCcw, Undo2, FlaskConical } from "lucide-react";
+import { Search, RotateCcw, Undo2, FlaskConical, Globe } from "lucide-react";
 import { review, type Action, type CaseDetail, type Driver, type Level, type Queue } from "../api";
 import { FEATURE_LABELS, FIELD_GROUPS, label } from "../labels";
 import { ExportButton, Loading, Segmented, Select, downloadCsv, sortBy } from "../components/ui";
@@ -25,6 +25,24 @@ export function showValue(feature: string, raw: string | number | null | undefin
   if (!Number.isNaN(n) && typeof raw !== "boolean" && String(raw).trim() !== "")
     return Number.isInteger(n) ? n.toLocaleString("vi-VN") : n.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
   return String(raw);
+}
+
+// Where each field of an online application came from (see backend/applications.py).
+const ORIGIN_STYLE: Record<string, string> = {
+  "Khách hàng khai": "bg-brand-soft text-brand",
+  "Tính từ thông tin khách khai": "bg-[#efe9ff] text-[#5b3fc4]",
+  "Hệ thống ghi nhận": "bg-good-soft text-good-ink",
+  "Hồ sơ nền BAF tháng 7": "bg-page text-ink-3",
+};
+
+const ORIGIN_DOT: Record<string, string> = {
+  "Khách hàng khai": "bg-brand", "Tính từ thông tin khách khai": "bg-[#7c5cdb]",
+  "Hệ thống ghi nhận": "bg-good", "Hồ sơ nền BAF tháng 7": "bg-axis",
+};
+
+function WebChip() {
+  return <span className="inline-flex items-center gap-1 rounded-full bg-[#efe9ff] px-1.5 py-0.5 text-[11px] font-semibold text-[#5b3fc4]">
+    <Globe className="size-3" /> Trực tuyến</span>;
 }
 
 const pct1 = (v: number) => `${(v * 100).toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
@@ -111,7 +129,7 @@ export default function QueuePage() {
         ]} />
         <label className="flex w-64 items-center gap-2 rounded-lg bg-surface px-3 py-1.5 ring-1 ring-black/[0.1] focus-within:ring-2 focus-within:ring-brand">
           <Search className="size-4 text-ink-3" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm mã hồ sơ (HS-…)"
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm mã hồ sơ (HS-… hoặc WEB-…)"
             className="w-full bg-transparent text-[13px] outline-none placeholder:text-ink-3" />
         </label>
        </div>
@@ -154,7 +172,7 @@ function Kpis({ queue, threshold }: { queue: Queue; threshold: number | undefine
   return (
     <div className="grid gap-3 sm:grid-cols-3">
       <Kpi label="Hồ sơ nộp trong ngày" value={day.n.toLocaleString("vi-VN")}
-        hint="Ngày mô phỏng, lấy ngẫu nhiên từ tháng 7" />
+        hint={day.web ? `Ngày mô phỏng từ tháng 7 · ${day.web} hồ sơ nộp trực tuyến` : "Ngày mô phỏng, lấy ngẫu nhiên từ tháng 7"} />
       <Kpi label="Bị mô hình giữ lại" value={day.flagged.toLocaleString("vi-VN")}
         hint={<>{pct1(day.flagged / day.n)} số hồ sơ · ngưỡng {threshold ? "tuỳ chỉnh" : "mặc định"} {(queue.threshold * 100).toLocaleString("vi-VN", { maximumFractionDigits: 2 })}%</>} />
       <div className="rounded-2xl bg-surface px-5 py-4 ring-1 ring-black/[0.06]">
@@ -203,7 +221,7 @@ function CaseList({ cases, selected, onSelect, orderLabel }: {
             className={`block w-full border-b border-line/70 px-4 py-3 text-left transition last:border-b-0 ${
               c.id === selected ? "bg-brand-soft/70 shadow-[inset_3px_0_0_var(--color-brand)]" : "hover:bg-page"}`}>
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[13px] font-medium text-ink">{c.id}</span>
+              <span className="flex items-center gap-1.5 font-mono text-[13px] font-medium text-ink">{c.id}{c.web && <WebChip />}</span>
               <span className="text-[13px] font-semibold text-ink tabular">{pct1(c.probability)}</span>
             </div>
             <div className="mt-1.5 flex items-center gap-1.5">
@@ -272,10 +290,16 @@ function CaseView({ id, threshold, demo, onDecided, onMove }: {
             <div className="flex items-center gap-2">
               <h2 className="font-mono text-[20px] font-semibold text-ink">{detail.id}</h2>
               <LevelBadge level={detail.level} />
+              {detail.web && <WebChip />}
             </div>
             <p className="mt-1.5 text-[13px] text-ink-2">
               Nộp lúc {detail.submitted_at} · {detail.age} tuổi · kênh {detail.source === "INTERNET" ? "Internet" : "Tele-app"} · thiết bị {detail.device_os}
             </p>
+            {detail.registration && (
+              <p className="mt-1 text-[13px] text-ink-2">
+                {Object.entries(detail.registration).map(([k, v]) => `${k}: ${v}`).join(" · ")}
+              </p>
+            )}
           </div>
           <div className="text-right">
             <div className="text-[12px] font-medium uppercase tracking-wide text-ink-3">Xác suất gian lận</div>
@@ -283,10 +307,15 @@ function CaseView({ id, threshold, demo, onDecided, onMove }: {
             <div className="mt-1.5 text-[12.5px] text-ink-2">gấp <b className="text-ink">{detail.risk_ratio.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}</b> lần ngưỡng giữ lại</div>
           </div>
         </div>
-        {demo && (
+        {demo && detail.label !== null && (
           <div className={`mt-4 rounded-lg px-3 py-2 text-[13px] font-medium ${
             detail.label ? "bg-critical-soft text-critical-ink" : "bg-good-soft text-good-ink"}`}>
             Đáp án trong dữ liệu: {detail.label ? "hồ sơ GIAN LẬN" : "hồ sơ hợp lệ"}
+          </div>
+        )}
+        {demo && detail.label === null && (
+          <div className="mt-4 rounded-lg bg-page px-3 py-2 text-[13px] text-ink-2">
+            Hồ sơ nộp qua trang mở tài khoản nên không có đáp án. Các trường BAF đã ẩn danh lấy từ hồ sơ nền {detail.base_id}.
           </div>
         )}
       </section>
@@ -338,6 +367,13 @@ function CaseView({ id, threshold, demo, onDecided, onMove }: {
       {/* full record */}
       <section className="rounded-2xl bg-surface p-6 ring-1 ring-black/[0.06]">
         <h3 className="text-[15px] font-semibold text-ink">Thông tin hồ sơ</h3>
+        {detail.origins && (
+          <div className="mt-2 flex flex-wrap gap-1.5 text-[11.5px]">
+            <span className="text-ink-2">Nguồn giá trị:</span>
+            {Object.entries(ORIGIN_STYLE).map(([o, cls]) => <span key={o} className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 ${cls}`}>
+              <span className={`size-2 rounded-full ${ORIGIN_DOT[o]}`} />{o}</span>)}
+          </div>
+        )}
         <div className="mt-4 grid gap-x-8 gap-y-5 md:grid-cols-2">
           {FIELD_GROUPS.map((g) => (
             <div key={g.title}>
@@ -348,7 +384,11 @@ function CaseView({ id, threshold, demo, onDecided, onMove }: {
                   return (
                     <div key={f} className="flex items-baseline justify-between gap-4 py-1.5 text-[13px]">
                       <dt className={flagged ? "font-medium text-critical-ink" : "text-ink-2"}>{FEATURE_LABELS[f] ?? f}</dt>
-                      <dd className="text-right text-ink tabular">{showValue(f, detail.record[f])}</dd>
+                      <dd className="flex items-baseline gap-2 text-right text-ink tabular">
+                        {showValue(f, detail.record[f])}
+                        {detail.origins && <span title={detail.origins[f]}
+                          className={`size-2 shrink-0 self-center rounded-full ${ORIGIN_DOT[detail.origins[f]] ?? "bg-axis"}`} />}
+                      </dd>
                     </div>
                   );
                 })}

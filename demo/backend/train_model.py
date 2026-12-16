@@ -19,7 +19,6 @@ from types import SimpleNamespace
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.metrics import precision_recall_curve
 
 import pipeline
 from pipeline import ROOT, baf
@@ -54,10 +53,29 @@ def month_summary(labels, scores, threshold, ages):
     }
 
 
-def pr_points(labels, scores, n=120):
-    precision, recall, _ = precision_recall_curve(labels, scores)
-    idx = np.unique(np.linspace(0, len(recall) - 1, n).astype(int))
-    return [{"recall": float(recall[i]), "precision": float(precision[i])} for i in idx]
+def curve_points(labels, scores, n=240):
+    """PR and ROC points at cut-offs spaced on a log scale of the score rank.
+
+    Uniform spacing over the threshold list leaves the top of the ranking (where
+    precision changes fastest) with only a handful of points; log spacing keeps it smooth.
+    """
+    order = np.argsort(-scores, kind="stable")
+    tp = np.cumsum(labels[order])
+    fp = np.cumsum(1 - labels[order])
+    positives, negatives = tp[-1], fp[-1]
+    cut = np.unique(np.geomspace(1, len(scores), n).astype(int)) - 1
+    pr = [{"recall": float(tp[i] / positives), "precision": float(tp[i] / (i + 1))} for i in cut]
+    roc = [{"fpr": 0.0, "tpr": 0.0}] + [{"fpr": float(fp[i] / negatives), "tpr": float(tp[i] / positives)}
+                                         for i in cut]
+    return pr, roc
+
+
+def score_histogram(labels, scores, bins=40):
+    """Score distribution per class on a log axis (most scores sit far below the threshold)."""
+    edges = np.geomspace(max(float(scores.min()), 1e-5), 1.0, bins + 1)
+    return {"edges": edges.tolist(),
+            "legit": np.histogram(np.clip(scores[labels == 0], edges[0], 1), edges)[0].tolist(),
+            "fraud": np.histogram(np.clip(scores[labels == 1], edges[0], 1), edges)[0].tolist()}
 
 
 def threshold_curve(labels, scores, n=160):
@@ -138,6 +156,7 @@ def main():
     worst = max(abs(v["demo"] - v["report"]) for split in report_check.values() for v in split.values())
 
     y_test = parts["test"].fraud_bool.to_numpy()
+    pr_test, roc_test = curve_points(y_test, scores["test"])
     rng = np.random.default_rng(SEED)
     fraud_idx = rng.choice(np.flatnonzero(y_test == 1), 60, replace=False)
     legit_idx = rng.choice(np.flatnonzero(y_test == 0), 240, replace=False)
@@ -178,7 +197,9 @@ def main():
                   for k, v in baf.profile(parts).items()},
         "metrics": metrics,
         "months": months,
-        "pr_curve_test": pr_points(y_test, scores["test"]),
+        "pr_curve_test": pr_test,
+        "roc_curve_test": roc_test,
+        "score_histogram_test": score_histogram(y_test, scores["test"]),
         "threshold_curve": threshold_curve(parts["validation"].fraud_bool.to_numpy(), scores["validation"]),
         "importance": importance,
         "categorical_vocab": {name: [v for v in values if v != "__MISSING__"]

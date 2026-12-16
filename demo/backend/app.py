@@ -9,25 +9,32 @@ Endpoints (all under /api):
   POST /predict         score one or more applications (JSON)
   POST /predict-csv     score an uploaded CSV
   GET  /experiments     every Vn_bi_metrics.csv found, merged
+  GET  /dashboard       BAF Base aggregates for the data dashboard (build_dashboard.py)
+  POST /applications    online account application -> scored -> review queue
+  GET  /review/...      analyst review queue, case detail, decisions, threshold curve
 If demo/frontend/dist exists it is served at / as well.
 """
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import io
 import json
 import os
+import secrets
 import sys
 import threading
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import joblib
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Header, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -35,6 +42,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import pipeline  # noqa: E402  (adds src/ and supplement/ to sys.path)
 from pipeline import baf  # noqa: E402
+import applications  # noqa: E402
 
 ARTIFACTS = HERE / "artifacts"
 METRICS_DIR = Path(os.environ.get("BI_METRICS_DIR", HERE.parent / "data" / "bi_metrics"))
@@ -134,7 +142,8 @@ class PredictRequest(BaseModel):
 @app.get("/api/overview")
 def overview():
     keys = ("model", "seed", "params", "fit_seconds", "threshold", "max_fpr", "older_age",
-            "split", "metrics", "months", "pr_curve_test", "importance", "report_check")
+            "split", "metrics", "months", "pr_curve_test", "roc_curve_test", "score_histogram_test",
+            "importance", "report_check")
     return {k: META[k] for k in keys}
 
 
@@ -188,6 +197,14 @@ async def predict_csv(file: UploadFile = File(...)):
     return {"threshold": META["threshold"], "summary": summary, "rows": rows}
 
 
+@app.get("/api/dashboard")
+def dashboard():
+    path = HERE.parent / "data" / "dashboard.json"
+    if not path.is_file():
+        raise HTTPException(503, "Chưa có số liệu dashboard. Chạy: python demo/backend/build_dashboard.py --data <Base.csv>")
+    return FileResponse(path, media_type="application/json")
+
+
 @app.get("/api/experiments")
 def experiments():
     files = sorted(METRICS_DIR.glob("V*_bi_metrics.csv"))
@@ -213,6 +230,7 @@ DAY = pd.read_csv(ARTIFACTS / "day.csv")
 DAY_RESULTS = score(DAY.to_dict(orient="records"), top_k=8)
 DAY_INDEX = {aid: i for i, aid in enumerate(DAY["application_id"])}
 DECISIONS_FILE = ARTIFACTS / "decisions.json"
+WEB_FILE = ARTIFACTS / "web_applications.json"
 ACTIONS = {"approve", "verify", "reject"}
 _lock = threading.Lock()
 
@@ -223,26 +241,45 @@ def _decisions() -> dict:
     return {}
 
 
+def _web() -> dict:
+    if WEB_FILE.is_file():
+        return json.loads(WEB_FILE.read_text(encoding="utf-8"))
+    return {}
+
+
 def _level(ratio: float) -> str:
     return "critical" if ratio >= 4 else "high" if ratio >= 2 else "review"
 
 
-def _case_summary(i: int, decisions: dict, threshold: float) -> dict:
-    row, res = DAY.iloc[i], DAY_RESULTS[i]
-    aid = row["application_id"]
+def _summary(aid: str, submitted_at: str, record: dict, res: dict, decisions: dict, threshold: float) -> dict:
     return {
         "id": aid,
-        "submitted_at": row["submitted_at"],
+        "submitted_at": submitted_at,
         "probability": res["probability"],
         "risk_ratio": res["probability"] / threshold,
         "level": _level(res["probability"] / threshold),
-        "age": int(row["customer_age"]),
-        "source": row["source"],
-        "device_os": row["device_os"],
-        "payment_type": row["payment_type"],
+        "age": int(record["customer_age"]),
+        "source": record["source"],
+        "device_os": record["device_os"],
+        "payment_type": record["payment_type"],
         "reasons": [d["feature"] for d in res["drivers"] if d["contribution"] > 0][:3],
         "decision": decisions.get(aid),
+        "web": aid.startswith("WEB-"),
     }
+
+
+def _day_record(i: int) -> dict:
+    row = DAY.iloc[i]
+    return {c: (None if pd.isna(row[c]) else row[c].item() if hasattr(row[c], "item") else row[c])
+            for c in FEATURES}
+
+
+def _all_cases(decisions: dict, threshold: float) -> list[dict]:
+    day = [_summary(aid, DAY.at[i, "submitted_at"], _day_record(i), DAY_RESULTS[i], decisions, threshold)
+           for aid, i in DAY_INDEX.items()]
+    web = [_summary(aid, item["submitted_at"], item["record"], item["result"], decisions, threshold)
+           for aid, item in _web().items()]
+    return day + web
 
 
 @app.get("/api/review/queue")
@@ -251,34 +288,34 @@ def review_queue(threshold: float | None = None):
     if not 0 < threshold < 1:
         raise HTTPException(422, "Ngưỡng phải nằm trong (0, 1)")
     decisions = _decisions()
-    flagged = [i for i, r in enumerate(DAY_RESULTS) if r["probability"] >= threshold]
-    cases = sorted((_case_summary(i, decisions, threshold) for i in flagged), key=lambda c: -c["probability"])
+    every = _all_cases(decisions, threshold)
+    cases = sorted((c for c in every if c["probability"] >= threshold), key=lambda c: -c["probability"])
     by_action = {a: sum(1 for c in cases if c["decision"] and c["decision"]["action"] == a) for a in ACTIONS}
     decided = sum(by_action.values())
     return {
         "threshold": threshold,
         "default_threshold": META["threshold"],
-        "day": {"n": len(DAY), "flagged": len(cases), "decided": decided,
-                "pending": len(cases) - decided, "by_action": by_action},
+        "day": {"n": len(every), "web": sum(c["web"] for c in every), "flagged": len(cases),
+                "decided": decided, "pending": len(cases) - decided, "by_action": by_action},
         "cases": cases,
     }
 
 
 @app.get("/api/review/case/{case_id}")
 def review_case(case_id: str, threshold: float | None = None):
-    if case_id not in DAY_INDEX:
-        raise HTTPException(404, "Không tìm thấy hồ sơ")
     threshold = META["threshold"] if threshold is None else threshold
-    i = DAY_INDEX[case_id]
-    row = DAY.iloc[i]
-    record = {c: (None if pd.isna(row[c]) else row[c].item() if hasattr(row[c], "item") else row[c])
-              for c in FEATURES}
-    return {
-        **_case_summary(i, _decisions(), threshold),
-        "drivers": DAY_RESULTS[i]["drivers"],
-        "record": record,
-        "label": int(row["fraud_bool"]),
-    }
+    decisions = _decisions()
+    if case_id in DAY_INDEX:
+        i = DAY_INDEX[case_id]
+        record, res = _day_record(i), DAY_RESULTS[i]
+        return {**_summary(case_id, DAY.at[i, "submitted_at"], record, res, decisions, threshold),
+                "drivers": res["drivers"], "record": record, "label": int(DAY.at[i, "fraud_bool"])}
+    item = _web().get(case_id)
+    if item is None:
+        raise HTTPException(404, "Không tìm thấy hồ sơ")
+    return {**_summary(case_id, item["submitted_at"], item["record"], item["result"], decisions, threshold),
+            "drivers": item["result"]["drivers"], "record": item["record"], "label": None,
+            "origins": item["origins"], "registration": item["registration"], "base_id": item["base_id"]}
 
 
 class Decision(BaseModel):
@@ -288,7 +325,7 @@ class Decision(BaseModel):
 
 @app.post("/api/review/case/{case_id}/decision")
 def review_decide(case_id: str, decision: Decision):
-    if case_id not in DAY_INDEX:
+    if case_id not in DAY_INDEX and case_id not in _web():
         raise HTTPException(404, "Không tìm thấy hồ sơ")
     if decision.action is not None and decision.action not in ACTIONS:
         raise HTTPException(422, f"Quyết định phải là một trong {sorted(ACTIONS)}")
@@ -305,15 +342,67 @@ def review_decide(case_id: str, decision: Decision):
 
 @app.post("/api/review/reset")
 def review_reset():
+    """Start the working day over: clear decisions and online applications."""
     with _lock:
         DECISIONS_FILE.unlink(missing_ok=True)
+        WEB_FILE.unlink(missing_ok=True)
     return {"ok": True}
+
+
+# ------------------------------------------------------- online applications
+# Background profiles: real month-7 applications that the model scores well below
+# ("typical") or well above ("unusual") the threshold. See applications.py.
+PROFILES = {
+    "typical": [i for i, p in enumerate(SAMPLE_PROBS) if p < META["threshold"] / 2],
+    "unusual": [i for i, p in enumerate(SAMPLE_PROBS) if p >= META["threshold"] * 2],
+}
+_rng = secrets.SystemRandom()
+
+
+def _digest(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+@app.post("/api/applications", status_code=201)
+def submit_application(form: applications.Application, request: Request):
+    now = datetime.now(timezone.utc)
+    i = _rng.choice(PROFILES[form.profile])
+    base = {c: (None if pd.isna(v) else v.item() if hasattr(v, "item") else v)
+            for c, v in SAMPLES.iloc[i][FEATURES].items()}
+    record, origins, registration = applications.convert(
+        form, base, SCHEMA, request.headers.get("user-agent", ""), now)
+    result = score([record], top_k=8)[0]
+    case_id = f"WEB-{secrets.token_hex(3).upper()}"
+    token = secrets.token_urlsafe(24)
+    with _lock:
+        web = _web()
+        web[case_id] = {"token": _digest(token), "submitted_at": datetime.now().strftime("%H:%M"),
+                        "record": record, "origins": origins, "registration": registration,
+                        "base_id": SAMPLES.at[i, "application_id"], "result": result}
+        WEB_FILE.write_text(json.dumps(web, ensure_ascii=False), encoding="utf-8")
+    return {"id": case_id, "token": token}
+
+
+@app.get("/api/applications/{case_id}/status")
+def application_status(case_id: str, authorization: str = Header(default="")):
+    item = _web().get(case_id)
+    if item is None or not hmac.compare_digest(item["token"], _digest(authorization.removeprefix("Bearer "))):
+        raise HTTPException(404, "Không tìm thấy hồ sơ hoặc mã tra cứu không đúng.")
+    decision = _decisions().get(case_id)
+    # Applications under the threshold go straight through; held ones wait for an analyst.
+    status = decision["action"] if decision else "pending" if item["result"]["alert"] else "approve"
+    return {"id": case_id, "status": status, "decided_by": "analyst" if decision else "auto"}
 
 
 @app.get("/api/review/threshold-curve")
 def review_threshold_curve():
     return {"default_threshold": META["threshold"], "max_fpr": META["max_fpr"],
-            "daily_applications": len(DAY), "curve": META["threshold_curve"]}
+            "daily_applications": len(DAY), "curve": THRESHOLD_CURVE}
+
+
+@app.get("/app.html", include_in_schema=False)
+def old_review_app():
+    return RedirectResponse("/#queue")
 
 
 if DIST.is_dir():
