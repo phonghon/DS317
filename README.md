@@ -2,11 +2,11 @@
 
 Dự án so sánh các phương pháp xử lý mất cân bằng lớp trên sáu phiên bản của bộ dữ liệu Bank Account Fraud (BAF). Mỗi người phụ trách một phiên bản chạy **01 → 02–18**. Người tổng hợp kết quả chạy **19**.
 
-**Xem số liệu để viết báo cáo:** [bảng kết quả, EDA và biểu đồ](results/report/README.md). Bản tổng hợp có đầy đủ sáu phiên bản V1–V6. CCRW‑E được lưu như thực nghiệm bổ sung trên V1, kèm phân tích lỗi.
+**Kết quả:** [EDA, V1–V6, Raw–Enriched và phân tích lỗi CCRW-E](results/report/README.md).
 
 **Báo cáo cuối:** [PDF](docs/report/DS317_Final_Report.pdf) · [mã LaTeX](docs/report/README.md) · [hồ sơ bàn giao](docs/REPORT_HANDOFF.md).
 
-**Demo web và dashboard:** [hướng dẫn chạy, so sánh V1–V6 và rà soát hồ sơ](demo/README.md).
+**Demo:** [web chấm điểm và giám sát T7](demo/README.md) · [dashboard BI ngoại tuyến](bi/README.md).
 
 ## Cây thư mục dùng để chạy
 
@@ -21,14 +21,17 @@ DS317/
 │   │   └── 19_compare_versions.ipynb  # Gộp CSV cho BI
 │   └── reproduction/
 │       └── methods/            # 17 notebook phương pháp, đánh số 02–18
-├── scripts/                    # Chạy pipeline và nối notebook với mã dùng chung
+├── scripts/                    # Runner, mã làm giàu và trình xuất Gain
+├── demo/                       # Web chấm điểm hồ sơ và dashboard
+├── bi/                         # Dashboard HTML ngoại tuyến
 ├── src/                        # Đọc dữ liệu, mô hình và logic huấn luyện
 ├── supplement/                 # Tiền xử lý V1–V6 và tính chỉ số
 ├── results/
 │   ├── report/                 # Số liệu, biểu đồ và phân tích lỗi để viết báo cáo
 │   ├── data_versions_team/     # Đầu ra huấn luyện V1–V6 trên máy chạy
 │   └── ccrw_e/                 # Đầu ra CCRW-E trên máy chạy
-├── docs/                       # Thiết kế thực nghiệm và hướng dẫn chi tiết
+├── docs/
+│   └── report/                 # PDF cuối, mã LaTeX và hình
 ├── references/                 # Tài liệu tham khảo
 └── requirements.txt           # Các gói Python cần cài
 ```
@@ -38,7 +41,7 @@ DS317/
 Cần Git và Python 3.11 trở lên. Ví dụ dưới đây dùng PowerShell trên Windows. Nếu dùng VS Code, cài hai extension **Python** và **Jupyter**.
 
 ```powershell
-git clone https://github.com/phonghoangKHDL/DS317.git
+git clone https://github.com/phonghon/DS317.git
 cd DS317
 py -3.11 -m venv .venv
 $Python = '.\.venv\Scripts\python.exe'
@@ -88,7 +91,7 @@ Cấu hình mặc định dùng `mode: "full"` và `suites: ["all"]`. Cả nhóm
 |---|---|---|
 | **Tháng 0–5** | Huấn luyện | Mô hình học từ dữ liệu giai đoạn này. Pipeline tính tham số tiền xử lý và áp dụng tăng cường trên tập huấn luyện. |
 | **Tháng 6** | Xác thực (`validation`) | Chọn cấu hình và ngưỡng cảnh báo cho từng phương pháp. Dùng AP tháng 6 để xếp hạng xác thực. |
-| **Tháng 7** | Đánh giá (`test`) | Đo AP và các chỉ số của mô hình đã chốt trên dữ liệu tháng kế tiếp. Dùng điểm này cho bảng kết quả đánh giá cuối. |
+| **Tháng 7** | Đánh giá (`test`) | Đo AP và các chỉ số của mô hình đã chốt trên dữ liệu tháng kế tiếp. Dùng điểm này cho bảng kết quả báo cáo. FPR trên T7 có thể khác mức giới hạn đặt ở T6. |
 
 1. **Lượt đầu, giữ `EVALUATE_MONTH_7 = False` và Run All.** Với từng phương pháp, notebook chọn ứng viên theo AP tháng 6 ở seed đầu, chạy cấu hình đã chọn qua các seed và lưu lựa chọn vào `FROZEN.json`. Xem AP trung bình tháng 6 trong `validation_ranking.csv`.
 2. **Sau khi nhóm đã tổng hợp AP tháng 6 của V1–V6, chạy đánh giá tháng 7.** Để có bảng so sánh đầy đủ, chạy bước này trên cả 17 notebook phương pháp của mỗi phiên bản. Trên máy đã huấn luyện, đặt `EVALUATE_MONTH_7 = True` và chạy riêng ô cuối. Nếu mở kernel mới, chạy ô cấu hình và ô khởi tạo trước. Notebook dùng mô hình và ngưỡng đã khóa để ghi `evaluation/test_summary.csv` và bổ sung các dòng tháng 7 vào CSV bàn giao. Giữ nguyên cấu hình đã chốt khi đọc kết quả tháng 7.
@@ -108,4 +111,5 @@ Nếu đã có một CSV gộp theo phiên bản, đặt `Vn_bi_metrics.csv` t�
 
 - [Bộ số liệu báo cáo](results/report/README.md) tập trung EDA, các CSV V1–V6 đã xác minh và phân tích lỗi CCRW‑E. [Tình trạng bàn giao theo phiên bản](results/report/data_versions/coverage.csv).
 - **Ngoại lai và làm giàu đặc trưng.** Thực nghiệm riêng trên BAF Base, so sánh dữ liệu gốc với dữ liệu thêm đặc trưng từ phân cụm, điểm ngoại lai và hồi quy. Báo cáo dùng kết quả thực nghiệm trên BAF Base với seed 317. [Mã thực nghiệm](scripts/enrichment/README.md) · [CSV kết quả](results/report/enrichment_reconstruction/metrics.csv) · [Chương 5 — Kết quả](docs/report/chapters/05-ket-qua.tex).
-- [Bản đồ tệp dự án](docs/PROJECT_MAP.md) chỉ vị trí của notebook, kết quả, biểu đồ cũ và đầu ra giữ trên máy.
+- **CCRW-E.** So sánh U, CW và CCRW-E trên V1 qua ba seed, kèm khảo sát D1–D3. [Hướng dẫn thực nghiệm](docs/CCRW_E_V1_PILOT.md) · [Kết quả và bảng Gain](results/report/ccrw_e/). Các tệp dự đoán và mô hình gốc được giữ ở thư mục kết quả trên máy chạy.
+- [Bản đồ tệp dự án](docs/PROJECT_MAP.md) chỉ vị trí notebook, biểu đồ và các đầu ra giữ trên máy.

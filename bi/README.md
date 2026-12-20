@@ -2,6 +2,8 @@
 
 `bi_dashboard.html` là một file HTML tự chứa: mở thẳng bằng trình duyệt, không cần server hay mạng. Nút **In / Lưu PDF** in cả 4 trang.
 
+Dashboard ngoại tuyến dùng bảng tổng hợp V1–V6. Hướng dẫn chấm điểm với mô hình seed 42 và minh họa giám sát T7 nằm ở [demo web](../demo/README.md). Raw–Enriched và CCRW-E xem tại [bộ số liệu báo cáo](../results/report/README.md).
+
 ## Bố cục
 
 Hàng KPI cố định ở đầu mọi trang (tháng 7, mô hình V1 · LightGBM không trọng số, ngưỡng chốt ở tháng 6 với FPR ≤ 5%, trung bình 3 seed):
@@ -11,7 +13,7 @@ Hàng KPI cố định ở đầu mọi trang (tháng 7, mô hình V1 · LightGB
 | Tỉ lệ gian lận | Số hồ sơ gian lận tháng 7 ÷ số hồ sơ tháng 7 |
 | TPR | Phần trăm vụ gian lận tháng 7 bị giữ ở ngưỡng chốt (`recall_frozen_threshold`) |
 | FPR | Phần trăm khách hợp lệ tháng 7 bị giữ ở ngưỡng chốt (`fpr_frozen_threshold`) |
-| Thiệt hại tránh được (ròng) | Số vụ bắt được × thiệt hại mỗi vụ − số hồ sơ bị giữ × chi phí rà soát. Hai đơn giá là **giả định** (mặc định 5.000.000 ₫ và 50.000 ₫), sửa được ở trang 4 |
+| Giá trị ròng theo giả định | Số vụ bắt được × thiệt hại mỗi vụ − số hồ sơ bị giữ × chi phí rà soát. Hai đơn giá là **giả định** (mặc định 5.000.000 ₫ và 50.000 ₫), sửa được ở trang 4 |
 
 Mỗi trang trả lời một câu hỏi, tiêu đề trang là câu trả lời:
 
@@ -24,11 +26,11 @@ Mỗi trang trả lời một câu hỏi, tiêu đề trang là câu trả lời
 
 Quy ước màu dùng chung: xanh dương = không trọng số, cam = có trọng số, xanh ngọc = dưới 50 tuổi, tím = từ 50 tuổi, xám = số liệu mô tả. Xanh lá/đỏ chỉ dùng cho trạng thái tốt/xấu và luôn đi kèm ▲/▼/✓/⚠. Biểu đồ nào cũng có bảng số liệu đi kèm.
 
-"Tăng rõ" và "giảm rõ" nghĩa là chênh lệch lớn hơn độ lệch chuẩn gộp của 3 seed; nhỏ hơn thì ghi ≈.
+Dashboard dùng độ lệch chuẩn gộp của ba seed để gắn nhãn “tăng rõ”, “giảm rõ” hoặc “≈”. Các nhãn mô tả chênh lệch so với độ dao động giữa seed.
 
 ## Chạy lại
 
-Yêu cầu Python 3.10+ và `pandas`:
+Từ thư mục gốc repo, chạy bằng môi trường Python đã cài `pandas`:
 
 ```powershell
 python bi/build_bi.py --data bi/data_versions --out bi

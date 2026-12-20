@@ -1,14 +1,14 @@
 # Làm giàu đặc trưng BAF Base
 
-Thực nghiệm tạo 22 đặc trưng và so sánh các cấu hình Raw và làm giàu trên BAF Base. [Bảng AP dùng trong báo cáo](../../results/report/enrichment_reconstruction/metrics.csv).
+Thực nghiệm dùng seed 317, bổ sung 22 đặc trưng vào 51 cột Raw trên BAF Base. [Bảng AP dùng trong báo cáo](../../results/report/enrichment_reconstruction/metrics.csv).
 
 ## Thứ tự chạy
 
 Từ thư mục gốc repo, dùng môi trường Python theo README chính và đặt `Base.csv` tại `data/raw/Base.csv`.
 
 ~~~powershell
-python scripts/enrichment/prepare_features.py --output results/enrichment/prepared
-python scripts/enrichment/compare_models.py --prepared results/enrichment/prepared --output results/enrichment/evaluation --evaluate-test
+python scripts/enrichment/prepare_features.py --output results/enrichment/prepared --seed 317 --threads 4
+python scripts/enrichment/compare_models.py --prepared results/enrichment/prepared --output results/enrichment/evaluation --seed 317 --threads 4 --evaluate-test
 ~~~
 
 Các cấu hình được huấn luyện trên T0–T5 rồi chấm trên T6 và T7 trong cùng một lượt. Hồi quy logistic chuẩn hóa toàn bộ đầu vào theo T0–T5 trước khi khớp mô hình. `metrics.csv` lưu AP và chênh lệch AP so với Raw của cùng mô hình trên cùng tập. Mỗi thư mục đầu ra phải mới. Nếu chạy lại, đặt đường dẫn đầu ra khác.

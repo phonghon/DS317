@@ -2,7 +2,7 @@
 
 [PDF đã biên dịch](DS317_Final_Report.pdf) · [Bảng kết quả và minh chứng](../../results/report/README.md).
 
-Mở `main.tex` và biên dịch bằng XeLaTeX. Nếu biên dịch bằng tay, chạy XeLaTeX, BibTeX rồi XeLaTeX hai lần để cập nhật tài liệu tham khảo, mục lục và tham chiếu.
+Mở `main.tex` làm tệp chính và biên dịch bằng XeLaTeX từ thư mục này. Nếu biên dịch bằng tay, chạy XeLaTeX, BibTeX rồi XeLaTeX hai lần để cập nhật tài liệu tham khảo, mục lục và tham chiếu.
 
 ```text
 xelatex main.tex
@@ -17,4 +17,4 @@ xelatex main.tex
 - `preamble.tex` quy định định dạng dùng chung.
 - `references.bib` chứa nguồn trích dẫn.
 
-Khi nhập dự án vào trình soạn thảo LaTeX trực tuyến, tải toàn bộ ZIP và đặt `main.tex` làm tệp chính. Nếu môi trường thiếu Times New Roman, báo cáo dùng TeX Gyre Termes.
+Từ thư mục gốc repo, xuất ZIP bằng `git archive --format=zip -o DS317_Report.zip HEAD:docs/report -- . ':(exclude)DS317_Final_Report.pdf'`. Nhập ZIP và chọn `main.tex` khi dùng trình soạn thảo trực tuyến. Nếu môi trường thiếu Times New Roman, báo cáo dùng TeX Gyre Termes.

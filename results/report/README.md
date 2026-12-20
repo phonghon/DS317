@@ -1,5 +1,7 @@
 # Số liệu báo cáo DS317
 
+[PDF báo cáo cuối](../../docs/report/DS317_Final_Report.pdf) · [Mã LaTeX](../../docs/report/README.md).
+
 ## Kết quả chính trên BAF Base
 
 | Nội dung | Tệp |
@@ -22,20 +24,20 @@ Biểu đồ chọn một cấu hình theo thứ tự bảng để trình bày k
 
 ## So sánh Raw và đặc trưng làm giàu
 
-[Mã thực nghiệm làm giàu](../../scripts/enrichment/README.md) dùng BAF Base và seed 317. Cột chênh lệch lấy AP của cấu hình có thêm đặc trưng trừ AP Raw của cùng mô hình. [CSV AP T6 và T7](enrichment_reconstruction/metrics.csv) · [Cấu hình đặc trưng](enrichment_reconstruction/prepared_manifest.json) · [Cấu hình đối sánh](enrichment_reconstruction/evaluation_manifest.json).
+Bảng Raw–Enriched trong báo cáo lấy AP tháng 7 từ một lượt thực nghiệm trên BAF Base với seed 317. [Mã thực nghiệm](../../scripts/enrichment/README.md). Cột chênh lệch lấy AP của cấu hình có thêm đặc trưng trừ AP Raw của cùng mô hình. [CSV AP T6 và T7](enrichment_reconstruction/metrics.csv) · [Cấu hình đặc trưng](enrichment_reconstruction/prepared_manifest.json) · [Cấu hình đối sánh](enrichment_reconstruction/evaluation_manifest.json).
 
 ## CCRW‑E là thực nghiệm bổ sung
 
 | Nội dung | Tệp |
 |---|---|
-| Pilot V1 tháng 6 và tháng 7 theo seed | [Tháng 6](ccrw_e/pilot_month_6.csv) · [Tháng 7](ccrw_e/pilot_month_7.csv) |
+| V1 tháng 6 và tháng 7 theo seed | [Tháng 6](ccrw_e/pilot_month_6.csv) · [Tháng 7](ccrw_e/pilot_month_7.csv) |
 | So sánh các lựa chọn trọng số qua D1–D3 | [Xác thực](ccrw_e/rolling_validation.csv) · [Tháng kế tiếp](ccrw_e/rolling_next_month.csv) |
 | TP, FP, FN, TN theo nhóm hồ sơ và seed | [CSV](ccrw_e/error_slices_by_seed.csv) |
 | Hồ sơ chỉ một trong hai phương pháp CW và CCRW‑E cảnh báo | [CSV](ccrw_e/alert_disagreements_by_seed.csv) |
 | Recall và FPR theo nhóm ở tháng 7 | [PNG](ccrw_e/error_slices.png) |
 | Gain của CW và CCRW‑E theo thuộc tính và seed | [CSV](ccrw_e/feature_gain_by_seed.csv) |
 
-Trên V1 tháng 7, AP trung bình của CW là **0,214023**, so với **0,211397** của CCRW‑E. Bản CCRW‑E dùng hai tháng gần nhất tốt nhất trong lưới khảo sát D1–D3 vẫn có AP thấp hơn CW ở 9/9 cặp cửa sổ–seed trên tháng kế tiếp. Các kết quả CCRW‑E dùng LightGBM chung trong pilot và được báo cáo cùng đối chứng CW của pilot.
+Trên V1 tháng 7, AP trung bình của CW là **0,214023**, so với **0,211397** của CCRW‑E. Bản CCRW‑E dùng hai tháng gần nhất tốt nhất trong lưới khảo sát D1–D3 vẫn có AP thấp hơn CW ở 9/9 cặp cửa sổ–seed trên tháng kế tiếp. U, CW và CCRW-E dùng cùng mô hình nền LightGBM trên V1.
 
 ### Gain theo thuộc tính
 
@@ -46,7 +48,6 @@ Xuất lại CSV từ run đã lưu:
 ~~~powershell
 python scripts/ccrw_e/export_feature_gain.py --run results/ccrw_e/v1_pilot/fit_20261208_205114_d30afbb5 --output results/ccrw_e/feature_gain_by_seed.csv
 ~~~
-
 
 ### Phân tích lỗi tháng 7
 
