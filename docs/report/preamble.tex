@@ -1,0 +1,170 @@
+% Định dạng chung cho toàn bộ báo cáo. Biên dịch main.tex bằng XeLaTeX.
+\usepackage{iftex}
+\usepackage[fontsize=13pt]{scrextend}
+\usepackage[a4paper,left=3cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\ifPDFTeX
+  \usepackage[utf8]{vntex}
+  \usepackage{tgtermes}
+  \typeout{DS317 report font: TeX Gyre Termes (pdfLaTeX)}
+\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{Times New Roman}{%
+    \setmainfont{Times New Roman}%
+    \typeout{DS317 report font: Times New Roman}%
+  }{%
+    \setmainfont{TeX Gyre Termes}%
+    \typeout{DS317 report font: TeX Gyre Termes (Times New Roman unavailable)}%
+  }
+\fi
+\usepackage{graphicx,setspace,tikz,ragged2e}
+\usepackage{array,booktabs,tabularx,longtable}
+\usepackage[reqno]{amsmath}
+\ifPDFTeX\else
+  \usepackage{unicode-math}
+  \setmathfont{texgyretermes-math.otf}
+\fi
+\usepackage{icomma}
+\usepackage{caption}
+\definecolor{coverred}{HTML}{B21D24}
+\setstretch{1.5}
+\raggedbottom
+\widowpenalty=3000
+\clubpenalty=3000
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.80}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{6}
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\listtablename}{Danh mục bảng}
+\renewcommand{\listfigurename}{Danh mục hình}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\numberwithin{equation}{chapter}
+\setcounter{secnumdepth}{2}
+
+% Chú thích dùng cỡ thân bài. Đặt caption trước bảng và sau hình.
+\DeclareCaptionFont{reportcaption}{\normalfont\normalsize\setstretch{1.5}}
+\captionsetup{font=reportcaption,labelfont=bf,justification=justified,singlelinecheck=true,skip=6pt}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=bottom}
+
+% Kiểu bảng chung. Các hook chỉ áp dụng cho bảng trong nội dung báo cáo.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newif\ifreportintable
+\newif\ifreportfronttable
+\newcommand{\reporttablefont}{%
+  \ifreportfronttable
+    \normalfont\normalsize\setstretch{1.5}%
+  \else
+    \normalfont\setstretch{1}\fontsize{11}{14}\selectfont
+  \fi}
+\newcommand{\reporttableformat}{%
+  \reporttablefont
+  \setlength{\tabcolsep}{4pt}%
+  \ifreportfronttable\renewcommand{\arraystretch}{1}\else\renewcommand{\arraystretch}{1.16}\fi}
+% Bảng ở các phần đầu báo cáo cùng cỡ và giãn dòng với các danh mục.
+\newenvironment{reportfronttable}{%
+  \reportfronttabletrue\reportintabletrue
+  \setlength{\LTpre}{0pt}\setlength{\LTpost}{0pt}\centering
+}{\par}
+\AddToHook{env/table/begin}{\reportintabletrue}
+\AddToHook{env/table*/begin}{\reportintabletrue}
+\makeatletter
+\AddToHook{cmd/@floatboxreset/after}{\centering}
+\makeatother
+\AddToHook{env/tabular/begin}{\ifreportintable\reporttableformat\fi}
+\AddToHook{env/tabular*/begin}{\ifreportintable\reporttableformat\fi}
+\AddToHook{env/tabularx/begin}{\ifreportintable\reporttableformat\fi}
+\AddToHook{env/longtable/begin}{%
+  \reportintabletrue\reporttableformat\setlength{\LTcapwidth}{\linewidth}}
+% Các ô nhiều dòng cùng bắt đầu ở mép trên của hàng.
+\newcommand{\reporttablehead}[1]{\begin{tabular}[t]{@{}c@{}}#1\end{tabular}}
+\newcommand{\reporttabletextcell}[2]{\parbox[t]{#1}{\raggedright #2\par}}
+\newcommand{\reporttablecentercell}[2]{\parbox[t]{#1}{\centering #2\par}}
+% Tương thích với nội dung đã dùng lệnh cũ.
+\newcommand{\reportcompacttable}{\reporttableformat}
+
+\usepackage{titlesec,enumitem,placeins,cite}
+\usepackage[hyphens]{url}
+\urlstyle{same}
+\usepackage{tocloft}
+\usepackage[hidelinks]{hyperref}
+% Đoạn văn bắt đầu cùng lề. Dùng khoảng cách đoạn thay cho thụt đầu dòng.
+\AtBeginDocument{\justifying\setlength{\parindent}{0pt}}
+\setlength{\parskip}{6pt}
+\setlist{leftmargin=*,listparindent=0pt,topsep=4pt,itemsep=3pt,parsep=0pt,partopsep=0pt}
+\setlength{\emergencystretch}{1em}
+\titleformat{\chapter}[hang]
+  {\normalfont\rmfamily\bfseries\raggedright\fontsize{15}{18}\selectfont}
+  {\MakeUppercase{\chaptername}~\thechapter.}{.35em}{\MakeUppercase}
+\titleformat{name=\chapter,numberless}[display]
+  {\normalfont\rmfamily\bfseries\centering}{}{0pt}{\reportfronttitle}
+\titlespacing*{\chapter}{0pt}{6pt}{19pt}
+\titleformat{\section}
+  {\normalfont\rmfamily\normalsize\bfseries\raggedright}{\thesection}{.65em}{}
+\titlespacing*{\section}{0pt}{13pt plus 2pt}{5pt}
+\titleformat{\subsection}
+  {\normalfont\rmfamily\normalsize\bfseries\raggedright}{\thesubsection}{.65em}{}
+\titlespacing*{\subsection}{0pt}{9pt plus 1pt}{4pt}
+\setcounter{tocdepth}{2}
+% Một kiểu tiêu đề cho mục lục và các danh mục đầu báo cáo.
+\newcommand{\reportfronttitle}{\normalfont\rmfamily\LARGE\bfseries}
+\renewcommand{\cfttoctitlefont}{\hfill\reportfronttitle}
+\renewcommand{\cftaftertoctitle}{\hfill\null}
+\renewcommand{\cftlottitlefont}{\hfill\reportfronttitle}
+\renewcommand{\cftafterlottitle}{\hfill\null}
+\renewcommand{\cftloftitlefont}{\hfill\reportfronttitle}
+\renewcommand{\cftafterloftitle}{\hfill\null}
+\setlength{\cftbeforetoctitleskip}{4pt}
+\setlength{\cftaftertoctitleskip}{14pt}
+\setlength{\cftbeforelottitleskip}{\cftbeforetoctitleskip}
+\setlength{\cftafterlottitleskip}{\cftaftertoctitleskip}
+\setlength{\cftbeforeloftitleskip}{\cftbeforetoctitleskip}
+\setlength{\cftafterloftitleskip}{\cftaftertoctitleskip}
+\renewcommand{\cfttabfont}{\normalfont\normalsize}
+\renewcommand{\cfttabpagefont}{\normalfont\normalsize}
+\renewcommand{\cftfigfont}{\normalfont\normalsize}
+\renewcommand{\cftfigpagefont}{\normalfont\normalsize}
+\setlength{\cftbeforetabskip}{0pt}
+\setlength{\cftbeforefigskip}{0pt}
+\setlength{\cftbeforechapskip}{1.5pt}
+\setlength{\cftbeforesecskip}{0pt}
+\renewcommand{\cftchappresnum}{\chaptername~}
+\renewcommand{\cftchapaftersnum}{.}
+\renewcommand{\cftchapleader}{\cftdotfill{\cftsecdotsep}}
+\cftsetindents{chapter}{0pt}{5.3em}
+\cftsetindents{section}{1.5em}{2.3em}
+\cftsetindents{subsection}{3.8em}{3.1em}
+\renewcommand{\cfttabpresnum}{Bảng~}
+\renewcommand{\cfttabaftersnum}{:}
+\setlength{\cfttabnumwidth}{5.6em}
+\renewcommand{\cftfigpresnum}{Hình~}
+\renewcommand{\cftfigaftersnum}{:}
+\setlength{\cftfignumwidth}{\cfttabnumwidth}
+\setlength{\cfttabindent}{0pt}
+\setlength{\cftfigindent}{0pt}
+% Dùng đúng khoảng cách và kiểu tiêu đề của mục lục cho các trang đầu.
+\makeatletter
+\newcommand{\reportfrontchapter}[1]{%
+  \clearpage\thispagestyle{plain}%
+  \begingroup
+    \normalfont\normalsize\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+    \renewcommand{\contentsname}{#1}%
+    \@cftmaketoctitle
+  \endgroup
+  \phantomsection\addcontentsline{toc}{chapter}{#1}%
+}
+\makeatother
+\newif\ifshownotes
+\shownotesfalse % Ẩn ghi chú nháp trong bản nộp PDF.
+\newcommand{\goiy}[1]{%
+  \ifshownotes\noindent\textit{Gợi ý viết.}\enspace #1\par
+  \fi}
+\newcommand{\kiemtra}[1]{%
+  \ifshownotes\ (\textit{Kiểm tra: #1})\fi}

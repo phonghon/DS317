@@ -4,7 +4,7 @@ Dự án so sánh các phương pháp xử lý mất cân bằng lớp trên sá
 
 **Xem số liệu để viết báo cáo:** [bảng kết quả, EDA và biểu đồ](results/report/README.md). Bản tổng hợp có đầy đủ sáu phiên bản V1–V6. CCRW‑E được lưu như thực nghiệm bổ sung trên V1, kèm phân tích lỗi.
 
-**Cùng viết báo cáo:** [bàn giao, rà soát thuyết minh và chia đầu việc](docs/REPORT_HANDOFF.md) · [khung LaTeX tách chương](docs/report_outline/README.md).
+**Báo cáo cuối:** [PDF](docs/report/DS317_Final_Report.pdf) · [mã LaTeX](docs/report/README.md) · [hồ sơ bàn giao](docs/REPORT_HANDOFF.md).
 
 **Demo web và dashboard:** [hướng dẫn chạy, so sánh V1–V6 và rà soát hồ sơ](demo/README.md).
 
@@ -107,5 +107,5 @@ Nếu đã có một CSV gộp theo phiên bản, đặt `Vn_bi_metrics.csv` t�
 ## 6. Tìm số liệu và minh chứng
 
 - [Bộ số liệu báo cáo](results/report/README.md) tập trung EDA, các CSV V1–V6 đã xác minh và phân tích lỗi CCRW‑E. [Tình trạng bàn giao theo phiên bản](results/report/data_versions/coverage.csv).
-- **Ngoại lai và làm giàu đặc trưng.** Thực nghiệm riêng trên BAF Base, so sánh dữ liệu gốc với dữ liệu thêm đặc trưng từ phân cụm, điểm ngoại lai và hồi quy. Số liệu lấy từ báo cáo nguồn của nhóm, đang chờ đối chiếu với mã và đầu ra gốc. [Minh chứng và tình trạng tái lập](docs/REPORT_HANDOFF.md#minh-chứng-chất-lượng-dữ-liệu-và-làm-giàu-đặc-trưng) · [Chương 3 — Dữ liệu](docs/report_outline/chapters/03-du-lieu.tex) · [Chương 5 — Kết quả](docs/report_outline/chapters/05-ket-qua.tex).
+- **Ngoại lai và làm giàu đặc trưng.** Thực nghiệm riêng trên BAF Base, so sánh dữ liệu gốc với dữ liệu thêm đặc trưng từ phân cụm, điểm ngoại lai và hồi quy. Báo cáo trình bày riêng số liệu bàn giao và lượt dựng lại trên BAF Base. [Mã dựng lại](scripts/enrichment/README.md) · [CSV mới](results/report/enrichment_reconstruction/metrics.csv) · [Chương 5 — Kết quả](docs/report/chapters/05-ket-qua.tex).
 - [Bản đồ tệp dự án](docs/PROJECT_MAP.md) chỉ vị trí của notebook, kết quả, biểu đồ cũ và đầu ra giữ trên máy.

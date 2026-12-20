@@ -1,0 +1,109 @@
+{
+  "implementation": "report_reconstruction",
+  "dataset": "BAF Base input",
+  "input_sha256": "7bf10a37ce07e72e14c1b09e5efee3d27261baff4facc7da767b0474dcf9b809",
+  "seed": 317,
+  "threads": 4,
+  "cluster_sample": 200000,
+  "lof_sample": 10000,
+  "folds": 3,
+  "raw_features": [
+    "num__income",
+    "num__name_email_similarity",
+    "num__prev_address_months_count",
+    "num__current_address_months_count",
+    "num__customer_age",
+    "num__days_since_request",
+    "num__intended_balcon_amount",
+    "num__zip_count_4w",
+    "num__velocity_6h",
+    "num__velocity_24h",
+    "num__velocity_4w",
+    "num__bank_branch_count_8w",
+    "num__date_of_birth_distinct_emails_4w",
+    "num__credit_risk_score",
+    "num__email_is_free",
+    "num__phone_home_valid",
+    "num__phone_mobile_valid",
+    "num__bank_months_count",
+    "num__has_other_cards",
+    "num__proposed_credit_limit",
+    "num__foreign_request",
+    "num__session_length_in_minutes",
+    "num__keep_alive_session",
+    "num__device_distinct_emails_8w",
+    "num__device_fraud_count",
+    "cat__payment_type_AA",
+    "cat__payment_type_AB",
+    "cat__payment_type_AC",
+    "cat__payment_type_AD",
+    "cat__payment_type_AE",
+    "cat__employment_status_CA",
+    "cat__employment_status_CB",
+    "cat__employment_status_CC",
+    "cat__employment_status_CD",
+    "cat__employment_status_CE",
+    "cat__employment_status_CF",
+    "cat__employment_status_CG",
+    "cat__housing_status_BA",
+    "cat__housing_status_BB",
+    "cat__housing_status_BC",
+    "cat__housing_status_BD",
+    "cat__housing_status_BE",
+    "cat__housing_status_BF",
+    "cat__housing_status_BG",
+    "cat__source_INTERNET",
+    "cat__source_TELEAPP",
+    "cat__device_os_linux",
+    "cat__device_os_macintosh",
+    "cat__device_os_other",
+    "cat__device_os_windows",
+    "cat__device_os_x11"
+  ],
+  "groups": {
+    "clusters": 10,
+    "outliers": 3,
+    "regression": 9
+  },
+  "partitions": {
+    "train": {
+      "n": 794989,
+      "positive": 8151,
+      "months": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "validation": {
+      "n": 108168,
+      "positive": 1450,
+      "months": [
+        6
+      ]
+    },
+    "test": {
+      "n": 96843,
+      "positive": 1428,
+      "months": [
+        7
+      ]
+    }
+  },
+  "files": {
+    "train.npz": "3d5cebfde4372cc58df2c5a377a4065965fce81af8bde77d84e969de3a9a7b7b",
+    "validation.npz": "d79e069d6dd54213cef49d77e094ad6331bcab96c23f624d481c87f903296c44",
+    "test.npz": "ca6cfb5e0161154288217f7a7765f80235baf5bcd3d7771e8fe8a3d729cee254"
+  },
+  "packages": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "psutil": "7.2.2",
+    "lightgbm": "4.7.0"
+  }
+}

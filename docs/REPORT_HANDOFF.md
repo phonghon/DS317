@@ -18,7 +18,7 @@ Số mẫu tăng cường của V1 và V5 đối chiếu được với kiểm k
 
 - **Chương 3:** Dùng `Nhom7_DS317.R11_BaoCaoChatLuongDuLieu.pdf` làm nguồn cho sáu chiều chất lượng dữ liệu. Ghi riêng ô trống trực tiếp và giá trị thiếu theo mã sentinel. Mô tả đặc trưng từ cụm, điểm ngoại lai (IQR, Isolation Forest, LOF) và giá trị dự đoán, phần dư hồi quy. Điểm ngoại lai là tín hiệu để đối chiếu trên hồ sơ. Ghi riêng quy tắc kiểm tra giá trị ngoài miền ở phần EDA.
 - **Chương 5:** Dùng Bảng 9–10 trong `Nhom7_Bao_cao_Gom_nhom_Ngoai_lai_Lam_giau_du_lieu.docx` cho thực nghiệm làm giàu dữ liệu trên Base. Theo báo cáo nguồn, LightGBM đạt AP tháng 7 là 0,2097 với Raw và 0,2145 với Raw + ngoại lai. Logistic Regression đạt 0,1813 với Raw và 0,1973 khi dùng cả ba nhóm đặc trưng. Trình bày so sánh đặc trưng thành bảng riêng bên cạnh V1–V6 và CCRW‑E. Khi trích dẫn CI, nêu giới hạn so sánh nhiều cấu hình và tình trạng kiểm chứng nguồn.
-- **Tái lập thực nghiệm làm giàu:** Đã tìm thấy báo cáo nguồn trên Drive nhóm. Chưa tìm thấy `01_unsupervised_enrichment.py`, `02_raw_vs_enriched.py` và đầu ra gốc trong bộ bàn giao. Bổ sung mã chạy, cấu hình và bảng kết quả gốc sau khi đối chiếu được với số liệu trong báo cáo. Bản Word và PDF của nhóm dùng kênh chia sẻ nội bộ.
+- **Mã dựng lại quy trình làm giàu:** Xem [hướng dẫn chạy](../scripts/enrichment/README.md). Mã chạy và đầu ra gốc của Bảng 9–10 vẫn cần đối chiếu. Bản Word và PDF của nhóm dùng kênh chia sẻ nội bộ.
 
 ## Chia phần viết cho bảy người
 

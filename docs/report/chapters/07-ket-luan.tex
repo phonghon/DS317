@@ -1,0 +1,26 @@
+\chapter{Kết luận và hướng phát triển}
+\label{chap:ket-luan}
+
+\section{Tổng kết theo từng mục tiêu}
+
+Nhóm đánh giá chất lượng của 1.000.000 hồ sơ trong \texttt{Base.csv}, so sánh 22 cấu hình trên V1--V6 và so sánh CCRW-E với U và CW trên V1. Kết quả được đưa vào bảng điều khiển BI và nguyên mẫu thẩm định.
+
+Sau quy đổi mã thiếu, sáu thuộc tính trên T7 có 170.854 ô thiếu trong 581.058 ô, tương ứng 29,40\%. Điền trung vị đưa tỷ lệ này về 0\%. Độ chính xác của các giá trị điền cần dữ liệu gốc để đối chiếu. Trong lượt dựng lại, thêm điểm ngoại lai làm AP T7 của LightGBM giảm từ 0,213289 xuống 0,209819. Hồi quy logistic tăng AP từ 0,181315 lên 0,202744 khi thêm cả ba nhóm đặc trưng. Chương~5 trình bày riêng kết quả của lượt dựng lại và số liệu trong hồ sơ bàn giao.
+
+Từ 792 dòng kết quả T6 và T7, LightGBM không trọng số trên V3 đứng đầu T6 với AP 0,181546, hơn V1 khoảng 0,000078. Trong sáu cấu hình dẫn đầu T6, XGBoost không trọng số trên V2 có AP T7 cao nhất là 0,217877, với recall 54,60\% và FPR 4,22\% tại ngưỡng khóa. Recall T6 trung bình qua ba seed của sáu cấu hình đã chọn nằm trong khoảng 48,64\% đến 52,28\%, dưới tiêu chí 53,88\%. Trên T7, chênh lệch FPR theo tuổi của sáu cấu hình đã chọn từ 4,43 đến 7,35 điểm phần trăm.
+
+CCRW-E đạt AP 0,211397 trên T7, thấp hơn CW $0{,}002627$ và chưa đạt mức tăng đặt ra $+0{,}005$. Trong khảo sát D1--D3, AP của CCRW-E thấp hơn CW ở cả ba tháng đánh giá. Với cùng 4.842 lượt rà soát, CCRW-E phát hiện ít hơn trung bình 9 ca.
+
+Bảng điều khiển BI gồm năm trang và đọc 792 dòng kết quả. Nguyên mẫu chấm điểm đơn lẻ hoặc theo CSV, giải thích SHAP và mô phỏng hàng đợi trên 3.228 hồ sơ một ngày.
+
+\section{Hạn chế}
+
+BAF Base là dữ liệu tổng hợp gồm tám kỳ. Tuổi đã được làm tròn theo bậc 10 năm. Do thiếu số liệu chi phí và tổn thất, nhóm đánh giá giá trị nghiệp vụ theo số lượt rà soát và số ca gian lận được phát hiện.
+
+Ba seed cùng chấm trên T7, nên độ lệch chuẩn đo dao động giữa các lần huấn luyện trên tập cố định. T7 từng được quan sát trong các đợt khảo sát. Các cửa sổ D1--D3 dùng các tháng chồng lấn và cùng giá trị $q$ đã chọn trên V1. Nhóm hồ sơ T7 không thiếu thông tin có 10 ca gian lận. Kết quả làm giàu ở lượt dựng lại dùng một seed. Chênh lệch AP giữa các cấu hình chưa có khoảng tin cậy. Phần đánh giá phân cụm có thể bổ sung các chỉ số Purity, Entropy và biểu đồ phân cụm.
+
+\section{Hướng phát triển}
+
+Hướng phát triển gồm mở rộng đánh giá các tổ hợp từ 22 đặc trưng làm giàu, bổ sung đánh giá phân cụm và ước lượng khoảng tin cậy cho chênh lệch AP bằng bootstrap. Phân tích đóng góp trên từng hồ sơ và các đối chứng REC, PERM có thể kiểm tra giả thuyết về cơ chế CCRW-E. Nhật ký tái lập cần gắn phiên bản thư viện và phần cứng với từng lượt chạy.
+
+Đánh giá trên Variant~I--V hoặc chuỗi hồ sơ dài hơn có thể kiểm tra độ ổn định của ngưỡng qua nhiều kỳ. Hướng phát triển ứng dụng gồm chọn ngưỡng có ràng buộc FPR theo tuổi và nối nhật ký phản hồi với bảng điều khiển để theo dõi dịch chuyển phân bố.

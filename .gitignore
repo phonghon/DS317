@@ -68,6 +68,10 @@ client_secret*.json
 /results/**
 !/results/report/
 !/results/report/README.md
+!/results/report/enrichment_ap_month_7.csv
+!/results/report/enrichment_reconstruction/
+!/results/report/enrichment_reconstruction/metrics.csv
+!/results/report/enrichment_reconstruction/*_manifest.json
 !/results/report/SOURCE_MANIFEST.json
 !/results/report/eda/
 !/results/report/eda/*.csv

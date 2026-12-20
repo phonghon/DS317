@@ -1,0 +1,61 @@
+{
+  "implementation": "report_reconstruction",
+  "dataset": "BAF Base input",
+  "prepared_manifest_sha256": "d98fad1bb3c34c7bd9be4000bcc540560b56894d0cde7fde673a80d605101f54",
+  "seed": 317,
+  "threads": 4,
+  "evaluate_test": true,
+  "feature_sets": {
+    "raw": [
+      "raw"
+    ],
+    "raw_clusters": [
+      "raw",
+      "clusters"
+    ],
+    "raw_outliers": [
+      "raw",
+      "outliers"
+    ],
+    "raw_regression": [
+      "raw",
+      "regression"
+    ],
+    "raw_enriched": [
+      "raw",
+      "clusters",
+      "outliers",
+      "regression"
+    ]
+  },
+  "lightgbm_parameters": {
+    "objective": "binary",
+    "class_weight": null,
+    "n_estimators": 300,
+    "learning_rate": 0.05,
+    "num_leaves": 31,
+    "min_child_samples": 100,
+    "subsample": 0.9,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.9,
+    "reg_lambda": 1.0,
+    "verbosity": -1,
+    "deterministic": true,
+    "force_col_wise": true,
+    "random_state": 317,
+    "n_jobs": 4
+  },
+  "logistic_regression_parameters": {
+    "max_iter": 1000,
+    "random_state": 317,
+    "standardized_inputs": true
+  },
+  "packages": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "psutil": "7.2.2",
+    "lightgbm": "4.7.0"
+  }
+}

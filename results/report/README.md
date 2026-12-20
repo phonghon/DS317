@@ -20,6 +20,12 @@ Bảng BI đã xác minh có **792 dòng** của V1–V6, đủ 22 cấu hình �
 
 Biểu đồ chọn một cấu hình theo thứ tự bảng để trình bày khi có đồng hạng AP tháng 6. CSV đi kèm giữ tất cả cấu hình đồng hạng và AP tháng 7 tương ứng.
 
+## So sánh Raw và đặc trưng làm giàu
+
+[Bảng AP tháng 7](enrichment_ap_month_7.csv) chép số liệu Bảng 9–10 của báo cáo nhóm về gom nhóm, ngoại lai và làm giàu dữ liệu, theo [hồ sơ bàn giao](../../docs/REPORT_HANDOFF.md). Cột chênh lệch lấy AP của cấu hình làm giàu trừ AP Raw trên cùng mô hình.
+
+Bảng tổng hợp bốn dòng đã được ghi trong hồ sơ bàn giao. Mã chạy gốc, đầu ra theo từng lượt và khoảng tin cậy của phép so sánh này còn thiếu. [Mã dựng lại quy trình](../../scripts/enrichment/README.md) đã chạy trên BAF Base với seed 317. [CSV AP T6 và T7](enrichment_reconstruction/metrics.csv) · [Cấu hình đặc trưng](enrichment_reconstruction/prepared_manifest.json) · [Cấu hình đối sánh](enrichment_reconstruction/evaluation_manifest.json).
+
 ## CCRW‑E là thực nghiệm bổ sung
 
 | Nội dung | Tệp |
@@ -29,8 +35,20 @@ Biểu đồ chọn một cấu hình theo thứ tự bảng để trình bày k
 | TP, FP, FN, TN theo nhóm hồ sơ và seed | [CSV](ccrw_e/error_slices_by_seed.csv) |
 | Hồ sơ chỉ một trong hai phương pháp CW và CCRW‑E cảnh báo | [CSV](ccrw_e/alert_disagreements_by_seed.csv) |
 | Recall và FPR theo nhóm ở tháng 7 | [PNG](ccrw_e/error_slices.png) |
+| Gain của CW và CCRW‑E theo thuộc tính và seed | [CSV](ccrw_e/feature_gain_by_seed.csv) |
 
 Trên V1 tháng 7, AP trung bình của CW là **0,214023**, so với **0,211397** của CCRW‑E. Bản CCRW‑E dùng hai tháng gần nhất tốt nhất trong lưới khảo sát D1–D3 vẫn có AP thấp hơn CW ở 9/9 cặp cửa sổ–seed trên tháng kế tiếp. Các kết quả CCRW‑E dùng LightGBM chung trong pilot và được báo cáo cùng đối chứng CW của pilot.
+
+### Gain theo thuộc tính
+
+Gain được trích từ các mô hình LightGBM V1 đã lưu ở lần chạy `fit_20261208_205114_d30afbb5`. Với mỗi mô hình, cộng Gain của các cột one-hot về thuộc tính gốc rồi chia cho tổng Gain để thu được `gain_share`. Lấy trung bình `gain_share` qua seed 42, 317 và 2026 để đối chiếu hình trong báo cáo. Ví dụ, tình trạng nhà ở chiếm 24,43% ở CW và 25,61% ở CCRW‑E. CSV ghi mã băm từng mô hình để đối chiếu với bảng tháng 7.
+
+Xuất lại CSV từ run đã lưu:
+
+~~~powershell
+python scripts/ccrw_e/export_feature_gain.py --run results/ccrw_e/v1_pilot/fit_20261208_205114_d30afbb5 --output results/ccrw_e/feature_gain_by_seed.csv
+~~~
+
 
 ### Phân tích lỗi tháng 7
 

@@ -1,0 +1,21 @@
+dataset,model,features,split,month,seed,n_features,ap,delta_ap_vs_raw
+BAF Base input,logistic_regression,raw,validation,6,317,51,0.14788628383827784,0.0
+BAF Base input,logistic_regression,raw,test,7,317,51,0.18131523536961625,0.0
+BAF Base input,lightgbm,raw,validation,6,317,51,0.17747231111591083,0.0
+BAF Base input,lightgbm,raw,test,7,317,51,0.21328922210367054,0.0
+BAF Base input,logistic_regression,raw_clusters,validation,6,317,61,0.15745578087297932,0.009569497034701474
+BAF Base input,logistic_regression,raw_clusters,test,7,317,61,0.19169875260851105,0.010383517238894802
+BAF Base input,lightgbm,raw_clusters,validation,6,317,61,0.17739990195777527,-7.240915813555571e-05
+BAF Base input,lightgbm,raw_clusters,test,7,317,61,0.21526985864388795,0.0019806365402174064
+BAF Base input,logistic_regression,raw_outliers,validation,6,317,54,0.15674028735848775,0.008854003520209902
+BAF Base input,logistic_regression,raw_outliers,test,7,317,54,0.19077852085596275,0.009463285486346507
+BAF Base input,lightgbm,raw_outliers,validation,6,317,54,0.18124312671088683,0.003770815594975996
+BAF Base input,lightgbm,raw_outliers,test,7,317,54,0.2098194443459805,-0.003469777757690057
+BAF Base input,logistic_regression,raw_regression,validation,6,317,60,0.15953320672329696,0.011646922885019118
+BAF Base input,logistic_regression,raw_regression,test,7,317,60,0.19546702602624594,0.014151790656629692
+BAF Base input,lightgbm,raw_regression,validation,6,317,60,0.1789627127575321,0.0014904016416212584
+BAF Base input,lightgbm,raw_regression,test,7,317,60,0.21403075855053963,0.0007415364468690844
+BAF Base input,logistic_regression,raw_enriched,validation,6,317,73,0.1663272792866637,0.018440995448385844
+BAF Base input,logistic_regression,raw_enriched,test,7,317,73,0.2027437812633926,0.021428545893776352
+BAF Base input,lightgbm,raw_enriched,validation,6,317,73,0.17632239921633544,-0.0011499118995753899
+BAF Base input,lightgbm,raw_enriched,test,7,317,73,0.21259793459801135,-0.0006912875056591938

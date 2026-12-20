@@ -1,0 +1,174 @@
+\chapter{Phương pháp và kịch bản thực nghiệm}
+\label{chap:phuong-phap}
+
+\begingroup
+\newcommand{\bafstage}[2]{%
+  \fbox{\parbox[c][3.4em][c]{0.24\linewidth}{\centering\textbf{#1}\\#2}}}
+\section{Thiết kế thực nghiệm}
+
+Nhóm đánh giá 22 cấu hình trên V1--V6 để khảo sát cách xử lý thiếu và tăng cường mẫu. Thực nghiệm bổ sung dùng V1 để so sánh ba cách gán trọng số cho cùng mô hình LightGBM. Hình~\ref{fig:ch4-quy-trinh} trình bày quy trình từ phân vùng dữ liệu đến tổng hợp kết quả.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{\linewidth}
+\centering
+\reportcompacttable
+\setlength{\fboxsep}{5pt}
+BAF Base $\longrightarrow$ Chia theo tháng $\longrightarrow$ Tạo V1--V6\\[0.6em]
+\bafstage{T0--T5}{Huấn luyện}
+\(\longrightarrow\)
+\bafstage{T6}{Chọn cấu hình, ngưỡng}
+\(\longrightarrow\)
+\bafstage{T7}{Đánh giá và xuất CSV}
+\end{minipage}
+\caption{Quy trình chia tập và thực nghiệm trên sáu phiên bản V1--V6.}
+\label{fig:ch4-quy-trinh}
+\end{figure}
+
+\section{Chia dữ liệu theo thời gian và kiểm soát rò rỉ dữ liệu}
+
+\subsection{Phân vùng huấn luyện tháng 0--5}
+
+Dữ liệu được chia tuần tự theo tháng để mô phỏng bài toán dùng hồ sơ quá khứ dự đoán cho kỳ tương lai. Từ tháng 5, nhóm tách cố định 128 hồ sơ gian lận và 128 hồ sơ hợp lệ bằng seed 317 làm tập tham chiếu cho LRE và MWN. Tập huấn luyện chính còn lại gồm 794.733 hồ sơ trước khi tăng cường mẫu.
+
+Nhóm tính trung vị, tham số chuẩn hóa và từ điển phân loại trên các bản ghi gốc của tập huấn luyện chính. Các tham số đó được áp dụng cho tập tham chiếu, xác thực và đánh giá. ROS và SMOTENC chỉ dùng trên tập huấn luyện chính. Với V1 và V3, mô hình cây giữ giá trị thiếu. Các mô hình yêu cầu đầu vào hữu hạn dùng giá trị đại diện sau chuẩn hóa.
+
+\subsection{Lựa chọn cấu hình và xác định ngưỡng tại tháng 6}
+
+Với mỗi cặp phiên bản và phương pháp, nhóm thử siêu tham số ở seed 42 và chọn theo AP trên T6. Trường hợp đồng hạng, nhóm lấy mã ứng viên nhỏ hơn. Cấu hình đã chọn được chạy thêm với seed 317 và 2026. Bảng xếp hạng T6 dùng AP trung bình qua ba lần chạy.
+
+Ngưỡng cảnh báo $\tau$ được xác định riêng cho từng lần chạy trên T6 bằng cách tìm điểm cắt cho TPR cao nhất sao cho FPR trên T6 không vượt quá 5\%. Khi nhiều ngưỡng đạt cùng mức TPR trong ràng buộc này, hệ thống chọn ngưỡng lớn hơn.
+
+\subsection{Đánh giá trên tháng 7}
+
+Nhóm áp dụng bộ tiền xử lý, mô hình và ngưỡng khóa từ T6 cho 96.843 hồ sơ T7. AP và ROC-AUC tính từ toàn bộ điểm dự đoán. TPR, FPR và precision phản ánh kết quả khi dùng lại ngưỡng đã khóa. T7 đã được quan sát trong các đợt khảo sát trước, nên kết quả thuộc phạm vi đánh giá phát triển.
+
+\section{Mô hình đối chứng và tinh chỉnh siêu tham số}
+
+Hồi quy logistic không trọng số là mốc nghiệm thu. LRE và MWN được đối chiếu với MLP dùng entropy chéo và cùng kích thước lô 256. Trong họ LSR, ba cấu hình MLP dùng chung biểu diễn tiềm ẩn và ba cấu hình LightGBM dùng chung dữ liệu bảng. Bảng~\ref{tab:ch4-nhom-phuong-phap} ghi 22 cấu hình và miền tinh chỉnh trên V1--V6.
+
+\begin{table}[htbp]
+\caption{Danh mục 22 cấu hình và siêu tham số khảo sát trên từng phiên bản V1--V6.}
+\label{tab:ch4-nhom-phuong-phap}
+\begin{tabular}{cccc}
+\toprule
+\reporttabletextcell{0.15\linewidth}{\textbf{Nhóm}} &
+\reporttablecentercell{0.10\linewidth}{\textbf{Số cấu hình}} &
+\reporttabletextcell{0.29\linewidth}{\textbf{Cấu hình đối sánh}} &
+\reporttabletextcell{0.35\linewidth}{\textbf{Siêu tham số khảo sát}}\\ \midrule
+\reporttabletextcell{0.15\linewidth}{LightGBM} & 2 &
+\reporttabletextcell{0.29\linewidth}{Không gán trọng số mẫu, cân bằng lớp.} &
+\reporttabletextcell{0.35\linewidth}{Số lá tối đa 15, 31 hoặc 63.}\\
+\reporttabletextcell{0.15\linewidth}{Hàm mất mát MLP} & 8 &
+\reporttabletextcell{0.29\linewidth}{CE, CE cân bằng, Focal, CB-CE, CB-Focal, DRW, CE đầu ra chuẩn hóa, LDAM-DRW.} &
+\reporttabletextcell{0.35\linewidth}{Tốc độ học $0{,}01$, $0{,}03$, $0{,}10$; tham số riêng của CB và Focal mô tả chi tiết bên dưới.}\\
+\reporttabletextcell{0.15\linewidth}{Học trọng số mẫu} & 3 &
+\reporttabletextcell{0.29\linewidth}{CE với lô 256, LRE, MWN.} &
+\reporttabletextcell{0.35\linewidth}{Tốc độ học của MLP $0{,}01$, $0{,}03$, $0{,}10$.}\\
+\reporttabletextcell{0.15\linewidth}{XGBoost} & 3 &
+\reporttabletextcell{0.29\linewidth}{Entropy chéo nhị phân, có trọng số, Focal.} &
+\reporttabletextcell{0.35\linewidth}{Độ sâu 3, 5 hoặc 7; trọng số $IR^{1/4}$, $IR^{1/2}$, $IR$; Focal $\gamma=2$.}\\
+\reporttabletextcell{0.15\linewidth}{LSR} & 6 &
+\reporttabletextcell{0.29\linewidth}{MLP và LightGBM với ba mức: không trọng số, cân bằng lớp và trọng số LSR.} &
+\reporttabletextcell{0.35\linewidth}{Tốc độ học MLP $0{,}0003$, $0{,}001$, $0{,}003$; số lá LightGBM 15, 31 hoặc 63.}\\ \bottomrule
+\end{tabular}
+\end{table}
+
+Mỗi phiên bản có 22 cấu hình. Mã ứng viên trong mỗi cấu hình bắt đầu từ 0. Với XGBoost, $IR$ là tỷ số số hồ sơ hợp lệ trên số hồ sơ gian lận trong tập huấn luyện.
+
+Trong nhóm hàm mất mát MLP, CB-CE và CB-Focal khảo sát ba giá trị hệ số làm mượt $\beta \in \{0{,}9999;\, 0{,}99999;\, 0{,}999999\}$ tại tốc độ học $0{,}03$. Với Focal loss, tham số cân bằng $\alpha$ được thử tại $\{0{,}25;\, 0{,}75;\, 0{,}99\}$ và tham số tập trung giữ cố định ở $\gamma = 2$ cùng tốc độ học $0{,}03$. Các mạng MLP huấn luyện tối đa 20 epoch với thuật toán SGD có động lượng $0{,}9$ và dừng sớm dựa trên AP không trọng số trên T6. LightGBM giữ cố định $n_{\text{estimators}} = 300$, tốc độ học $0{,}05$, tối thiểu 100 mẫu trên lá và \texttt{reg\_lambda = 1,0}.
+
+\section{Phương pháp CCRW-E và khảo sát độ nhạy}
+
+\subsection{Cơ chế phân bổ trọng số theo mức độ tương đồng có điều kiện lớp}
+
+Trên cùng tập dữ liệu V1, tiền xử lý và cấu hình LightGBM cơ sở, nhóm đối chiếu ba cơ chế trọng số. Phương án U gán trọng số bằng 1 cho mọi hồ sơ. Phương án CW dành tỷ phần trọng số tổng thể $q$ cho lớp gian lận và chia đều trọng số trong nội bộ từng lớp. Phương án CCRW-E giữ cố định tỷ phần $q$ nhưng tái phân bổ trọng số trong từng lớp theo mức độ tương đồng với hồ sơ gần đây nhất.
+
+Trong từng lớp $y \in \{0, 1\}$, miền $D=1$ gồm hồ sơ tháng cuối của tập huấn luyện và $D=0$ gồm các tháng trước. Nhóm chia phân tầng thành ba phần với seed 317. Hồi quy logistic điều chuẩn L2 dự đoán xác suất ngoài mẫu $u_i = P(D=1 \mid x_i, y_i)$ cho mỗi phần từ hai phần còn lại. Tỷ số mật độ thô bằng $u_i$ chia cho tỷ lệ $D=1$ trong dữ liệu dùng để khớp mô hình ở lượt đó. Nhóm giới hạn tỷ số trong đoạn $[0{,}1;\, \min(10,\, 1/\pi_{y,\text{fold}})]$.
+
+Nhằm kiểm soát phương sai của phân bổ trọng số $s_i$ trong mỗi lớp có cỡ $n_y$, phương pháp sử dụng cỡ mẫu hiệu dụng ESS xác định theo Công thức~\eqref{eq:ch4-ess}:
+\begin{equation}
+\label{eq:ch4-ess}
+\mathrm{ESS}(s) = \frac{\left(\sum_{i=1}^{n_y} s_i\right)^2}{\sum_{i=1}^{n_y} s_i^2}.
+\end{equation}
+Khi trọng số bằng nhau, $\mathrm{ESS}(s) = n_y$. ESS giảm khi trọng số tập trung vào ít hồ sơ hơn. Với $\rho_y \in (0, 1]$, nhóm dùng $s_i(\gamma_y) = r_i^{\gamma_y}$ và tìm nhị phân giá trị $\gamma_y \in [0, 1]$ lớn nhất sao cho $\mathrm{ESS}(s(\gamma_y))/n_y \ge \rho_y$. Tổng trọng số của lớp gian lận và lớp hợp lệ được chuẩn hóa lần lượt về $n q$ và $n(1-q)$. Trọng số trung bình trên tập huấn luyện bằng 1.
+
+\subsection{Lựa chọn cấu hình và kịch bản độ nhạy D1--D3}
+
+Trên V1 với seed 42, nhóm thử bốn mức $q$ gồm tỷ lệ gian lận gốc của tập huấn luyện, $0{,}10$, $0{,}25$ và $0{,}50$ cho CW. Với $q$ có AP T6 cao nhất, nhóm thử năm cặp ngưỡng ESS cho CCRW-E theo thứ tự lớp hợp lệ và lớp gian lận: $(1{,}00;\,1{,}00)$, $(0{,}85;\,1{,}00)$, $(0{,}85;\,0{,}85)$, $(0{,}70;\,1{,}00)$ và $(0{,}70;\,0{,}85)$. Nếu nhiều ứng viên có AP chênh lệch nhau không quá $10^{-6}$, tiêu chí phụ sẽ ưu tiên cấu hình có giá trị $\min(\mathrm{ESS}_0/n_0, \mathrm{ESS}_1/n_1)$ lớn hơn.
+
+Để kiểm tra độ nhạy của kết quả theo thời gian, nhóm giữ nguyên $q=0{,}10$ đã chọn trên T6 của V1 và so sánh các cấu hình qua ba cửa sổ trượt D1--D3 như trình bày ở Bảng~\ref{tab:ch4-cua-so}. Trong mỗi cửa sổ, hai yếu tố thay đổi gồm định nghĩa miền gần đây (một tháng cuối hoặc hai tháng cuối của phần huấn luyện) và cặp ngưỡng ESS $(0{,}70;\,0{,}85)$ so với $(1{,}00;\,0{,}85)$. Nhóm khóa cấu hình có AP xác thực trung bình cao nhất qua ba cửa sổ và ba seed, rồi đối chiếu với CW trên tháng kế tiếp của từng cửa sổ.
+
+\begin{table}[htbp]
+\caption{Cấu trúc ba cửa sổ kiểm tra độ nhạy theo thời gian của CCRW-E.}
+\label{tab:ch4-cua-so}
+\begin{tabular}{cccc}
+\toprule
+\reporttablecentercell{0.12\linewidth}{\textbf{Cửa sổ}} &
+\reporttablecentercell{0.22\linewidth}{\textbf{Tháng huấn luyện}} &
+\reporttablecentercell{0.22\linewidth}{\textbf{Tháng xác thực}} &
+\reporttablecentercell{0.22\linewidth}{\textbf{Tháng đánh giá}}\\ \midrule
+\reporttablecentercell{0.12\linewidth}{D1} & 0--2 & 3 & 4\\
+\reporttablecentercell{0.12\linewidth}{D2} & 0--3 & 4 & 5\\
+\reporttablecentercell{0.12\linewidth}{D3} & 0--4 & 5 & 6\\ \bottomrule
+\end{tabular}
+\end{table}
+
+\section{Độ đo đánh giá và tiêu chí nghiệm thu}
+
+Nhóm dùng AP để xếp hạng cấu hình và ROC-AUC để mô tả khả năng phân tách. Tại ngưỡng khóa từ T6, các độ đo được tính từ TP, FP, FN và TN như sau.
+
+\begin{equation}
+\label{eq:ch4-tpr-fpr}
+\mathrm{TPR} = \mathrm{Recall} = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FN}}, \qquad
+\mathrm{FPR} = \frac{\mathrm{FP}}{\mathrm{FP} + \mathrm{TN}}, \qquad
+\mathrm{Precision} = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP}}.
+\end{equation}
+
+AP là tổng của độ tăng recall nhân với precision tương ứng tại mỗi ngưỡng $k$.
+
+\begin{equation}
+\label{eq:ch4-ap}
+\mathrm{AP} = \sum_{k} \left(\mathrm{Recall}_k - \mathrm{Recall}_{k-1}\right)\,\mathrm{Precision}_k,
+\end{equation}
+
+$\mathrm{ROC\text{-}AUC}$ là diện tích dưới đường cong TPR theo FPR.
+
+\begin{equation}
+\label{eq:ch4-roc}
+\mathrm{ROC\text{-}AUC} = \int_{0}^{1} \mathrm{TPR}(\mathrm{FPR})\,d\mathrm{FPR}.
+\end{equation}
+
+Để đánh giá công bằng theo nhóm tuổi tại ngưỡng khóa, nhóm tính riêng $\mathrm{FPR}$ và $\mathrm{TPR}$ trên tập con dưới 50 tuổi và từ 50 tuổi trở lên, rồi đo độ chênh lệch theo Công thức~\eqref{eq:ch4-fpr-gap}:
+
+\begin{equation}
+\label{eq:ch4-fpr-gap}
+\Delta\mathrm{FPR}_{\mathrm{tuổi}} = \mathrm{FPR}_{\ge 50} - \mathrm{FPR}_{<50}.
+\end{equation}
+
+Bảng~\ref{tab:ch4-do-do} giải thích ý nghĩa nghiệp vụ của các độ đo. Tiêu chí nghiệm thu yêu cầu tỷ lệ phát hiện trên T6 đạt ít nhất $1{,}05$ lần mốc hồi quy logistic với $\mathrm{FPR} \le 5\%$. Thiết kế đánh giá mở rộng của CCRW-E đặt mục tiêu tăng ít nhất $+0{,}005$ AP so với CW.
+
+\begin{table}[htbp]
+\caption{Tổng hợp ý nghĩa kỹ thuật và nghiệp vụ của các độ đo đánh giá.}
+\label{tab:ch4-do-do}
+\begin{tabular}{cc}
+\toprule
+\reporttabletextcell{0.25\linewidth}{\textbf{Độ đo}} &
+\reporttabletextcell{0.64\linewidth}{\textbf{Ý nghĩa sử dụng trong bài toán}}\\ \midrule
+\reporttabletextcell{0.25\linewidth}{AP và ROC-AUC} &
+\reporttabletextcell{0.64\linewidth}{Đánh giá xếp hạng hồ sơ. AP tổng hợp precision và recall của lớp gian lận.}\\
+\reporttabletextcell{0.25\linewidth}{TPR (Recall)} &
+\reporttabletextcell{0.64\linewidth}{Tỷ lệ ca gian lận được đưa vào hàng đợi thẩm định trên tổng số ca gian lận thực tế.}\\
+\reporttabletextcell{0.25\linewidth}{FPR} &
+\reporttabletextcell{0.64\linewidth}{Tỷ lệ hồ sơ hợp lệ bị đưa nhầm vào hàng đợi thẩm định.}\\
+\reporttabletextcell{0.25\linewidth}{Precision} &
+\reporttabletextcell{0.64\linewidth}{Tỷ lệ hồ sơ gian lận thực sự trong danh sách cảnh báo, phản ánh hiệu suất của từng lượt thẩm định.}\\
+\reporttabletextcell{0.25\linewidth}{Chênh lệch $\Delta\mathrm{FPR}_{\mathrm{tuổi}}$} &
+\reporttabletextcell{0.64\linewidth}{Đo mức độ chênh lệch gánh nặng cảnh báo sai giữa khách hàng từ 50 tuổi trở lên và dưới 50 tuổi (điểm \%).}\\ \bottomrule
+\end{tabular}
+\end{table}
+
+\section{Môi trường thực nghiệm và lưu vết kết quả}
+
+Thực nghiệm CCRW-E trên V1 dùng NumPy 2.5.4, pandas 3.1.0, scikit-learn 1.9.1, LightGBM 4.7.0 và PyTorch 2.14.1+cu130. Nhóm lưu cấu hình, mã băm dữ liệu và điểm dự đoán T7 để kiểm tra lại kết quả.
+\endgroup
