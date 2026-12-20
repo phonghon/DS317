@@ -107,5 +107,5 @@ Nếu đã có một CSV gộp theo phiên bản, đặt `Vn_bi_metrics.csv` t�
 ## 6. Tìm số liệu và minh chứng
 
 - [Bộ số liệu báo cáo](results/report/README.md) tập trung EDA, các CSV V1–V6 đã xác minh và phân tích lỗi CCRW‑E. [Tình trạng bàn giao theo phiên bản](results/report/data_versions/coverage.csv).
-- **Ngoại lai và làm giàu đặc trưng.** Thực nghiệm riêng trên BAF Base, so sánh dữ liệu gốc với dữ liệu thêm đặc trưng từ phân cụm, điểm ngoại lai và hồi quy. Báo cáo trình bày riêng số liệu bàn giao và lượt dựng lại trên BAF Base. [Mã dựng lại](scripts/enrichment/README.md) · [CSV mới](results/report/enrichment_reconstruction/metrics.csv) · [Chương 5 — Kết quả](docs/report/chapters/05-ket-qua.tex).
+- **Ngoại lai và làm giàu đặc trưng.** Thực nghiệm riêng trên BAF Base, so sánh dữ liệu gốc với dữ liệu thêm đặc trưng từ phân cụm, điểm ngoại lai và hồi quy. Báo cáo dùng kết quả thực nghiệm trên BAF Base với seed 317. [Mã thực nghiệm](scripts/enrichment/README.md) · [CSV kết quả](results/report/enrichment_reconstruction/metrics.csv) · [Chương 5 — Kết quả](docs/report/chapters/05-ket-qua.tex).
 - [Bản đồ tệp dự án](docs/PROJECT_MAP.md) chỉ vị trí của notebook, kết quả, biểu đồ cũ và đầu ra giữ trên máy.

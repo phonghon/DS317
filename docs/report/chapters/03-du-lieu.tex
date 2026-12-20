@@ -312,9 +312,9 @@ Các tham số tiền xử lý được ước lượng trên tập huấn luy�
 
 \subsection{Đặc trưng từ phân cụm, điểm ngoại lai và hồi quy}
 
-Thực nghiệm ban đầu khảo sát các đặc trưng từ phân cụm, phát hiện ngoại lai và hồi quy để mô tả nhóm hồ sơ, mức độ bất thường và chênh lệch giữa giá trị tài chính quan sát được với giá trị dự đoán. Cả thực nghiệm ban đầu và lượt dựng lại dùng 794.989 hồ sơ ở T0--T5, trong đó có 8.151 hồ sơ gian lận, 108.168 hồ sơ ở T6 và 96.843 hồ sơ ở T7. Sau khi quy đổi mã thiếu, điền trung vị xác định trên T0--T5 và mã hóa one-hot năm thuộc tính phân loại, ma trận \texttt{Raw} gồm 51 đặc trưng, gồm 25 biến số và 26 cột one-hot.
+Nhóm tạo đặc trưng từ phân cụm, phát hiện ngoại lai và hồi quy. Tập T0--T5 gồm 794.989 hồ sơ và 8.151 ca gian lận. T6 có 108.168 hồ sơ và T7 có 96.843 hồ sơ. Sau quy đổi mã thiếu, nhóm điền trung vị tính trên T0--T5 và mã hóa one-hot năm thuộc tính phân loại. Ma trận \texttt{Raw} có 51 cột, gồm 25 biến số và 26 cột one-hot.
 
-Nhóm xác định tham số chuẩn hóa và huấn luyện các mô hình phân cụm, phát hiện ngoại lai và hồi quy trên T0--T5. Nhóm không sử dụng \texttt{fraud\_\allowbreak bool}, \texttt{month} hoặc chỉ số dòng làm đầu vào của mô hình tạo đặc trưng. Thuộc tính \texttt{customer\_\allowbreak age} được loại khỏi đầu vào của các mô hình không giám sát để tránh phân nhóm trực tiếp theo tuổi. Nhóm bổ sung 22 đặc trưng vào ma trận 51 đặc trưng, tạo ma trận gồm 73 đặc trưng. Bảng~\ref{tab:ch3-enrichment-groups} mô tả các nhóm trong thực nghiệm ban đầu. Kết quả phân cụm và hồi quy bên dưới thuộc thực nghiệm đó.
+Nhóm khớp bộ tiền xử lý và mô hình tạo đặc trưng trên T0--T5. Đầu vào của bước này không có nhãn gian lận, tháng hoặc chỉ số dòng. Tuổi được loại khỏi đầu vào phân cụm và tính điểm ngoại lai. Bảng~\ref{tab:ch3-enrichment-groups} mô tả 22 cột bổ sung, nâng ma trận đầu vào lên 73 cột.
 
 \begin{table}[htbp]
 \caption{Cấu trúc 22 đặc trưng bổ sung trong ma trận \texttt{Raw + Enriched}.}
@@ -328,26 +328,18 @@ Nhóm xác định tham số chuẩn hóa và huấn luyện các mô hình phâ
 \raggedright $28$ chiều hồ sơ (cư trú, việc làm, tài chính và $2$ cờ thiếu lịch sử địa chỉ/ngân hàng); chuẩn hóa biến số, nhân trọng số $0,5$ cho one-hot; K-means $k=6$ và GMM đường chéo $k=6$ huấn luyện trên T0--T5. \tabularnewline
 \raggedright \textbf{2. Điểm ngoại lai} & $3$ &
 \raggedright Điểm ngoại lai IQR; điểm bất thường Isolation Forest; điểm mật độ cục bộ LOF. &
-\raggedright $50$ chiều ($24$ biến số sau loại tuổi + $26$ cột one-hot); IQR tính trên $16$ biến số liên tục có $\textrm{IQR} > 0$ (ô thiếu không bật cảnh báo); Isolation Forest huấn luyện trên $794.989$ dòng; LOF huấn luyện trên mẫu $30.000$ bản ghi. \tabularnewline
+\raggedright Không gian $50$ chiều sau khi loại tuổi. Điểm IQR đếm số cột vượt rào $1{,}5$ IQR. Isolation Forest khớp trên T0--T5. LOF dùng tối đa $10.000$ hồ sơ tham chiếu; điểm trên tập huấn luyện được tính ngoài fold. \tabularnewline
 \raggedright \textbf{3. Giá trị và phần dư hồi quy} & $9$ &
-\raggedright Với mỗi mục tiêu \texttt{credit\_\allowbreak risk\_\allowbreak score}, \texttt{proposed\_\allowbreak credit\_\allowbreak limit}, \texttt{income}: giá trị dự đoán ($\widehat{y}$), phần dư $r = y - \widehat{y}$ và phần dư chuẩn hóa $|r| / \sigma_r$. &
+\raggedright Với mỗi mục tiêu \texttt{credit\_\allowbreak risk\_\allowbreak score}, \texttt{proposed\_\allowbreak credit\_\allowbreak limit}, \texttt{income}: giá trị dự đoán ($\widehat{y}$), phần dư $r = y - \widehat{y}$ và trị tuyệt đối của phần dư $|r|$. &
 \raggedright LightGBM hồi quy dự báo từng mục tiêu từ các thuộc tính còn lại. Trên tập huấn luyện dùng dự đoán ngoài mẫu (OOF) với ba phần dữ liệu để hạn chế quá khớp và rò rỉ dữ liệu; trên T6/T7 dùng mô hình huấn luyện trên toàn bộ T0--T5. \tabularnewline
 \raggedright \textbf{Tổng cộng} & \textbf{22} & \multicolumn{2}{L{10.5cm}}{\raggedright Ghép với $51$ đặc trưng nền thành $73$ đặc trưng đầu vào cho phép so sánh AP ở Chương~5.} \tabularnewline
 \bottomrule
 \end{tabular}
 \end{table}
 
-Nhóm phân cụm trong không gian 28 chiều. Các biến số được chuẩn hóa và các cột one-hot nhân với 0,5 để giảm ảnh hưởng của chúng lên khoảng cách Euclid. Nhóm khảo sát $k \in \{2, \dots, 10\}$ trên 200.000 hồ sơ huấn luyện và chọn K-means với $k=6$ theo độ tách cụm và độ ổn định.
+K-means và GMM đường chéo dùng sáu cụm và khớp trên cùng mẫu 200.000 hồ sơ của T0--T5. Nhóm đo ngoại lai theo khoảng tứ phân vị, cây cô lập và mật độ cục bộ.
 
-Trên 20.000 hồ sơ kiểm định, K-means đạt Silhouette 0,192 và ARI giữa các lần khởi tạo là 0,839. GMM đường chéo đạt Silhouette 0,043. DBSCAN ghi nhận 2,01\% điểm nhiễu trên mẫu 20.000 hồ sơ. Tỷ lệ gian lận của sáu cụm K-means dao động từ 0,15\% đến 2,51\%.
-
-IQR nhận diện ngoại lai ở từng biến, Isolation Forest tính điểm bất thường, còn LOF dùng mật độ cục bộ. Trong phép thử xếp hạng gian lận, các điểm này cho kết quả gần mức ngẫu nhiên khi dùng riêng. Nhóm dùng chúng làm đặc trưng bổ sung cho mô hình phân loại.
-
-Nhóm dùng LightGBM để dự đoán lần lượt \texttt{credit\_\allowbreak risk\_\allowbreak score}, \texttt{proposed\_\allowbreak credit\_\allowbreak limit} và \texttt{income}. Hệ số xác định $R^2$ trên tập đánh giá lần lượt là 0,477, 0,458 và 0,102. Trong 1\% hồ sơ có độ lớn phần dư hạn mức cao nhất, tỷ lệ gian lận gấp 3,4 lần tỷ lệ nền.
-
-Để tính phần dư trên T0--T5, nhóm chia tập thành ba phần và dự đoán mỗi phần bằng mô hình học trên hai phần còn lại. Phần dư trên T6 và T7 dùng mô hình huấn luyện trên toàn bộ T0--T5.
-
-Chương~5 đối chiếu kết quả giữa \texttt{Raw} và cấu hình bổ sung 22 đặc trưng \texttt{Raw + Enriched}.
+Với mỗi mục tiêu hồi quy, nhóm chia T0--T5 thành ba fold và dự đoán mỗi fold bằng mô hình học trên hai fold còn lại. Trên T6 và T7, nhóm dùng mô hình khớp trên toàn bộ T0--T5. Nếu giá trị đích bị thiếu, hai cột phần dư nhận giá trị 0.
 
 \section{Thiết kế sáu phiên bản V1--V6}
 

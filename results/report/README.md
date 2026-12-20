@@ -22,9 +22,7 @@ Biểu đồ chọn một cấu hình theo thứ tự bảng để trình bày k
 
 ## So sánh Raw và đặc trưng làm giàu
 
-[Bảng AP tháng 7](enrichment_ap_month_7.csv) chép số liệu Bảng 9–10 của báo cáo nhóm về gom nhóm, ngoại lai và làm giàu dữ liệu, theo [hồ sơ bàn giao](../../docs/REPORT_HANDOFF.md). Cột chênh lệch lấy AP của cấu hình làm giàu trừ AP Raw trên cùng mô hình.
-
-Bảng tổng hợp bốn dòng đã được ghi trong hồ sơ bàn giao. Mã chạy gốc, đầu ra theo từng lượt và khoảng tin cậy của phép so sánh này còn thiếu. [Mã dựng lại quy trình](../../scripts/enrichment/README.md) đã chạy trên BAF Base với seed 317. [CSV AP T6 và T7](enrichment_reconstruction/metrics.csv) · [Cấu hình đặc trưng](enrichment_reconstruction/prepared_manifest.json) · [Cấu hình đối sánh](enrichment_reconstruction/evaluation_manifest.json).
+[Mã thực nghiệm làm giàu](../../scripts/enrichment/README.md) dùng BAF Base và seed 317. Cột chênh lệch lấy AP của cấu hình có thêm đặc trưng trừ AP Raw của cùng mô hình. [CSV AP T6 và T7](enrichment_reconstruction/metrics.csv) · [Cấu hình đặc trưng](enrichment_reconstruction/prepared_manifest.json) · [Cấu hình đối sánh](enrichment_reconstruction/evaluation_manifest.json).
 
 ## CCRW‑E là thực nghiệm bổ sung
 

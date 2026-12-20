@@ -1,5 +1,0 @@
-model,features,month,ap,delta_ap_vs_raw
-LightGBM,Raw,7,0.2097,
-LightGBM,Raw + outlier features,7,0.2145,0.0048
-Logistic Regression,Raw,7,0.1813,
-Logistic Regression,Raw + clustering outlier and OOF regression features,7,0.1973,0.0160

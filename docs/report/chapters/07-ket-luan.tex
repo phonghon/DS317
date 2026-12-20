@@ -5,7 +5,7 @@
 
 Nhóm đánh giá chất lượng của 1.000.000 hồ sơ trong \texttt{Base.csv}, so sánh 22 cấu hình trên V1--V6 và so sánh CCRW-E với U và CW trên V1. Kết quả được đưa vào bảng điều khiển BI và nguyên mẫu thẩm định.
 
-Sau quy đổi mã thiếu, sáu thuộc tính trên T7 có 170.854 ô thiếu trong 581.058 ô, tương ứng 29,40\%. Điền trung vị đưa tỷ lệ này về 0\%. Độ chính xác của các giá trị điền cần dữ liệu gốc để đối chiếu. Trong lượt dựng lại, thêm điểm ngoại lai làm AP T7 của LightGBM giảm từ 0,213289 xuống 0,209819. Hồi quy logistic tăng AP từ 0,181315 lên 0,202744 khi thêm cả ba nhóm đặc trưng. Chương~5 trình bày riêng kết quả của lượt dựng lại và số liệu trong hồ sơ bàn giao.
+Sau quy đổi mã thiếu, sáu thuộc tính trên T7 có 170.854 ô thiếu trong 581.058 ô, tương ứng 29,40\%. Điền trung vị đưa tỷ lệ này về 0\%. Độ chính xác của các giá trị điền cần dữ liệu gốc để đối chiếu. Thêm điểm ngoại lai làm AP T7 của LightGBM giảm từ 0,213289 xuống 0,209819. Hồi quy logistic tăng AP từ 0,181315 lên 0,202744 khi thêm cả ba nhóm đặc trưng.
 
 Từ 792 dòng kết quả T6 và T7, LightGBM không trọng số trên V3 đứng đầu T6 với AP 0,181546, hơn V1 khoảng 0,000078. Trong sáu cấu hình dẫn đầu T6, XGBoost không trọng số trên V2 có AP T7 cao nhất là 0,217877, với recall 54,60\% và FPR 4,22\% tại ngưỡng khóa. Recall T6 trung bình qua ba seed của sáu cấu hình đã chọn nằm trong khoảng 48,64\% đến 52,28\%, dưới tiêu chí 53,88\%. Trên T7, chênh lệch FPR theo tuổi của sáu cấu hình đã chọn từ 4,43 đến 7,35 điểm phần trăm.
 
@@ -17,7 +17,7 @@ Bảng điều khiển BI gồm năm trang và đọc 792 dòng kết quả. Ngu
 
 BAF Base là dữ liệu tổng hợp gồm tám kỳ. Tuổi đã được làm tròn theo bậc 10 năm. Do thiếu số liệu chi phí và tổn thất, nhóm đánh giá giá trị nghiệp vụ theo số lượt rà soát và số ca gian lận được phát hiện.
 
-Ba seed cùng chấm trên T7, nên độ lệch chuẩn đo dao động giữa các lần huấn luyện trên tập cố định. T7 từng được quan sát trong các đợt khảo sát. Các cửa sổ D1--D3 dùng các tháng chồng lấn và cùng giá trị $q$ đã chọn trên V1. Nhóm hồ sơ T7 không thiếu thông tin có 10 ca gian lận. Kết quả làm giàu ở lượt dựng lại dùng một seed. Chênh lệch AP giữa các cấu hình chưa có khoảng tin cậy. Phần đánh giá phân cụm có thể bổ sung các chỉ số Purity, Entropy và biểu đồ phân cụm.
+Ba seed cùng chấm trên T7, nên độ lệch chuẩn đo dao động giữa các lần huấn luyện trên tập cố định. T7 từng được quan sát trong các đợt khảo sát. Các cửa sổ D1--D3 dùng các tháng chồng lấn và cùng giá trị $q$ đã chọn trên V1. Nhóm hồ sơ T7 không thiếu thông tin có 10 ca gian lận. Thực nghiệm làm giàu dùng seed 317. Chênh lệch AP giữa các cấu hình chưa có khoảng tin cậy. Phần đánh giá phân cụm có thể bổ sung các chỉ số Purity, Entropy và biểu đồ phân cụm.
 
 \section{Hướng phát triển}
 

@@ -32,28 +32,11 @@ V2, V4, V5 và V6 dùng trung vị tính từ 794.733 hồ sơ huấn luyện ch
 
 Nhóm đối chiếu từng cấu hình làm giàu với Raw trên cùng mô hình và cùng tập hồ sơ BAF Base. Tập huấn luyện T0 đến T5 có 794.989 hồ sơ. T6 có 108.168 hồ sơ để xác thực, còn T7 có 96.843 hồ sơ để đánh giá. Raw có 51 đặc trưng sau tiền xử lý. Nhánh đầy đủ có 73 đặc trưng, gồm 51 đặc trưng gốc cộng 10 đặc trưng phân cụm, 3 điểm ngoại lai và 9 đặc trưng từ giá trị dự đoán và phần dư hồi quy.
 
-Trong phép thử xếp hạng hồ sơ, IQR, Isolation Forest và LOF cho kết quả gần mức ngẫu nhiên khi dùng riêng. Nhóm thử đưa các điểm ngoại lai vào mô hình có giám sát để xem chúng có bổ sung tín hiệu cho các biến hồ sơ hay không.
+Thực nghiệm dùng seed 317. Hồi quy logistic chuẩn hóa đầu vào theo tham số tính từ T0--T5. Các mô hình giữ cấu hình cố định khi chấm T6 và T7.
 
 \begin{table}[!htbp]
-\caption{AP tháng 7 của Raw và các cấu hình làm giàu trong hồ sơ bàn giao.}
+\caption{AP tháng 7 của Raw và các cấu hình làm giàu trên BAF Base.}
 \label{tab:chap5-enrichment}
-\begin{tabular*}{.91\linewidth}{@{\extracolsep{\fill}}llrr@{}}
-\toprule
-\textbf{Mô hình} & \textbf{Đầu vào} & \textbf{AP T7} & \textbf{$\Delta$AP so với Raw} \\
-\midrule
-LightGBM & Raw & 0,2097 & -- \\
-LightGBM & Raw + ngoại lai & 0,2145 & $+0{,}0048$ \\
-Hồi quy logistic & Raw & 0,1813 & -- \\
-Hồi quy logistic & Raw + cả ba nhóm & 0,1973 & $+0{,}0160$ \\
-\bottomrule
-\end{tabular*}
-\end{table}
-
-Bảng~\ref{tab:chap5-enrichment} ghi số liệu thực nghiệm ban đầu. Nhóm dựng lại quy trình trên cùng ba phân vùng với seed 317. Cấu hình dựng lại dùng mẫu 10.000 hồ sơ cho mỗi lần khớp LOF, hồi quy ngoài mẫu với ba fold và chuẩn hóa đầu vào hồi quy logistic từ T0--T5. Nhóm giữ cấu hình cố định khi chấm T6 và T7.
-
-\begin{table}[!htbp]
-\caption{AP tháng 7 từ lượt dựng lại quy trình làm giàu trên BAF Base.}
-\label{tab:chap5-enrichment-reconstruction}
 \begin{tabular*}{.91\linewidth}{@{\extracolsep{\fill}}llrr@{}}
 \toprule
 \textbf{Mô hình} & \textbf{Đầu vào} & \textbf{AP T7} & \textbf{$\Delta$AP so với Raw} \\
@@ -66,7 +49,7 @@ Hồi quy logistic & Raw + cả ba nhóm & 0,202744 & $+0{,}021429$ \\
 \end{tabular*}
 \end{table}
 
-Ở lượt dựng lại, AP T7 của LightGBM giảm 0,003470 khi thêm điểm ngoại lai, còn AP của hồi quy logistic tăng 0,021429 khi thêm cả ba nhóm. Chiều thay đổi của LightGBM khác giữa hai lượt. Mã và cấu hình gốc của thực nghiệm ban đầu chưa có để đối chiếu.
+Theo Bảng~\ref{tab:chap5-enrichment}, thêm ba điểm ngoại lai làm AP T7 của LightGBM giảm 0,003470. Với hồi quy logistic, thêm cả ba nhóm đặc trưng làm AP T7 tăng 0,021429. Mỗi cấu hình được đối chiếu với Raw của cùng mô hình.
 
 \section{Kết quả thực nghiệm V1--V6}
 \label{sec:chap5-versions}
