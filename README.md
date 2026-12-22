@@ -1,42 +1,42 @@
-# DS317 ? Ph?t hi?n gian l?n h? s? m? t?i kho?n ng?n h?ng
+# DS317 · Phát hiện gian lận hồ sơ mở tài khoản ngân hàng
 
-?? ?n Nh?m 7 so s?nh c?c ph??ng ph?p x? l? m?t c?n b?ng l?p tr?n s?u phi?n b?n c?a Bank Account Fraud (BAF) v? minh h?a quy tr?nh ch?m ?i?m h? s? b?ng web demo.
+Đồ án Nhóm 7 so sánh các phương pháp xử lý mất cân bằng lớp trên sáu phiên bản của bộ dữ liệu Bank Account Fraud (BAF) và minh họa quy trình chấm điểm hồ sơ bằng web demo.
 
-## H? s? n?p
+## Hồ sơ nộp
 
-- [B?o c?o cu?i ? PDF](docs/report/DS317_Final_Report.pdf)
-- [Slide thuy?t tr?nh ? PDF](docs/slides/DS317_Presentation.pdf)
-- [Thuy?t minh ? Word](docs/proposal/DS317_Thuyet_minh_BAF.docx)
-- [Ph? l?c thuy?t minh ? Word](docs/proposal/DS317_Phu_luc_thuyet_minh_BAF.docx)
+- [Báo cáo cuối · PDF](docs/report/DS317_Final_Report.pdf)
+- [Slide thuyết trình · PDF](docs/slides/DS317_Presentation.pdf)
+- [Thuyết minh · Word](docs/proposal/DS317_Thuyet_minh_BAF.docx)
+- [Phụ lục thuyết minh · Word](docs/proposal/DS317_Phu_luc_thuyet_minh_BAF.docx)
 
-## S? li?u ??i chi?u
+## Số liệu đối chiếu
 
-| N?i dung | T?p |
+| Nội dung | Tệp |
 | --- | --- |
-| Ch?t l??ng d? li?u v? ph?n b? theo th?ng | [EDA](results/report/eda/) |
-| So s?nh V1?V6, ba seed, th?ng 6 v? th?ng 7 | [B?ng theo seed](results/report/data_versions/bi_metrics.csv) ? [B?ng t?ng h?p](results/report/data_versions/metrics_summary.csv) |
-| So s?nh Raw v? Enriched | [B?ng k?t qu?](results/report/enrichment_reconstruction/metrics.csv) |
-| CCRW-E, ki?m tra ?? nh?y, ph?n t?ch l?i v? Gain | [C?c b?ng ??i chi?u](results/report/ccrw_e/) |
+| Chất lượng dữ liệu và phân bố theo tháng | [EDA](results/report/eda/) |
+| So sánh V1–V6 qua ba seed trên tháng 6 và tháng 7 | [Bảng theo seed](results/report/data_versions/bi_metrics.csv) · [Bảng tổng hợp](results/report/data_versions/metrics_summary.csv) |
+| So sánh Raw và Enriched | [Bảng kết quả](results/report/enrichment_reconstruction/metrics.csv) |
+| CCRW-E, kiểm tra độ nhạy, phân tích lỗi và Gain | [Các bảng đối chiếu](results/report/ccrw_e/) |
 
-[H??ng d?n ??c s? li?u b?o c?o](results/report/README.md). Th?ng 0?5 d?ng hu?n luy?n. Th?ng 6 d?ng ch?n c?u h?nh theo AP v? ch?t ng??ng. Th?ng 7 d?ng ??nh gi? c?u h?nh ?? ch?t.
+Tháng 0–5 dùng để huấn luyện. Tháng 6 dùng để chọn cấu hình theo AP và chốt ngưỡng. Tháng 7 dùng để đánh giá cấu hình đã chốt. [Hướng dẫn đọc số liệu báo cáo](results/report/README.md)
 
-## M? web demo
+## Mở web demo
 
-Web minh h?a n?p h? s?, ch?m ?i?m, r? so?t c?nh b?o v? dashboard k?t qu?. [C?ch c?i v? ch?y](demo/README.md). CSV d?ng cho web n?m trong `demo/data/bi_metrics/` v? `results/report/`.
+Web minh họa quy trình nộp hồ sơ, chấm điểm và rà soát cảnh báo, kèm dashboard kết quả. Web đọc số liệu từ `demo/data/bi_metrics/` và `results/report/`. [Cách cài và chạy](demo/README.md)
 
-## M? ngu?n
+## Mã nguồn
 
 ```text
-data/raw/     V? tr? ??t b? d? li?u g?c Base.csv
-notebooks/    Chu?n b? V1?V6, ch?y ph??ng ph?p 02?18 v? g?p b?ng 19
-src/          ??c d? li?u, m? h?nh v? thu?t to?n tr?ng s?
-supplement/   Ti?n x? l?, hu?n luy?n v? t?nh ?? ?o
-scripts/      Runner, l?m gi?u ??c tr?ng v? xu?t b?ng b?o c?o
-demo/         M? web, d? li?u t?ng h?p v? ki?m th? API
-results/report/  B?ng v? bi?u ?? d?ng ??i chi?u b?o c?o
-docs/         H? s? n?p, h??ng d?n k? thu?t v? gi?y ph?p
+data/raw/       Vị trí đặt bộ dữ liệu gốc Base.csv
+notebooks/      Chuẩn bị V1–V6, chạy phương pháp 02–18 và gộp bảng 19
+src/            Đọc dữ liệu, mô hình và thuật toán trọng số
+supplement/     Tiền xử lý, huấn luyện và tính độ đo
+scripts/        Chạy thực nghiệm, làm giàu đặc trưng và xuất bảng báo cáo
+demo/           Mã web, dữ liệu tổng hợp và kiểm thử API
+results/report/ Bảng và biểu đồ dùng đối chiếu báo cáo
+docs/           Hồ sơ nộp, hướng dẫn kỹ thuật và giấy phép
 ```
 
-N?u mu?n ch?y th?c nghi?m, t?o m?i tr??ng Python 3.11 tr? l?n, ch?n b?n PyTorch ph? h?p v?i CPU ho?c CUDA r?i c?i `pip install -r requirements.txt`. ??t `Base.csv` v?o `data/raw/`. Ch?y notebook **01** c?a phi?n b?n c?n kh?o s?t tr??c, sau ?? ch?y **02?18** ?? ch?n c?u h?nh theo AP th?ng 6. B?t ??nh gi? th?ng 7 sau khi ch?t c?u h?nh. Notebook **19** g?p b?ng k?t qu?. [Thi?t l?p V1?V6 v? th? t? chi ti?t](docs/DATA_VERSIONS.md) ? [C?i PyTorch](https://pytorch.org/get-started/locally/) ? [BAF tr?n Kaggle](https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022)
+Để chạy thực nghiệm, tạo môi trường Python 3.11 trở lên, chọn bản PyTorch phù hợp với CPU hoặc CUDA rồi chạy `pip install -r requirements.txt`. Đặt `Base.csv` vào `data/raw/`. Chạy notebook **01** của phiên bản cần khảo sát, sau đó chạy **02–18** để chọn cấu hình theo AP tháng 6. Bật đánh giá tháng 7 sau khi chốt cấu hình rồi dùng notebook **19** để gộp kết quả. [Thiết lập V1–V6 và thứ tự chi tiết](docs/DATA_VERSIONS.md) · [Cài PyTorch](https://pytorch.org/get-started/locally/) · [BAF trên Kaggle](https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022)
 
-[Ghi nh?n ngu?n v? gi?y ph?p b?n th? ba](THIRD_PARTY_NOTICES.md).
+[Ghi nhận nguồn và giấy phép bên thứ ba](THIRD_PARTY_NOTICES.md).

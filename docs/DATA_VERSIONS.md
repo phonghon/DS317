@@ -52,11 +52,9 @@ Mỗi người gửi CSV `Vn_<phương pháp>.csv`. Người làm BI dùng cùng
 - `bi_metrics.csv` có một dòng cho mỗi phiên bản, nhóm, phương pháp, tập và seed, kèm tháng, ứng viên, AP, ROC-AUC, các chỉ số ở ngưỡng khóa, FPR/TPR theo nhóm tuổi, độ chênh và tỷ số FPR. Ô trống giữ nguyên khi chỉ số thiếu hoặc không tính được. Nhóm tuổi là dưới 50 và từ 50 trở lên.
 - Bước gộp kiểm mode, dữ liệu nguồn, phân vùng xác thực/đánh giá, cấu hình huấn luyện và các dòng trùng. Hàng tháng 7 phải có hàng tháng 6 cùng phương pháp, seed và ứng viên.
 
-## Tệp giữ lại
+## Dữ liệu và kết quả
 
-- Raw, cache tiền xử lý, checkpoint, log và kết quả làm việc ghi trong các thư mục local theo `.gitignore`. Lượt lưu trong `results/` có các ngoại lệ cho minh chứng lịch sử.
-- Hai bản Word local chứa thông tin thành viên và mã số sinh viên, cần xác nhận phạm vi chia sẻ trước khi thêm vào kho công khai.
-- Giữ `epochs.csv.tmp` trong lượt kiểm tra cũ `original_checks_582e4a8ada1a` và các `__pycache__/` trong snapshot `evidence/src/`. Cần kiểm tra phạm vi manifest trước khi dọn riêng các thư mục minh chứng.
+Dữ liệu gốc, cache tiền xử lý, checkpoint, log và đầu ra trung gian được lưu trên máy chạy. Các bảng dùng để đối chiếu báo cáo nằm trong [bộ số liệu tổng hợp](../results/report/README.md).
 
 ## Chạy bằng PowerShell
 
@@ -89,7 +87,7 @@ Dùng thư mục mới cho phase này vì manifest của các lượt cũ ghi ha
 | `xgboost` | XGBoost không trọng số, weighted loss, focal loss |
 | `lsr` | MLP và LightGBM, mỗi mô hình có đối chứng không trọng số, cân bằng lớp và trọng số LSR |
 
-Với `--suites all`, mỗi phiên bản V1–V6 có **22 cấu hình phương pháp** trước khi chọn siêu tham số theo AP. Phase này bỏ LDAM độc lập và giữ LDAM–DRW vì phương pháp kết hợp có áp dụng trọng số lớp theo giai đoạn. Notebook tái lập và kết quả LDAM độc lập của phase trước tiếp tục dùng định nghĩa chung trong `src/gru.py`.
+Với `--suites all`, mỗi phiên bản V1–V6 có **22 cấu hình phương pháp** trước khi chọn siêu tham số theo AP. Phase này bỏ LDAM độc lập và giữ LDAM–DRW vì phương pháp kết hợp có áp dụng trọng số lớp theo giai đoạn. Định nghĩa LDAM dùng chung nằm trong `src/gru.py`.
 
 ROS nằm ở bước tạo phiên bản. Kết quả RUS của đợt khảo sát trước vẫn được đối chiếu ở notebook 19. Chọn từng cấu hình bằng AP xác thực ở seed đầu tiên, sau đó xếp hạng theo AP trung bình ở các seed đã chạy. Tháng 7 của Base từng được quan sát trong khảo sát trước, nên kết quả trên đó được dùng làm kết quả phát triển.
 

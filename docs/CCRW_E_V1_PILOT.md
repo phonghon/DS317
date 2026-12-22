@@ -1,6 +1,6 @@
 # Đặc tả pilot CCRW‑E trên V1
 
-Nguồn thiết kế là mục 6.2, 7.1–7.3 và 8 của thuyết minh, cùng Phụ lục D.3–D.4 trong hai bản Word đang lưu tại repo local. [Cấu hình pilot V1](../notebooks/data_versions/ccrw_e_v1_config.json) ghi các tham số cho bước tích hợp runner.
+Nguồn thiết kế là mục 6.2, 7.1–7.3 và 8 của [thuyết minh](proposal/DS317_Thuyet_minh_BAF.docx) và mục D.3–D.4 của [phụ lục thuyết minh](proposal/DS317_Phu_luc_thuyet_minh_BAF.docx). [Cấu hình pilot V1](../notebooks/data_versions/ccrw_e_v1_config.json) ghi các tham số cho bước tích hợp runner.
 
 ## Dữ liệu và mô hình
 
