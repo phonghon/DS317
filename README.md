@@ -1,115 +1,42 @@
-# DS317 — Đánh trọng số mẫu trên BAF
+# DS317 ? Ph?t hi?n gian l?n h? s? m? t?i kho?n ng?n h?ng
 
-Dự án so sánh các phương pháp xử lý mất cân bằng lớp trên sáu phiên bản của bộ dữ liệu Bank Account Fraud (BAF). Mỗi người phụ trách một phiên bản chạy **01 → 02–18**. Người tổng hợp kết quả chạy **19**.
+?? ?n Nh?m 7 so s?nh c?c ph??ng ph?p x? l? m?t c?n b?ng l?p tr?n s?u phi?n b?n c?a Bank Account Fraud (BAF) v? minh h?a quy tr?nh ch?m ?i?m h? s? b?ng web demo.
 
-**Kết quả:** [EDA, V1–V6, Raw–Enriched và phân tích lỗi CCRW-E](results/report/README.md).
+## H? s? n?p
 
-**Báo cáo cuối:** [PDF](docs/report/DS317_Final_Report.pdf) · [hồ sơ bàn giao](docs/REPORT_HANDOFF.md).
+- [B?o c?o cu?i ? PDF](docs/report/DS317_Final_Report.pdf)
+- [Slide thuy?t tr?nh ? PDF](docs/slides/DS317_Presentation.pdf)
+- [Thuy?t minh ? Word](docs/proposal/DS317_Thuyet_minh_BAF.docx)
+- [Ph? l?c thuy?t minh ? Word](docs/proposal/DS317_Phu_luc_thuyet_minh_BAF.docx)
 
-**Demo:** [web chấm điểm và giám sát T7](demo/README.md) · [dashboard BI ngoại tuyến](bi/README.md).
+## S? li?u ??i chi?u
 
-## Cây thư mục dùng để chạy
+| N?i dung | T?p |
+| --- | --- |
+| Ch?t l??ng d? li?u v? ph?n b? theo th?ng | [EDA](results/report/eda/) |
+| So s?nh V1?V6, ba seed, th?ng 6 v? th?ng 7 | [B?ng theo seed](results/report/data_versions/bi_metrics.csv) ? [B?ng t?ng h?p](results/report/data_versions/metrics_summary.csv) |
+| So s?nh Raw v? Enriched | [B?ng k?t qu?](results/report/enrichment_reconstruction/metrics.csv) |
+| CCRW-E, ki?m tra ?? nh?y, ph?n t?ch l?i v? Gain | [C?c b?ng ??i chi?u](results/report/ccrw_e/) |
+
+[H??ng d?n ??c s? li?u b?o c?o](results/report/README.md). Th?ng 0?5 d?ng hu?n luy?n. Th?ng 6 d?ng ch?n c?u h?nh theo AP v? ch?t ng??ng. Th?ng 7 d?ng ??nh gi? c?u h?nh ?? ch?t.
+
+## M? web demo
+
+Web minh h?a n?p h? s?, ch?m ?i?m, r? so?t c?nh b?o v? dashboard k?t qu?. [C?ch c?i v? ch?y](demo/README.md). CSV d?ng cho web n?m trong `demo/data/bi_metrics/` v? `results/report/`.
+
+## M? ngu?n
 
 ```text
-DS317/
-├── data/
-│   └── raw/                    # Đặt Base.csv gốc tại đây
-├── notebooks/
-│   ├── data_versions/
-│   │   ├── config.json         # Đường dẫn dữ liệu, chế độ chạy và nơi lưu kết quả
-│   │   ├── V1/ … V6/           # Mỗi thư mục có 01_prepare_data.ipynb
-│   │   └── 19_compare_versions.ipynb  # Gộp CSV cho BI
-│   └── reproduction/
-│       └── methods/            # 17 notebook phương pháp, đánh số 02–18
-├── scripts/                    # Runner, mã làm giàu và trình xuất Gain
-├── demo/                       # Web chấm điểm hồ sơ và dashboard
-├── bi/                         # Dashboard HTML ngoại tuyến
-├── src/                        # Đọc dữ liệu, mô hình và logic huấn luyện
-├── supplement/                 # Tiền xử lý V1–V6 và tính chỉ số
-├── results/
-│   ├── report/                 # Số liệu, biểu đồ và phân tích lỗi để viết báo cáo
-│   ├── data_versions_team/     # Đầu ra huấn luyện V1–V6 trên máy chạy
-│   └── ccrw_e/                 # Đầu ra CCRW-E trên máy chạy
-├── docs/
-│   └── report/                 # PDF báo cáo cuối
-├── references/                 # Tài liệu tham khảo
-└── requirements.txt           # Các gói Python cần cài
+data/raw/     V? tr? ??t b? d? li?u g?c Base.csv
+notebooks/    Chu?n b? V1?V6, ch?y ph??ng ph?p 02?18 v? g?p b?ng 19
+src/          ??c d? li?u, m? h?nh v? thu?t to?n tr?ng s?
+supplement/   Ti?n x? l?, hu?n luy?n v? t?nh ?? ?o
+scripts/      Runner, l?m gi?u ??c tr?ng v? xu?t b?ng b?o c?o
+demo/         M? web, d? li?u t?ng h?p v? ki?m th? API
+results/report/  B?ng v? bi?u ?? d?ng ??i chi?u b?o c?o
+docs/         H? s? n?p, h??ng d?n k? thu?t v? gi?y ph?p
 ```
 
-## 1. Clone và cài môi trường
+N?u mu?n ch?y th?c nghi?m, t?o m?i tr??ng Python 3.11 tr? l?n, ch?n b?n PyTorch ph? h?p v?i CPU ho?c CUDA r?i c?i `pip install -r requirements.txt`. ??t `Base.csv` v?o `data/raw/`. Ch?y notebook **01** c?a phi?n b?n c?n kh?o s?t tr??c, sau ?? ch?y **02?18** ?? ch?n c?u h?nh theo AP th?ng 6. B?t ??nh gi? th?ng 7 sau khi ch?t c?u h?nh. Notebook **19** g?p b?ng k?t qu?. [Thi?t l?p V1?V6 v? th? t? chi ti?t](docs/DATA_VERSIONS.md) ? [C?i PyTorch](https://pytorch.org/get-started/locally/) ? [BAF tr?n Kaggle](https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022)
 
-Cần Git và Python 3.11 trở lên. Ví dụ dưới đây dùng PowerShell trên Windows. Nếu dùng VS Code, cài hai extension **Python** và **Jupyter**.
-
-```powershell
-git clone https://github.com/phonghon/DS317.git
-cd DS317
-py -3.11 -m venv .venv
-$Python = '.\.venv\Scripts\python.exe'
-& $Python -m pip install --upgrade pip
-```
-
-Nếu chạy CPU trên Windows, cài PyTorch bằng lệnh dưới. Nếu dùng GPU NVIDIA, lấy lệnh cài CUDA phù hợp với máy và thay `pip3` bằng `& $Python -m pip`. [Bộ chọn cài đặt PyTorch](https://pytorch.org/get-started/locally/)
-
-```powershell
-# Chỉ dùng lệnh này khi chọn CPU trên Windows.
-& $Python -m pip install "torch>=2.6,<3" --index-url https://download.pytorch.org/whl/cpu
-```
-
-Sau khi cài PyTorch, cài các gói còn lại vào cùng môi trường.
-
-```powershell
-& $Python -m pip install -r requirements.txt
-& $Python -m pip check
-```
-
-Mở thư mục `DS317` trong VS Code và chọn kernel Python **.venv** khi mở notebook. Nếu đã có môi trường chạy dự án, chọn kernel của môi trường đó. Lần đầu chạy XGBoost và LSR cần kết nối mạng để lấy mã nguồn đã khóa theo commit.
-
-## 2. Đặt dữ liệu đầu vào
-
-Tải **Base.csv** từ bộ BAF của Feedzai và đặt vào thư mục có sẵn `data/raw/`. Mọi thành viên dùng cùng file gốc ở `data/raw/Base.csv`. [Tải BAF trên Kaggle](https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022)
-
-Có thể kiểm tra SHA-256 bằng PowerShell từ gốc repo.
-
-```powershell
-Get-FileHash data/raw/Base.csv -Algorithm SHA256
-```
-
-Hash của bản dùng trong đồ án là `7bf10a37ce07e72e14c1b09e5efee3d27261baff4facc7da767b0474dcf9b809`.
-
-## 3. Chuẩn bị dữ liệu rồi chạy phương pháp
-
-1. **Chạy notebook 01 của phiên bản được giao.** Mở `notebooks/data_versions/<Vn>/01_prepare_data.ipynb` và bấm **Run All**. V1 đọc và kiểm tra `Base.csv`. Runner tạo cache V1 ở lần đầu chạy phương pháp. V2–V6 tạo dữ liệu đã xử lý ở bước 01 và in số hồ sơ từng lớp.
-2. **Chạy notebook 02–18.** Đặt `DATA_VERSION` trong ô đầu của từng notebook rồi bấm **Run All**. Ví dụ, người làm V4 chạy notebook 01 trong thư mục V4, rồi đặt `DATA_VERSION = "V4"` trong notebook 02 và các notebook còn lại. Người làm V1 giữ `DATA_VERSION = "V1"`. Các notebook phương pháp dùng chung dữ liệu đã chuẩn bị. [Ví dụ bước 01 của V4](notebooks/data_versions/V4/01_prepare_data.ipynb) · [Notebook 02](notebooks/reproduction/methods/02_lgbm_none.ipynb) · [Thư mục notebook phương pháp](notebooks/reproduction/methods/)
-
-Notebook **02–03** chạy LightGBM, **04–11** chạy nhóm loss gồm LDAM–DRW, **12–14** chạy CE batch 256 và meta-weighting, **15–17** chạy XGBoost, còn **18** chạy LSR. Chạy đủ 02–18 để có **22 cấu hình** cho phiên bản của mình.
-
-Cấu hình mặc định dùng `mode: "full"` và `suites: ["all"]`. Cả nhóm giữ cùng commit và cấu hình khi chạy để gộp bảng kết quả. [Cấu hình chung](notebooks/data_versions/config.json) · [Thiết kế từng phiên bản](docs/DATA_VERSIONS.md)
-
-## 4. AP tháng 6 và AP tháng 7
-
-| Dữ liệu | Vai trò | Dùng kết quả thế nào |
-|---|---|---|
-| **Tháng 0–5** | Huấn luyện | Mô hình học từ dữ liệu giai đoạn này. Pipeline tính tham số tiền xử lý và áp dụng tăng cường trên tập huấn luyện. |
-| **Tháng 6** | Xác thực (`validation`) | Chọn cấu hình và ngưỡng cảnh báo cho từng phương pháp. Dùng AP tháng 6 để xếp hạng xác thực. |
-| **Tháng 7** | Đánh giá (`test`) | Đo AP và các chỉ số của mô hình đã chốt trên dữ liệu tháng kế tiếp. Dùng điểm này cho bảng kết quả báo cáo. FPR trên T7 có thể khác mức giới hạn đặt ở T6. |
-
-1. **Lượt đầu, giữ `EVALUATE_MONTH_7 = False` và Run All.** Với từng phương pháp, notebook chọn ứng viên theo AP tháng 6 ở seed đầu, chạy cấu hình đã chọn qua các seed và lưu lựa chọn vào `FROZEN.json`. Xem AP trung bình tháng 6 trong `validation_ranking.csv`.
-2. **Sau khi nhóm đã tổng hợp AP tháng 6 của V1–V6, chạy đánh giá tháng 7.** Để có bảng so sánh đầy đủ, chạy bước này trên cả 17 notebook phương pháp của mỗi phiên bản. Trên máy đã huấn luyện, đặt `EVALUATE_MONTH_7 = True` và chạy riêng ô cuối. Nếu mở kernel mới, chạy ô cấu hình và ô khởi tạo trước. Notebook dùng mô hình và ngưỡng đã khóa để ghi `evaluation/test_summary.csv` và bổ sung các dòng tháng 7 vào CSV bàn giao. Giữ nguyên cấu hình đã chốt khi đọc kết quả tháng 7.
-
-## 5. Gộp kết quả cho BI
-
-Mỗi thành viên gửi các file `Vn_<phương pháp>.csv` trong `results/data_versions_team/full/<Vn>/methods/`. Ví dụ CSV LightGBM của V4 nằm ở `results/data_versions_team/full/V4/methods/lgbm_none/V4_lgbm_none.csv`.
-
-Người làm BI chép các CSV vào `results/data_versions_team/full/bi_inbox/` rồi chạy **Run All** notebook 19. [19_compare_versions.ipynb](notebooks/data_versions/19_compare_versions.ipynb)
-
-Nếu đã có một CSV gộp theo phiên bản, đặt `Vn_bi_metrics.csv` tại `results/data_versions_team/full/Vn/`. Notebook 19 cũng đọc cách bàn giao này.
-
-- `results/data_versions_team/full/validation_ranking_all.csv` chứa xếp hạng AP tháng 6.
-- `results/data_versions_team/full/bi_metrics.csv` chứa kết quả theo phiên bản, phương pháp và seed, kèm chỉ số theo nhóm tuổi. Lọc `split = validation` và `month = 6` để xem điểm xác thực. Lọc `split = test` và `month = 7` để xem điểm đánh giá sau khi đã chạy ô cuối.
-
-## 6. Tìm số liệu và minh chứng
-
-- [Bộ số liệu báo cáo](results/report/README.md) tập trung EDA, các CSV V1–V6 đã xác minh và phân tích lỗi CCRW‑E. [Tình trạng bàn giao theo phiên bản](results/report/data_versions/coverage.csv).
-- **Ngoại lai và làm giàu đặc trưng.** Thực nghiệm riêng trên BAF Base, so sánh dữ liệu gốc với dữ liệu thêm đặc trưng từ phân cụm, điểm ngoại lai và hồi quy. Báo cáo dùng kết quả thực nghiệm trên BAF Base với seed 317. [Mã thực nghiệm](scripts/enrichment/README.md) · [CSV kết quả](results/report/enrichment_reconstruction/metrics.csv).
-- **CCRW-E.** So sánh U, CW và CCRW-E trên V1 qua ba seed, kèm khảo sát D1–D3. [Hướng dẫn thực nghiệm](docs/CCRW_E_V1_PILOT.md) · [Kết quả và bảng Gain](results/report/ccrw_e/). Các tệp dự đoán và mô hình gốc được giữ ở thư mục kết quả trên máy chạy.
-- [Bản đồ tệp dự án](docs/PROJECT_MAP.md) chỉ vị trí notebook, biểu đồ và các đầu ra giữ trên máy.
+[Ghi nh?n ngu?n v? gi?y ph?p b?n th? ba](THIRD_PARTY_NOTICES.md).

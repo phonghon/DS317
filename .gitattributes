@@ -4,3 +4,6 @@
 # Immutable evidence and upstream licenses retain their original whitespace.
 results/** -whitespace
 docs/third_party/** -whitespace
+
+*.pdf binary
+*.docx binary

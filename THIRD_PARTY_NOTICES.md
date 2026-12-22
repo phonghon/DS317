@@ -5,7 +5,7 @@ Giữ attribution theo từng nguồn khóa, không áp một giấy phép chung
 | Nguồn | Lock | Giấy phép / phần sử dụng |
 |---|---|---|
 | wn-nwN/fraud-detection-project-Nov2025 | `6e8252cb9080378905b2aae30033c5946b72335b`, `references/gru_author/source_manifest.json` | [Apache-2.0 gốc](references/gru_author/LICENSE); notebook tham chiếu và GRU chuyển triển khai |
-| feedzai/bank-account-fraud | `3377cfd8fc20edcda3dd9dd14c10ed3dd276c6de`, notebook 08 | [LICENSE gốc](docs/third_party/feedzai/LICENSE), giữ thông báo sử dụng thương mại; wrapper/khác biệt có diff trong run evidence |
+| feedzai/bank-account-fraud | `3377cfd8fc20edcda3dd9dd14c10ed3dd276c6de` | [LICENSE gốc](docs/third_party/feedzai/LICENSE), giữ thông báo sử dụng thương mại; wrapper/khác biệt có diff trong run evidence |
 | richardaecn/class-balanced-loss | `docs/research_sources.json`, cb | [LICENSE](docs/advisor/upstream/cb/LICENSE), [README](docs/advisor/upstream/cb/README.md); reference effective-number/CB và port PyTorch |
 | kaidic/LDAM-DRW | `docs/research_sources.json`, ldam | [LICENSE](docs/third_party/ldam/LICENSE); margin/DRW và normalized head |
 | uber-research/learning-to-reweight-examples | `docs/research_sources.json`, lre | [LICENSE](docs/advisor/upstream/lre/LICENSE), [NOTICE](docs/advisor/upstream/lre/NOTICE); reference/meta-gradient port |

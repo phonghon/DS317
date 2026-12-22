@@ -54,7 +54,6 @@ Mỗi người gửi CSV `Vn_<phương pháp>.csv`. Người làm BI dùng cùng
 
 ## Tệp giữ lại
 
-- Các notebook `02_run_sota.ipynb` của luồng chạy batch được giữ local ở `notebooks/data_versions/legacy_batch/`. Các notebook tái lập lịch sử ở [notebooks/reproduction/history/](../notebooks/reproduction/history/) và minh chứng cũ dùng để đối chiếu.
 - Raw, cache tiền xử lý, checkpoint, log và kết quả làm việc ghi trong các thư mục local theo `.gitignore`. Lượt lưu trong `results/` có các ngoại lệ cho minh chứng lịch sử.
 - Hai bản Word local chứa thông tin thành viên và mã số sinh viên, cần xác nhận phạm vi chia sẻ trước khi thêm vào kho công khai.
 - Giữ `epochs.csv.tmp` trong lượt kiểm tra cũ `original_checks_582e4a8ada1a` và các `__pycache__/` trong snapshot `evidence/src/`. Cần kiểm tra phạm vi manifest trước khi dọn riêng các thư mục minh chứng.
