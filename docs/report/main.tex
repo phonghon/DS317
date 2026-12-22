@@ -3,6 +3,10 @@
 \providecommand{\outlinepath}{}
 \input{\outlinepath preamble.tex}
 \begin{document}
+% Chuyển cấu hình cho IEEEtran trước các trích dẫn trong nội dung.
+\makeatletter
+\immediate\write\@auxout{\string\citation{reportBibStyle}}
+\makeatother
 \input{\outlinepath frontmatter.tex}
 
 \input{\outlinepath chapters/01-tong-quan}
@@ -16,7 +20,8 @@
 \clearpage
 \addcontentsline{toc}{chapter}{\bibname}
 \begingroup
-\small
+\normalsize
+\AddToHookNext{env/thebibliography/begin}{\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 \endgroup

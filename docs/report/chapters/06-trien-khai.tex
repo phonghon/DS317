@@ -1,7 +1,7 @@
 \chapter{Ứng dụng và triển khai}
 \label{chap:trien-khai}
 
-Ứng dụng web có chín trang. Bốn trang phục vụ tiếp nhận và thẩm định hồ sơ, năm trang trình bày dữ liệu và kết quả mô hình. Mô hình phục vụ là LightGBM không trọng số trên V1, seed 42.
+Ứng dụng web có chín trang. Bốn trang phục vụ tiếp nhận và thẩm định hồ sơ. Bảng~\ref{tab:6-trang} tóm tắt câu hỏi phân tích và nội dung của năm trang BI còn lại. Mô hình phục vụ là LightGBM không trọng số trên V1, seed 42.
 
 \section{Kiến trúc hệ thống, bảng điều khiển BI và nguyên mẫu web}
 \label{sec:6-kien-truc}
@@ -10,8 +10,8 @@ Hình~\ref{fig:6-luong} và Bảng~\ref{tab:6-kien-truc} trình bày bảy thàn
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[x=1cm,y=1cm,
-  box/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,minimum height=1.0cm,text width=2.35cm,fill=white},
+\begin{tikzpicture}[x=1.28cm,y=1.45cm,
+  box/.style={draw,rounded corners=2pt,align=center,font=\normalsize,minimum height=1.65cm,text width=3.25cm,fill=white},
   arr/.style={->,thick}]
 \node[box] (a) at (0,2.1) {(1) Nguồn\\\texttt{Base.csv}};
 \node[box] (b) at (3.1,2.1) {(2) Tiền xử lý\\V1--V6};
@@ -31,19 +31,28 @@ Hình~\ref{fig:6-luong} và Bảng~\ref{tab:6-kien-truc} trình bày bảy thàn
 \begin{table}[htbp]
 \caption{Bảy thành phần của hệ thống.}
 \label{tab:6-kien-truc}
-\begin{tabular}{@{}lL{2.7cm}L{5.4cm}L{2.6cm}L{2.1cm}@{}}
-\toprule
+\begin{reportgrid}
+\begin{tabular}{|l|L{2.7cm}|L{5.4cm}|L{2.6cm}|L{2.1cm}|}
+\hline
+\reportgridhead
 \textbf{\#} & \textbf{Thành phần} & \textbf{Phạm vi} & \textbf{Công nghệ} & \textbf{Trạng thái} \\
-\midrule
+\hline
 1 & Nguồn dữ liệu & \texttt{Base.csv}, 1.000.000 hồ sơ từ T0--T7 & CSV & Đã chạy \\
+\hline
 2 & Tiền xử lý, V1--V6 & Xử lý thiếu, mã hóa và tăng cường tập huấn luyện & Python, pandas & Đã chạy \\
+\hline
 3 & Huấn luyện, chọn mô hình & 22 cấu hình $\times$ 3 seed. Mô hình phục vụ là LightGBM trên V1. & LightGBM, XGBoost, PyTorch & Đã chạy \\
+\hline
 4 & Kho kết quả & 792 dòng chỉ số V1--V6 và kết quả CCRW-E & CSV, JSON & Đã chạy \\
+\hline
 5 & Dịch vụ chấm điểm & 17 điểm cuối API & FastAPI, LightGBM & Máy cá nhân, Docker \\
+\hline
 6 & Trang phân tích BI & Tổng quan, Dashboard dữ liệu, Đánh giá mô hình, Kịch bản $\times$ phương pháp, Vận hành & React, Vite, ECharts & Máy cá nhân, Docker \\
+\hline
 7 & Trang nghiệp vụ & Mở tài khoản, Hàng đợi rà soát, Chấm điểm hồ sơ, Ngưỡng cảnh báo & React, Vite & Máy cá nhân, Docker \\
-\bottomrule
+\hline
 \end{tabular}
+\end{reportgrid}
 \end{table}
 
 Giao diện dùng React, Vite, Tailwind và ECharts. FastAPI nạp mô hình và bộ tiền xử lý V1 để chấm điểm, đọc kết quả BI và tiếp nhận quyết định thẩm định. Các trang BI trình bày 792 dòng kết quả thực nghiệm. Trên T7, với ngưỡng khóa $0{,}04097$, lượt chạy seed 42 đạt AP $0{,}2142$, recall $55{,}25\%$ và FPR $4{,}50\%$. Mô hình cảnh báo 5.078 hồ sơ, tương đương khoảng 169 lượt mỗi ngày nếu phân đều trong 30 ngày. Trong 100 hồ sơ cảnh báo có khoảng 16 ca gian lận, tương ứng precision $15{,}54\%$. Chênh lệch FPR theo tuổi là $7{,}29$ điểm phần trăm.
@@ -55,17 +64,24 @@ Nhóm đối chiếu bảy độ đo trên mỗi tháng T6 và T7 với kết qu
 \begin{table}[htbp]
 \caption{Câu hỏi phân tích và nội dung năm trang BI trong ứng dụng web.}
 \label{tab:6-trang}
-\begin{tabular}{@{}L{3.1cm}L{4.2cm}L{7.3cm}@{}}
-\toprule
+\begin{reportgrid}
+\begin{tabular}{|L{3.1cm}|L{4.2cm}|L{7.3cm}|}
+\hline
+\reportgridhead
 \textbf{Trang} & \textbf{Câu hỏi chính} & \textbf{Nội dung hiển thị} \\
-\midrule
+\hline
 Tổng quan đồ án & Mô hình phục vụ có khớp báo cáo không? & Bốn KPI T7, bảng đối chiếu bảy độ đo T6/T7 với kết quả thực nghiệm đã lưu, quy trình thực nghiệm \\
+\hline
 Dashboard dữ liệu & Gian lận phân bố thế nào theo tháng và nhóm khách? & Bộ lọc tháng, kênh, hệ điều hành; biểu đồ xu hướng T0--T7 và heatmap theo nhóm \\
+\hline
 Đánh giá mô hình & Mô hình phân tách thế nào trên tập kiểm thử T7? & Ma trận nhầm lẫn tại ngưỡng khóa, tám độ đo, phân bố điểm rủi ro hai lớp, đường ROC và PR \\
+\hline
 Kịch bản $\times$ phương pháp & Phương pháp nào phù hợp phiên bản dữ liệu nào? & Heatmap 22 cấu hình $\times$ V1--V6, đối chiếu từng cặp xử lý, tóm tắt CCRW-E và D1--D3 \\
+\hline
 Vận hành và công bằng & Khối lượng rà soát và chênh lệch theo tuổi ra sao? & Đánh đổi Recall--Precision, FPR theo nhóm tuổi qua V1--V6, năm quy tắc giám sát \\
-\bottomrule
+\hline
 \end{tabular}
+\end{reportgrid}
 \end{table}
 
 \begin{figure}[htbp]
@@ -105,17 +121,24 @@ Tín hiệu nội bộ lấy từ hồ sơ mẫu T7 có điểm dưới $0{,}5\t
 \begin{table}[htbp]
 \caption{Cách thu thập và tạo 30 thuộc tính đầu vào của mô hình.}
 \label{tab:6-nguon}
-\begin{tabular}{@{}L{3.9cm}L{10.7cm}@{}}
-\toprule
+\begin{reportgrid}
+\begin{tabular}{|L{3.9cm}|L{10.7cm}|}
+\hline
+\reportgridhead
 \textbf{Cách lấy dữ liệu} & \textbf{Thuộc tính ánh xạ theo chuẩn BAF} \\
-\midrule
+\hline
 Khách hàng khai & Tuổi (quy nhóm 10 năm), số tháng ở địa chỉ hiện tại, số tháng dùng dịch vụ ngân hàng \\
+\hline
 Tính từ thông tin khai & Độ giống họ tên--email, email miền miễn phí, số di động hợp lệ \\
+\hline
 Hệ thống ghi nhận & Kênh INTERNET, hệ điều hành từ User-Agent, thời lượng phiên, tùy chọn duy trì phiên \\
+\hline
 Chọn theo nhãn mô phỏng & Tình trạng việc làm (\texttt{CA}--\texttt{CG}), tình trạng nhà ở (\texttt{BA}--\texttt{BG}), 9 mức thu nhập \\
+\hline
 Tín hiệu nội bộ mô phỏng & Điểm rủi ro tín dụng, hạn mức đề xuất, mật độ địa lý, số email/thiết bị, tốc độ nộp đơn \\
-\bottomrule
+\hline
 \end{tabular}
+\end{reportgrid}
 \end{table}
 
 \begin{figure}[htbp]
@@ -148,40 +171,54 @@ Nhân viên lọc hàng đợi, xem điểm, SHAP và nguồn thuộc tính rồ
 \begin{table}[htbp]
 \caption{Đối chiếu yêu cầu chức năng của chương trình demo.}
 \label{tab:6-yeu-cau}
-\begin{tabular}{@{}L{2.0cm}L{5.8cm}L{6.8cm}@{}}
-\toprule
+\begin{reportgrid}
+\begin{tabular}{|L{2.0cm}|L{5.8cm}|L{6.8cm}|}
+\hline
+\reportgridhead
 \textbf{Mức} & \textbf{Yêu cầu} & \textbf{Đáp ứng trong ứng dụng} \\
-\midrule
+\hline
 Bắt buộc & Nạp dữ liệu và tiền xử lý như lúc huấn luyện & Form mở tài khoản, chấm đơn lẻ/CSV dùng bộ mã hóa V1 đã lưu \\
+\hline
 Bắt buộc & Chạy mô hình, trực quan hóa và khớp số liệu báo cáo & Trang Chấm điểm, Đánh giá mô hình, bảng đối chiếu độ đo \\
+\hline
 Bắt buộc & Diễn giải nghiệp vụ, danh sách ưu tiên kèm lý do & Hàng đợi rà soát ba mức ưu tiên và biểu đồ SHAP \\
+\hline
 Khuyến khích & Bảng điều khiển lọc, xuất CSV, điều chỉnh tham số & Dashboard dữ liệu, Kịch bản $\times$ phương pháp, trang Ngưỡng cảnh báo \\
+\hline
 Khuyến khích & Đóng gói container / triển khai đám mây & Đã đóng gói bằng Docker. Triển khai đám mây chưa thực hiện. \\
-\bottomrule
+\hline
 \end{tabular}
+\end{reportgrid}
 \end{table}
 
 \section{Giám sát trên dữ liệu T7 và tái lập}
 \label{sec:6-giam-sat}
 
-Trang Vận hành và công bằng minh họa năm quy tắc giám sát theo tháng khi có nhãn. Trên T7, ba quy tắc đạt ngưỡng và hai quy tắc phát cảnh báo. Tỷ lệ gian lận tăng $43{,}8\%$ so với T0--T5. Tỷ số FPR giữa nhóm từ 50 tuổi và dưới 50 tuổi là $3{,}05$, cao hơn ngưỡng $1{,}25$. Bảng~\ref{tab:6-giam-sat} ghi kết quả và hành động tương ứng.
+Hình~\ref{fig:6-giam-sat} minh họa cách trang Vận hành và công bằng hiển thị kết quả của năm quy tắc giám sát theo tháng khi có nhãn. Trên T7, ba quy tắc đạt ngưỡng và hai quy tắc phát cảnh báo. Tỷ lệ gian lận tăng $43{,}8\%$ so với T0--T5. Tỷ số FPR giữa nhóm từ 50 tuổi và dưới 50 tuổi là $3{,}05$, cao hơn ngưỡng $1{,}25$. Bảng~\ref{tab:6-giam-sat} ghi kết quả và hành động tương ứng.
 
 Trong khảo sát D1--D3, FPR của CW ở kỳ kế tiếp đạt $5{,}16\%$ tại D1 và $6{,}21\%$ tại D3, vượt mốc $5\%$. Phương án vận hành đề xuất kiểm tra ngưỡng theo tháng. Một mô hình ứng viên thay bản V1 khi có AP xác thực cao hơn, giữ FPR tháng kế tiếp $\le 5\%$ và đạt tiêu chí recall.
 
 \begin{table}[htbp]
 \caption{Kết quả áp dụng năm quy tắc giám sát trên T7.}
 \label{tab:6-giam-sat}
-\begin{tabular}{@{}L{3.7cm}L{2.2cm}L{1.9cm}L{1.4cm}L{5.3cm}@{}}
-\toprule
+\begin{reportgrid}
+\begin{tabular}{|L{3.7cm}|L{2.2cm}|L{1.9cm}|L{1.4cm}|L{5.3cm}|}
+\hline
+\reportgridhead
 \textbf{Chỉ số} & \textbf{Giá trị T7} & \textbf{Ngưỡng} & \textbf{Kết quả} & \textbf{Hành động khi vượt} \\
-\midrule
+\hline
 FPR tại ngưỡng khóa & 4,50\% & $\le 5\%$ & Đạt & Xác định lại ngưỡng trên tháng gần nhất \\
+\hline
 Thay đổi Recall so với T6 & $+2{,}77$ điểm \% & $\ge -5$ điểm \% & Đạt & Xem xét huấn luyện lại \\
+\hline
 Thay đổi tỷ lệ cảnh báo so với T6 & $-6{,}9\%$ & $\pm 20\%$ & Đạt & Điều chỉnh nhân lực rà soát hoặc ngưỡng \\
+\hline
 Tỷ lệ gian lận so với T0--T5 & $+43{,}8\%$ & $\pm 25\%$ & Cảnh báo & Kiểm tra trôi phân bố, lên lịch huấn luyện lại \\
+\hline
 Tỷ số FPR nhóm $\ge 50$ / $< 50$ tuổi & 3,05 lần, chênh 7,29 điểm \% & $\le 1{,}25$ lần & Cảnh báo & Rà soát chính sách xác minh cho nhóm từ 50 tuổi \\
-\bottomrule
+\hline
 \end{tabular}
+\end{reportgrid}
 \end{table}
 
 \begin{figure}[htbp]

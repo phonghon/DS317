@@ -6,60 +6,93 @@ Nhóm phân tích và thực nghiệm trên \texttt{Base.csv} của bộ Bank Ac
 
 Tệp có 11.029 hồ sơ gian lận, chiếm 1,1029\%, và 988.971 hồ sơ hợp lệ, chiếm 98,8971\%. Tỷ số hai lớp xấp xỉ $89,67:1$ theo thứ tự hợp lệ và gian lận. Bảng~\ref{tab:ch3-dict} mô tả nhãn, tháng và 30 thuộc tính đầu vào, gồm 25 biến số và 5 biến phân loại.
 
-\begin{longtable}{@{}L{4.20cm}L{1.45cm}L{3.55cm}L{5.92cm}@{}}
+\begin{reportgrid}
+\begin{longtable}{|L{4.24cm}|L{1.7cm}|L{3.55cm}|L{5.84cm}|}
 \caption{Từ điển dữ liệu \texttt{Base.csv}}
 \label{tab:ch3-dict}\\
-\toprule
-\textbf{Tên cột} & \textbf{Kiểu} & \textbf{Miền hoặc số nhãn} & \textbf{Ý nghĩa và lưu ý} \tabularnewline
-\midrule
+\hline
+\reportgridhead \textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Miền giá trị} & \textbf{Ý nghĩa và lưu ý} \tabularnewline
+\hline
 \endfirsthead
-\toprule
-\textbf{Tên cột} & \textbf{Kiểu} & \textbf{Miền hoặc số nhãn} & \textbf{Ý nghĩa và lưu ý} \tabularnewline
-\midrule
+\hline
+\reportgridhead \textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Miền giá trị} & \textbf{Ý nghĩa và lưu ý} \tabularnewline
+\hline
 \endhead
-\midrule
+\hline
 \endfoot
-\bottomrule
+\hline
 \endlastfoot
-\multicolumn{4}{l}{\textbf{1. Nhãn mục tiêu và trục thời gian}} \tabularnewline*
+\reportgridgroup{4}{1. Nhãn mục tiêu và trục thời gian}
 \raggedright \texttt{fraud\_\allowbreak bool} & Nhị phân & \raggedright $\{0, 1\}$ & \raggedright Nhãn mục tiêu nhận 1 cho gian lận, chiếm $1,1029\%$. \tabularnewline
+\hline
 \raggedright \texttt{month} & Nguyên & \raggedright $0 \dots 7$, 8 kỳ & \raggedright Tháng tương đối; dùng chia tập, loại khỏi đầu vào mô hình. \tabularnewline
-\multicolumn{4}{l}{\textbf{2. Hồ sơ nhân khẩu học, cư trú và nghề nghiệp}} \tabularnewline*
+\hline
+\reportgridgroup{4}{2. Hồ sơ nhân khẩu học, cư trú và nghề nghiệp}
 \raggedright \texttt{customer\_\allowbreak age} & Nguyên & \raggedright $10 \dots 90$, 9 bậc & \raggedright Tuổi làm tròn theo thập niên; tách nhóm $<50$ và $\ge 50$. \tabularnewline
+\hline
 \raggedright \texttt{income} & Thực & \raggedright $0,1 \dots 0,9$, 9 mức & \raggedright Phân vị thu nhập năm. \tabularnewline
+\hline
 \raggedright \texttt{employment\_\allowbreak status} & Phân loại & \raggedright 7 nhãn \texttt{CA}--\texttt{CG} & \raggedright Mã ẩn danh của tình trạng việc làm. \tabularnewline
+\hline
 \raggedright \texttt{housing\_\allowbreak status} & Phân loại & \raggedright 7 nhãn \texttt{BA}--\texttt{BG} & \raggedright Mã ẩn danh của tình trạng cư trú. \tabularnewline
+\hline
 \raggedright \texttt{current\_\allowbreak address\_\allowbreak months\_\allowbreak count} & Nguyên & \raggedright $[-1;\ 428]$ & \raggedright Số tháng ở địa chỉ hiện tại. $-1$ biểu thị thiếu, chiếm $0,4254\%$. \tabularnewline
+\hline
 \raggedright \texttt{prev\_\allowbreak address\_\allowbreak months\_\allowbreak count} & Nguyên & \raggedright $[-1;\ 383]$ & \raggedright Số tháng ở địa chỉ trước đó. $-1$ biểu thị thiếu, chiếm $71,2920\%$. \tabularnewline
-\multicolumn{4}{l}{\textbf{3. Tài chính, tín dụng và thanh toán}} \tabularnewline*
+\hline
+\reportgridgroup{4}{3. Tài chính, tín dụng và thanh toán}
 \raggedright \texttt{credit\_\allowbreak risk\_\allowbreak score} & Nguyên & \raggedright $[-170;\ 389]$ & \raggedright Điểm rủi ro tín dụng nội bộ; giá trị âm là hợp lệ. \tabularnewline
+\hline
 \raggedright \texttt{proposed\_\allowbreak credit\_\allowbreak limit} & Thực & \raggedright $[190;\ 2.100]$, 12 mức & \raggedright Hạn mức tín dụng đề xuất khi mở tài khoản. \tabularnewline
+\hline
 \raggedright \texttt{intended\_\allowbreak balcon\_\allowbreak amount} & Thực & \raggedright $[-15,53;\ 112,96]$ & \raggedright Số tiền dự kiến chuyển số dư. Giá trị $<0$ biểu thị thiếu, chiếm $74,2523\%$. \tabularnewline
+\hline
 \raggedright \texttt{payment\_\allowbreak type} & Phân loại & \raggedright 5 nhãn \texttt{AA}--\texttt{AE} & \raggedright Mã ẩn danh của phương thức thanh toán tín dụng. \tabularnewline
+\hline
 \raggedright \texttt{bank\_\allowbreak months\_\allowbreak count} & Nguyên & \raggedright $[-1;\ 32]$ & \raggedright Số tháng duy trì tài khoản ngân hàng trước. $-1$ biểu thị thiếu, chiếm $25,3635\%$. \tabularnewline
+\hline
 \raggedright \texttt{bank\_\allowbreak branch\_\allowbreak count\_\allowbreak 8w} & Nguyên & \raggedright $[0;\ 2.385]$ & \raggedright Số hồ sơ nộp tại cùng chi nhánh trong 8 tuần. \tabularnewline
+\hline
 \raggedright \texttt{has\_\allowbreak other\_\allowbreak cards} & Nhị phân & \raggedright $\{0, 1\}$ & \raggedright Khách hàng có thẻ khác tại cùng ngân hàng hay không. \tabularnewline
-\multicolumn{4}{l}{\textbf{4. Định danh, liên hệ và kênh nộp hồ sơ}} \tabularnewline*
+\hline
+\reportgridgroup{4}{4. Định danh, liên hệ và kênh nộp hồ sơ}
 \raggedright \texttt{name\_\allowbreak email\_\allowbreak similarity} & Thực & \raggedright $(0;\ 1]$ & \raggedright Độ tương đồng giữa họ tên và địa chỉ email. \tabularnewline
+\hline
 \raggedright \texttt{email\_\allowbreak is\_\allowbreak free} & Nhị phân & \raggedright $\{0, 1\}$ & \raggedright Giá trị $1$ chỉ tên miền email miễn phí, $0$ chỉ tên miền trả phí. \tabularnewline
+\hline
 \raggedright \texttt{date\_\allowbreak of\_\allowbreak birth\_\allowbreak distinct\_\allowbreak emails\_\allowbreak 4w} & Nguyên & \raggedright $[0;\ 39]$ & \raggedright Số email khác nhau cùng ngày sinh trong 4 tuần. \tabularnewline
+\hline
 \raggedright \texttt{phone\_\allowbreak home\_\allowbreak valid} & Nhị phân & \raggedright $\{0, 1\}$ & \raggedright Chỉ thị xác thực số điện thoại cố định. \tabularnewline
+\hline
 \raggedright \texttt{phone\_\allowbreak mobile\_\allowbreak valid} & Nhị phân & \raggedright $\{0, 1\}$ & \raggedright Chỉ thị xác thực số điện thoại di động. \tabularnewline
+\hline
 \raggedright \texttt{foreign\_\allowbreak request} & Nhị phân & \raggedright $\{0, 1\}$ & \raggedright Yêu cầu xuất phát từ quốc gia khác ngân hàng. \tabularnewline
+\hline
 \raggedright \texttt{source} & Phân loại & \raggedright 2 nhãn \texttt{INTERNET}, \texttt{TELEAPP} & \raggedright Kênh tiếp nhận hồ sơ qua trình duyệt hoặc ứng dụng. \tabularnewline
+\hline
 \raggedright \texttt{days\_\allowbreak since\_\allowbreak request} & Thực & \raggedright $[0;\ 78,46]$ & \raggedright Số ngày đã trôi qua kể từ khi nộp hồ sơ. \tabularnewline
-\multicolumn{4}{l}{\textbf{5. Tốc độ nộp hồ sơ và mật độ địa lý}} \tabularnewline*
+\hline
+\reportgridgroup{4}{5. Tốc độ nộp hồ sơ và mật độ địa lý}
 \raggedright \texttt{zip\_\allowbreak count\_\allowbreak 4w} & Nguyên & \raggedright $[1;\ 6.700]$ & \raggedright Số hồ sơ trong cùng mã bưu chính trong 4 tuần. \tabularnewline
+\hline
 \raggedright \texttt{velocity\_\allowbreak 6h} & Thực & \raggedright $[-170{,}60;\allowbreak\ 16.715{,}57]$ & \raggedright Số hồ sơ trung bình mỗi giờ trong 6 giờ. Có 44 giá trị âm. \tabularnewline
+\hline
 \raggedright \texttt{velocity\_\allowbreak 24h} & Thực & \raggedright $[1.300{,}30;\allowbreak\ 9.506{,}90]$ & \raggedright Số hồ sơ trung bình mỗi giờ trong 24 giờ. \tabularnewline
+\hline
 \raggedright \texttt{velocity\_\allowbreak 4w} & Thực & \raggedright $[2.825{,}75;\allowbreak\ 6.994{,}77]$ & \raggedright Số hồ sơ trung bình mỗi giờ trong 4 tuần. \tabularnewline
-\multicolumn{4}{l}{\textbf{6. Phiên truy cập và thiết bị}} \tabularnewline*
+\hline
+\reportgridgroup{4}{6. Phiên truy cập và thiết bị}
 \raggedright \texttt{device\_\allowbreak os} & Phân loại & \raggedright 5 nhãn \texttt{linux}, \texttt{macintosh}, \texttt{windows}, \texttt{x11}, \texttt{other} & \raggedright Hệ điều hành của thiết bị nộp hồ sơ. \tabularnewline
+\hline
 \raggedright \texttt{session\_\allowbreak length\_\allowbreak in\_\allowbreak minutes} & Thực & \raggedright $[-1;\ 85,90]$ & \raggedright Thời lượng phiên theo phút. $-1$ biểu thị thiếu, chiếm $0,2015\%$. \tabularnewline
+\hline
 \raggedright \texttt{keep\_\allowbreak alive\_\allowbreak session} & Nhị phân & \raggedright $\{0, 1\}$ & \raggedright Người dùng bật tùy chọn duy trì phiên hay không. \tabularnewline
+\hline
 \raggedright \texttt{device\_\allowbreak distinct\_\allowbreak emails\_\allowbreak 8w} & Nguyên & \raggedright $\{-1, 0, 1, 2\}$ & \raggedright Số email khác nhau trên cùng thiết bị trong 8 tuần. $-1$ biểu thị thiếu, chiếm $0,0359\%$. \tabularnewline
+\hline
 \raggedright \texttt{device\_\allowbreak fraud\_\allowbreak count} & Nguyên & \raggedright Hằng số $\{0\}$ & \raggedright Số gian lận trước đó của thiết bị; luôn bằng $0$ trên toàn tập. \tabularnewline
 \end{longtable}
+\end{reportgrid}
 
 \section{Phân tích khám phá dữ liệu}
 
@@ -79,34 +112,46 @@ Hình~\ref{fig:ch3-base-overview} thể hiện tỷ lệ gian lận theo tháng 
 \begin{table}[htbp]
 \caption{Phân bố số lượng hồ sơ và tỷ lệ gian lận theo tháng trên tập \texttt{Base.csv}.}
 \label{tab:ch3-class-month}
-\begin{tabular}{clrrrrr}
-\toprule
-\multicolumn{1}{c}{\reporttablehead{\textbf{Tháng}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Phân vùng}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Tổng}\\\textbf{hồ sơ}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Hợp lệ}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Gian lận}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Tỷ lệ}\\\textbf{GL (\%)}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Biến động}\\\textbf{quy mô (\%)}}} \tabularnewline
-\midrule
+\begin{reportgrid}
+\begin{tabular}{|c|l|r|r|r|r|r|}
+\hline
+\reportgridhead
+\multicolumn{1}{|c|}{\reporttablehead{\textbf{Tháng}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Phân vùng}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Tổng}\\\textbf{hồ sơ}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Hợp lệ}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Gian lận}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Tỷ lệ}\\\textbf{GL (\%)}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Biến động}\\\textbf{quy mô (\%)}}} \tabularnewline
+\hline
 0 & Huấn luyện & 132.440 & 130.940 & 1.500 & 1,1326 & -- \tabularnewline
+\hline
 
 1 & Huấn luyện & 127.620 & 126.422 & 1.198 & 0,9387 & $-3,64$ \tabularnewline
+\hline
 
 2 & Huấn luyện & 136.979 & 135.781 & 1.198 & 0,8746 & $+7,33$ \tabularnewline
+\hline
 
 3 & Huấn luyện & 150.936 & 149.544 & 1.392 & 0,9222 & $+10,19$ \tabularnewline
+\hline
 
 4 & Huấn luyện & 127.691 & 126.239 & 1.452 & 1,1371 & $-15,40$ \tabularnewline
+\hline
 
 5 & Huấn luyện & 119.323 & 117.912 & 1.411 & 1,1825 & $-6,55$ \tabularnewline
+\hline
 
 \textbf{T0--T5} & \textbf{Tổng huấn luyện} & \textbf{794.989} & \textbf{786.838} & \textbf{8.151} & \textbf{1,0253} & -- \tabularnewline
+\hline
 
 6 & Xác thực & 108.168 & 106.718 & 1.450 & 1,3405 & $-9,35$ \tabularnewline
+\hline
 
 7 & Đánh giá & 96.843 & 95.415 & 1.428 & 1,4746 & $-10,47$ \tabularnewline
+\hline
 
 \textbf{T0--T7} & \textbf{Toàn tập} & \textbf{1.000.000} & \textbf{988.971} & \textbf{11.029} & \textbf{1,1029} & -- \tabularnewline
-\bottomrule
+\hline
 \end{tabular}
+\end{reportgrid}
 \end{table}
 
-Tỷ lệ gian lận thấp nhất là 0,8746\% ở tháng 2 và cao nhất là 1,4746\% ở tháng 7. Cả tám tháng đều có tỷ lệ dưới 1,5\%. Nhóm dùng AP để đánh giá xếp hạng và recall tại $\textrm{FPR} \le 5\%$ để đánh giá phát hiện ở ngưỡng cảnh báo.
+Theo Bảng~\ref{tab:ch3-class-month}, tỷ lệ gian lận thấp nhất là 0,8746\% ở tháng 2 và cao nhất là 1,4746\% ở tháng 7. Cả tám tháng đều có tỷ lệ dưới 1,5\%. Nhóm dùng AP để đánh giá xếp hạng và recall tại $\textrm{FPR} \le 5\%$ để đánh giá phát hiện ở ngưỡng cảnh báo.
 
 Số lượng hồ sơ giảm từ 150.936 ở tháng 3 xuống 96.843 ở tháng 7, tương ứng mức giảm 35,84\%. Mức giảm giữa hai tháng liên tiếp lớn nhất là 15,40\% ở tháng 4. Trong giai đoạn này, số hồ sơ gian lận dao động quanh 1.400--1.450 hồ sơ mỗi tháng. Tỷ lệ gian lận ở T6 và T7 lần lượt là 1,3405\% và 1,4746\%, tăng 30,7\% và 43,8\% so với tỷ lệ 1,0253\% trên tập huấn luyện T0--T5.
 
@@ -119,21 +164,28 @@ Tệp có 32.000.000 ô và dùng mã số cho các giá trị thiếu~\cite{jes
 \begin{table}[htbp]
 \caption{Tỷ lệ thiếu và tỷ lệ gian lận theo trạng thái dữ liệu của sáu thuộc tính.}
 \label{tab:ch3-missing-risk}
-\begin{tabular}{L{4.3cm}crrrr}
-\toprule
-\multicolumn{1}{c}{\reporttablehead{\textbf{Thuộc tính}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Quy tắc}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Số dòng}\\\textbf{thiếu}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Tỷ lệ}\\\textbf{thiếu (\%)}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{GL khi}\\\textbf{thiếu (\%)}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{GL khi có}\\\textbf{giá trị (\%)}}} \tabularnewline
-\midrule
+\begin{reportgrid}
+\begin{tabular}{|L{4.45cm}|c|r|r|r|r|}
+\hline
+\reportgridhead \textbf{Thuộc tính} & \textbf{Quy tắc} & \shortstack{\textbf{Số dòng}\\\textbf{thiếu}} & \shortstack{\textbf{Tỷ lệ}\\\textbf{thiếu (\%)}} & \shortstack{\textbf{GL khi}\\\textbf{thiếu (\%)}} & \shortstack{\textbf{GL khi có}\\\textbf{giá trị (\%)}} \tabularnewline
+\hline
 \raggedright \texttt{intended\_\allowbreak balcon\_\allowbreak amount} & $<0$ & 742.523 & 74,2523 & 1,313 & 0,498 \tabularnewline
+\hline
 \raggedright \texttt{prev\_\allowbreak address\_\allowbreak months\_\allowbreak count} & $=-1$ & 712.920 & 71,2920 & 1,421 & 0,312 \tabularnewline
+\hline
 \raggedright \texttt{bank\_\allowbreak months\_\allowbreak count} & $=-1$ & 253.635 & 25,3635 & 1,632 & 0,923 \tabularnewline
+\hline
 \raggedright \texttt{current\_\allowbreak address\_\allowbreak months\_\allowbreak count} & $=-1$ & 4.254 & 0,4254 & 0,329 & 1,106 \tabularnewline
+\hline
 \raggedright \texttt{session\_\allowbreak length\_\allowbreak in\_\allowbreak minutes} & $=-1$ & 2.015 & 0,2015 & 0,893 & 1,103 \tabularnewline
+\hline
 \raggedright \texttt{device\_\allowbreak distinct\_\allowbreak emails\_\allowbreak 8w} & $=-1$ & 359 & 0,0359 & 1,114 & 1,103 \tabularnewline
-\bottomrule
+\hline
 \end{tabular}
+\end{reportgrid}
 \end{table}
 
-Tại ba thuộc tính thiếu nhiều nhất, nhóm hồ sơ thiếu thông tin có tỷ lệ gian lận cao hơn. Chênh lệch là 4,55 lần ở số tháng tại địa chỉ cũ, với 1,421\% so với 0,312\%. Tỷ lệ tương ứng ở số tiền dự kiến chuyển là 1,313\% so với 0,498\%, chênh 2,64 lần. Ở số tháng sử dụng tài khoản, tỷ lệ là 1,632\% so với 0,923\%, chênh 1,77 lần. Nhóm dùng quan sát này để đặt phép so sánh giữa giữ trạng thái thiếu ở V1 và V3 với điền trung vị ở V2, V4, V5 và V6.
+Bảng~\ref{tab:ch3-missing-risk} cho thấy ở ba thuộc tính có tỷ lệ thiếu cao nhất, tỷ lệ gian lận trong nhóm thiếu thông tin đều cao hơn trong nhóm có thông tin. Chênh lệch là 4,55 lần ở số tháng tại địa chỉ cũ, với 1,421\% so với 0,312\%. Tỷ lệ tương ứng ở số tiền dự kiến chuyển là 1,313\% so với 0,498\%, chênh 2,64 lần. Ở số tháng sử dụng tài khoản, tỷ lệ là 1,632\% so với 0,923\%, chênh 1,77 lần. Nhóm dùng quan sát này để đặt phép so sánh giữa giữ trạng thái thiếu ở V1 và V3 với điền trung vị ở V2, V4, V5 và V6.
 
 Nhóm phân biệt mã thiếu với giá trị âm hợp lệ. Thuộc tính \texttt{credit\_\allowbreak risk\_\allowbreak score} có 14.445 bản ghi âm trong miền $[-170;\ 389]$, trong đó 488 bản ghi có giá trị $-1$. Các giá trị này thuộc miền điểm rủi ro tín dụng và được giữ nguyên. Thuộc tính \texttt{velocity\_\allowbreak 6h} có 44 bản ghi âm, với giá trị nhỏ nhất là $-170,60$. Nhóm giữ các giá trị âm này trong tập gốc gồm 1.000.000 bản ghi.
 
@@ -146,19 +198,25 @@ Nhóm dùng mốc 50 tuổi theo cách phân nhóm của BAF. Bảng~\ref{tab:ch
 \begin{table}[htbp]
 \caption{Phân bố quy mô và tỷ lệ gian lận theo nhóm tuổi ($<50$ và $\ge 50$) trên các phân vùng thời gian của \texttt{Base.csv}.}
 \label{tab:ch3-age-dist}
-\begin{tabular}{lrrrrrrc}
-\toprule
-\multicolumn{1}{c}{\reporttablehead{\textbf{Phân vùng}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Hồ sơ}\\\textbf{$<50$}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Tỷ trọng}\\\textbf{$<50$ (\%)}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{GL $<50$}\\\textbf{(\%)}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Hồ sơ}\\\textbf{$\ge 50$}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Tỷ trọng}\\\textbf{$\ge 50$ (\%)}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{GL $\ge 50$}\\\textbf{(\%)}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Tỷ số}\\\textbf{$\ge 50 / <50$}}} \tabularnewline
-\midrule
+\begin{reportgrid}
+\begin{tabular}{|l|r|r|r|r|r|r|c|}
+\hline
+\reportgridhead
+\multicolumn{1}{|c|}{\reporttablehead{\textbf{Phân vùng}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Hồ sơ}\\\textbf{$<50$}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Tỷ trọng}\\\textbf{$<50$ (\%)}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{GL $<50$}\\\textbf{(\%)}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Hồ sơ}\\\textbf{$\ge 50$}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Tỷ trọng}\\\textbf{$\ge 50$ (\%)}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{GL $\ge 50$}\\\textbf{(\%)}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Tỷ số}\\\textbf{$\ge 50 / <50$}}} \tabularnewline
+\hline
 T0--T5 & 645.755 & 81,23 & 0,7518 & 149.234 & 18,77 & 2,2086 & $2,94\times$ \tabularnewline
+\hline
 
 T6 & 87.056 & 80,48 & 1,0097 & 21.112 & 19,52 & 2,7046 & $2,68\times$ \tabularnewline
+\hline
 
 T7 & 84.176 & 86,92 & 1,1999 & 12.667 & 13,08 & 3,2999 & $2,75\times$ \tabularnewline
+\hline
 
 \textbf{Toàn tập} & \textbf{816.987} & \textbf{81,70} & \textbf{0,8255} & \textbf{183.013} & \textbf{18,30} & \textbf{2,3414} & \textbf{2,84$\times$} \tabularnewline
-\bottomrule
+\hline
 \end{tabular}
+\end{reportgrid}
 \end{table}
 
 Nhóm từ 50 tuổi trở lên chiếm 18,30\% tổng số hồ sơ và có 4.285 trong 11.029 ca gian lận, tương ứng 38,85\%. Tỷ lệ gian lận là 2,3414\%, gấp 2,84 lần mức 0,8255\% ở nhóm dưới 50 tuổi. Hình~\ref{fig:ch3-eda-age} ghi nhận tỷ lệ từ 0,35\% ở bậc tuổi 10 đến 3,47\% ở nhóm từ 60 tuổi trở lên. Nhóm 20 đến 40 tuổi chiếm tỷ trọng hồ sơ lớn nhất. Chương~5 đo riêng chênh lệch FPR giữa hai nhóm tuổi để đánh giá gánh nặng rà soát.
@@ -193,19 +251,28 @@ Sau khi quy đổi mã thiếu thành \texttt{NaN}, nhóm tính từng hệ số
 \begin{table}[htbp]
 \caption{Hệ số tương quan Pearson giữa các thuộc tính số và với nhãn gian lận.}
 \label{tab:ch3-corr}
-\begin{tabular}{L{4.6cm}rrp{3.4cm}rr}
-\toprule
-\multicolumn{1}{c}{\reporttablehead{\textbf{Cặp thuộc tính số}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{$r$}\\\textbf{(T0--T7)}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{$r$}\\\textbf{(T0--T5)}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Thuộc tính và}\\\textbf{\texttt{fraud\_\allowbreak bool}}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{$r$}\\\textbf{(T0--T7)}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{$r$}\\\textbf{(T0--T5)}}} \tabularnewline
-\midrule
+\begin{reportgrid}
+\begin{tabular}{|L{4.45cm}|r|r|p{3.3cm}|r|r|}
+\hline
+\reportgridhead
+\multicolumn{1}{|c|}{\reporttablehead{\textbf{Cặp thuộc tính số}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{$r$}\\\textbf{(T0--T7)}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{$r$}\\\textbf{(T0--T5)}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Thuộc tính và}\\\textbf{\texttt{fraud\_\allowbreak bool}}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{$r$}\\\textbf{(T0--T7)}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{$r$}\\\textbf{(T0--T5)}}} \tabularnewline
+\hline
 \raggedright \texttt{credit\_\allowbreak risk\_\allowbreak score} và \texttt{proposed\_\allowbreak credit\_\allowbreak limit} & $+0,6061$ & $+0,6125$ & \raggedright \texttt{credit\_\allowbreak risk\_\allowbreak score} & $+0,0706$ & $+0,0667$ \tabularnewline
+\hline
 \raggedright \texttt{velocity\_\allowbreak 24h} và \texttt{velocity\_\allowbreak 4w} & $+0,5391$ & $+0,3967$ & \raggedright \texttt{proposed\_\allowbreak credit\_\allowbreak limit} & $+0,0689$ & $+0,0650$ \tabularnewline
+\hline
 \raggedright \texttt{velocity\_\allowbreak 6h} và \texttt{velocity\_\allowbreak 24h} & $+0,4640$ & $+0,3882$ & \raggedright \texttt{customer\_\allowbreak age} & $+0,0630$ & $+0,0626$ \tabularnewline
+\hline
 \raggedright \texttt{customer\_\allowbreak age} và \texttt{date\_\allowbreak of\_\allowbreak birth\_\allowbreak distinct\_\allowbreak emails\_\allowbreak 4w} & $-0,4202$ & $-0,4388$ & \raggedright \texttt{keep\_\allowbreak alive\_\allowbreak session} & $-0,0503$ & $-0,0481$ \tabularnewline
+\hline
 \raggedright \texttt{velocity\_\allowbreak 6h} và \texttt{velocity\_\allowbreak 4w} & $+0,4003$ & $+0,2958$ & \raggedright \texttt{income} & $+0,0451$ & $+0,0431$ \tabularnewline
+\hline
 \raggedright \texttt{zip\_\allowbreak count\_\allowbreak 4w} và \texttt{velocity\_\allowbreak 4w} & $+0,3030$ & $+0,2237$ & \raggedright \texttt{date\_\allowbreak of\_\allowbreak birth\_\allowbreak distinct\_\allowbreak emails\_\allowbreak 4w} & $-0,0432$ & $-0,0428$ \tabularnewline
+\hline
 \raggedright \texttt{phone\_\allowbreak home\_\allowbreak valid} và \texttt{phone\_\allowbreak mobile\_\allowbreak valid} & $-0,2724$ & $-0,2853$ & \raggedright \texttt{name\_\allowbreak email\_\allowbreak similarity} & $-0,0367$ & $-0,0358$ \tabularnewline
-\bottomrule
+\hline
 \end{tabular}
+\end{reportgrid}
 \end{table}
 
 Theo Bảng~\ref{tab:ch3-corr}, trị tuyệt đối của hệ số tương quan giữa các thuộc tính được khảo sát không vượt quá 0,6125. Điểm rủi ro tín dụng có tương quan dương với hạn mức tín dụng đề xuất, với $r = +0,6061$. Các thuộc tính tốc độ nộp hồ sơ trong những cửa sổ 6 giờ, 24 giờ và 4 tuần có hệ số tương quan từ $+0,40$ đến $+0,54$ trên toàn tập. Tuổi khách hàng có tương quan âm với số địa chỉ email khác nhau cùng ngày sinh, với $r = -0,4202$.
@@ -224,50 +291,52 @@ Trị tuyệt đối của hệ số tương quan giữa từng thuộc tính s�
 
 Bảng~\ref{tab:ch3-dq-six} tổng hợp sáu chiều chất lượng của BAF Base. Phép kiểm tra lược đồ dùng thêm Variant~I--V.
 
-\begin{longtable}{@{}L{2.05cm}L{4.30cm}L{5.15cm}L{3.55cm}@{}}
+\begin{reportgrid}
+\begin{longtable}{|L{4.95cm}|L{5.84cm}|L{4.70cm}|}
 \caption{Tổng hợp đánh giá sáu khía cạnh chất lượng dữ liệu trên tập \texttt{Base.csv}.}\label{tab:ch3-dq-six}\\
-\toprule
-\textbf{Chiều chất lượng} & \textbf{Quy tắc và phạm vi} & \textbf{Kết quả} & \textbf{Giới hạn} \tabularnewline
-\midrule
+\hline
+\reportgridhead \textbf{Quy tắc và phạm vi} & \textbf{Kết quả kiểm tra} & \textbf{Giới hạn} \tabularnewline
+\hline
 \endfirsthead
-\toprule
-\textbf{Chiều chất lượng} & \textbf{Quy tắc và phạm vi} & \textbf{Kết quả} & \textbf{Giới hạn} \tabularnewline
-\midrule
+\hline
+\reportgridhead \textbf{Quy tắc và phạm vi} & \textbf{Kết quả kiểm tra} & \textbf{Giới hạn} \tabularnewline
+\hline
 \endhead
-\midrule
+\hline
 \endfoot
-\bottomrule
+\hline
 \endlastfoot
-\textbf{1. Tính đầy đủ} &
+\reportgridgroup{3}{1. Tính đầy đủ}
 Đếm ô trống và kiểm tra mã thiếu $-1$ ở các thuộc tính quy định. Điểm tín dụng âm hợp lệ. Số tiền dự kiến chuyển dùng mã thiếu $<0$.\par 32.000.000 ô, mỗi cột có 1.000.000 dòng. &
 Có $0\%$ ô trống trực tiếp và $5$ thuộc tính dùng mã $-1$. Số tháng ở địa chỉ cũ thiếu $71,2920\%$, số tháng có tài khoản trước thiếu $25,3635\%$. Số tiền dự kiến chuyển thiếu $74,2523\%$ theo quy tắc giá trị $<0$. &
-Chưa xác định nguyên nhân thiếu. Tỷ lệ theo tháng của hai thuộc tính dùng mã $-1$ nêu bên cạnh lần lượt là $64,56\%$--$82,56\%$ và $13,39\%$--$31,98\%$. \tabularnewline
-\addlinespace[.45em]
-\textbf{2. Tính duy nhất} &
+Chưa xác định nguyên nhân thiếu. Tỷ lệ theo tháng của số tháng ở địa chỉ cũ và số tháng có tài khoản trước lần lượt là $64,56\%$--$82,56\%$ và $13,39\%$--$31,98\%$. \tabularnewline
+\hline
+\reportgridgroup{3}{2. Tính duy nhất}
 Kiểm tra trùng lặp đủ $32$ cột; trùng $31$ cột (bỏ \texttt{month}); tổ hợp giống hệt lặp giữa nhiều tháng.\par $1.000.000$ bản ghi. &
 Cả $3$ phép kiểm đều bằng $0$ bản ghi trùng ($100\%$ duy nhất ở cấp bản ghi). &
 Không có mã định danh khách hàng hoặc hồ sơ gốc nên chưa thể khẳng định mỗi khách hàng chỉ xuất hiện một lần. \tabularnewline
-\addlinespace[.45em]
-\textbf{3. Tính nhất quán} &
+\hline
+\reportgridgroup{3}{3. Tính nhất quán}
 Kiểm tra kiểu dữ liệu, tập giá trị $5$ cột phân loại, miền $0/1$ của cờ nhị phân qua $8$ tháng; đối chiếu lược đồ Variant~I--V.\par $32$ cột qua $8$ kỳ; $6$ biến thể BAF. &
 Kiểu dữ liệu và tập giá trị $5$ cột phân loại ổn định, không có nhãn lạ hoặc lỗi chính tả; cờ nhị phân chuẩn $0/1$; \texttt{device\_\allowbreak fraud\_\allowbreak count} $=0$ hằng số. \texttt{Base}, \texttt{Variant I, II, IV}: $32$ cột; \texttt{Variant III, V}: $34$ cột (thêm \texttt{x1}, \texttt{x2}). &
 Nhất quán lược đồ không đồng nghĩa ổn định phân bố: tỷ trọng các nhóm \texttt{AA}--\texttt{AD} của \texttt{payment\_\allowbreak type} và tỷ lệ gian lận thay đổi theo tháng. \tabularnewline
-\addlinespace[.45em]
-\textbf{4. Tính kịp thời} &
+\hline
+\reportgridgroup{3}{4. Tính kịp thời}
 Đo độ bao phủ kỳ \texttt{month} $0$--$7$ và biến động quy mô hồ sơ giữa hai kỳ liên tiếp.\par $8$ kỳ; $1.000.000$ bản ghi. &
 Bao phủ đủ $8/8$ kỳ ($100\%$); quy mô từ $96.843$ (T7) đến $150.936$ (T3); biến động lớn nhất $-15,40\%$ ở T4; gian lận $0,875\%$--$1,475\%$. &
 Thiếu dấu thời gian tuyệt đối, mốc cập nhật và SLA nên không thể đo độ mới hoặc độ trễ thực tế. \tabularnewline
-\addlinespace[.45em]
-\textbf{5. Tính hợp lệ} &
+\hline
+\reportgridgroup{3}{5. Tính hợp lệ}
 Đối chiếu kiểu dữ liệu và miền giá trị với bộ quy tắc kiểm định miền hợp lệ.\par $32$ thuộc tính; $1.000.000$ dòng/cột. &
 $32/32$ cột đúng kiểu; $30/32$ cột không vi phạm miền. Hai cột vi phạm: \texttt{prev\_\allowbreak address\_\allowbreak months\_\allowbreak count} ngoài $[-1, 380]$ ($2$ dòng; $0,0002\%$) và \texttt{proposed\_\allowbreak credit\_\allowbreak limit} ngoài $[200, 2000]$ ($204$ dòng; $0,0204\%$). &
 Kết quả phụ thuộc miền giá trị được thiết lập. Giá trị âm ở \texttt{credit\_\allowbreak risk\_\allowbreak score} và giá trị âm ở \texttt{velocity\_\allowbreak 6h} được xem xét riêng. \tabularnewline
-\addlinespace[.45em]
-\textbf{6. Tính chính xác} &
+\hline
+\reportgridgroup{3}{6. Tính chính xác}
 Đối chiếu thống kê tổng hợp với đặc tả BAF~\cite{jesus2022baf}.\par Cấp bộ dữ liệu ($1.000.000\allowbreak\times 32$). &
 Các chỉ tiêu đối chiếu trùng khớp: $1.000.000$ dòng, $32$ cột, \texttt{fraud\_\allowbreak bool} $\in \{0, 1\}$, tỷ lệ gian lận $1,1029\%$, khoảng \texttt{month} $0$--$7$, đủ $5$ nhóm \texttt{device\_\allowbreak os}. &
 Không có hồ sơ ngân hàng gốc nên không thể xác minh tính đúng đắn ở từng bản ghi đơn lẻ. \tabularnewline
 \end{longtable}
+\end{reportgrid}
 
 Hình~\ref{fig:ch3-dq-monthly} cho thấy tỷ lệ thiếu theo tháng. Số tiền dự kiến chuyển số dư thiếu từ 69,50\% đến 81,54\%. Tỷ lệ thiếu số tháng ở địa chỉ trước đó tăng từ 64,56\% ở T3 lên 82,56\% ở T5 rồi giảm còn 65,26\% ở T7. Số tháng duy trì tài khoản trước đó thiếu 13,39\% ở T0, 31,98\% ở T2 và sau đó dao động từ 22,85\% đến 28,54\%. Ba thuộc tính còn lại thiếu dưới 0,9\% ở mọi tháng. Số hồ sơ giảm liên tục từ T4 đến T7 và tỷ trọng phương thức thanh toán thay đổi theo tháng.
 
@@ -282,31 +351,42 @@ Hình~\ref{fig:ch3-dq-monthly} cho thấy tỷ lệ thiếu theo tháng. Số ti
 
 Bảng~\ref{tab:ch3-preproc-decisions} nối các phát hiện về chất lượng dữ liệu với bước tiền xử lý tương ứng.
 
-\begin{table}[htbp]
+\begin{reportgrid}
+\begin{longtable}{|L{4.15cm}|L{5.68cm}|L{5.66cm}|}
 \caption{Phương án tiền xử lý và mã hóa dữ liệu.}
-\label{tab:ch3-preproc-decisions}
-\begin{tabular}{L{3.6cm}L{5.2cm}L{5.5cm}}
-\toprule
-\multicolumn{1}{c}{\reporttablehead{\textbf{Phát hiện từ dữ liệu}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Hành động xử lý}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Lý do kỹ thuật và nghiệp vụ}}} \tabularnewline
-\midrule
+\label{tab:ch3-preproc-decisions}\\
+
+\hline
+\reportgridhead \textbf{Phát hiện từ dữ liệu} & \textbf{Hành động xử lý} & \textbf{Lý do xử lý} \tabularnewline
+\hline
+\endfirsthead
+\hline
+\reportgridhead \textbf{Phát hiện từ dữ liệu} & \textbf{Hành động xử lý} & \textbf{Lý do xử lý} \tabularnewline
+\hline
+\endhead
 \raggedright Dịch chuyển tỷ lệ gian lận và cơ cấu hồ sơ theo \texttt{month}. &
 \raggedright Chia tập theo thời gian: T0--T5 huấn luyện, T6 xác thực, T7 đánh giá; loại \texttt{month} khỏi ma trận đầu vào; ước lượng tham số tiền xử lý trên tập huấn luyện. &
 \raggedright Ngăn rò rỉ tương lai và phản ánh bối cảnh triển khai chấm điểm hồ sơ mới theo thời gian. \tabularnewline
+\hline
 \raggedright $0$ ô \texttt{NaN} gốc nhưng $5$ cột dùng mã thiếu $-1$ và \texttt{intended\_\allowbreak balcon\_\allowbreak amount} $<0$; trạng thái thiếu có tỷ lệ gian lận cao gấp 1,77--4,55 lần ở ba thuộc tính có tỷ lệ thiếu cao nhất. &
 \raggedright Quy đổi mã thiếu ở $6$ cột trên sang \texttt{NaN}; giữ nguyên \texttt{credit\_\allowbreak risk\_\allowbreak score} $<0$ và \texttt{velocity\_\allowbreak 6h} $<0$. Thiết kế hai nhánh đối chứng: giữ giá trị thiếu và điền trung vị. &
 \raggedright Không làm sai lệch thang điểm rủi ro hợp lệ; cho phép đánh giá thực nghiệm xem việc giữ tín hiệu thiếu có lợi hơn điền trung vị hay không. \tabularnewline
+\hline
 \raggedright Mô hình cây xử lý được \texttt{NaN} nhưng mạng nơ-ron và LSR yêu cầu đầu vào hữu hạn. &
 \raggedright Ở nhánh \texttt{raw}: LightGBM và XGBoost đọc trực tiếp \texttt{NaN}; mạng nơ-ron (MLP) gán mã cố định $-8,0$ sau chuẩn hóa \texttt{StandardScaler}; nhánh LSR gán $-6,0$ sau \texttt{QuantileTransformer} phân phối chuẩn. &
 \raggedright Bảo đảm đầu vào hữu hạn nhưng vẫn phân biệt giá trị thiếu với miền phân bố quan sát được của dữ liệu sau chuẩn hóa. \tabularnewline
+\hline
 \raggedright $5$ thuộc tính phân loại có tập giá trị ổn định. Các biến số có thang đo khác nhau. &
 \raggedright Ánh xạ mỗi biến phân loại theo tập giá trị quan sát được trên tập huấn luyện thành chỉ số $1 \dots K$ (mã $0$ cho nhãn chưa gặp hoặc thiếu), rồi mã hóa one-hot ($K+1$ cột cho cây và MLP; giữ chỉ số nguyên cho nhánh LSR). Chuẩn hóa biến số bằng \texttt{StandardScaler} (hoặc \texttt{QuantileTransformer} ở LSR). &
 \raggedright Hỗ trợ quá trình huấn luyện của mô hình tuyến tính, mạng nơ-ron và các phép tính khoảng cách; tránh rò rỉ tập giá trị từ T6/T7. \tabularnewline
+\hline
 \raggedright Chênh lệch tỷ lệ gian lận $2,84\times$ giữa hai nhóm tuổi và tồn tại bản ghi ngoài miền và cột hằng. &
 \raggedright Giữ nguyên bản ghi ngoài miền và bảo toàn \texttt{customer\_\allowbreak age} làm tiêu chí phân nhóm để đánh giá tính công bằng; trong nhánh làm giàu dữ liệu tách riêng \texttt{customer\_\allowbreak age} và \texttt{fraud\_\allowbreak bool} khỏi mô hình không giám sát và hồi quy. &
 \raggedright Giữ lại hồ sơ ít gặp có thể liên quan đến gian lận; tránh đưa trực tiếp thuộc tính nhạy cảm vào không gian gom nhóm không giám sát. \tabularnewline
-\bottomrule
-\end{tabular}
-\end{table}
+\hline
+\end{longtable}
+\end{reportgrid}
+
 
 Các tham số tiền xử lý được ước lượng trên tập huấn luyện chính T0--T5 sau khi tách tập tham chiếu \texttt{meta}. Nhóm tính trung vị cho nhánh điền thiếu, trung bình và độ lệch chuẩn cho \texttt{StandardScaler}, 1.000 mốc phân vị cho \texttt{QuantileTransformer} với phân phối đầu ra chuẩn, và tập giá trị của năm thuộc tính phân loại. Bước ước lượng phân vị sử dụng mẫu con 100.000 hồ sơ với seed 42. Các tham số sau đó được áp dụng lên T6, T7 và tập \texttt{meta} mà không ước lượng lại. Mô hình đối chứng hồi quy logistic sử dụng điền trung vị kèm biến chỉ thị thiếu, chuẩn hóa biến số bằng \texttt{StandardScaler} và mã hóa one-hot có bỏ qua nhãn chưa gặp.
 
@@ -319,25 +399,33 @@ Nhóm khớp bộ tiền xử lý và mô hình tạo đặc trưng trên T0--T5
 \begin{table}[htbp]
 \caption{Cấu trúc 22 đặc trưng bổ sung trong ma trận \texttt{Raw + Enriched}.}
 \label{tab:ch3-enrichment-groups}
-\begin{tabular}{L{2.4cm}cp{4.8cm}L{5.5cm}}
-\toprule
-\multicolumn{1}{c}{\reporttablehead{\textbf{Nhóm}\\\textbf{đặc trưng}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Số}\\\textbf{lượng}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Thành phần đặc trưng cụ thể}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Không gian đầu vào và cách tạo}}} \tabularnewline
-\midrule
+\begin{reportgrid}
+\begin{tabular}{|L{2.4cm}|c|p{4.8cm}|L{5.5cm}|}
+\hline
+\reportgridhead
+\multicolumn{1}{|c|}{\reporttablehead{\textbf{Nhóm}\\\textbf{đặc trưng}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Số}\\\textbf{lượng}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Thành phần}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Cách tạo đặc trưng}}} \tabularnewline
+\hline
 \raggedright \textbf{1. Thông tin phân cụm} & $10$ &
 \raggedright $6$ cột one-hot mã cụm K-means; khoảng cách tới tâm cụm gần nhất; chênh lệch khoảng cách tới tâm thứ hai; log-likelihood GMM; xác suất hậu nghiệm lớn nhất của GMM. &
 \raggedright $28$ chiều hồ sơ (cư trú, việc làm, tài chính và $2$ cờ thiếu lịch sử địa chỉ/ngân hàng); chuẩn hóa biến số, nhân trọng số $0,5$ cho one-hot; K-means $k=6$ và GMM đường chéo $k=6$ huấn luyện trên T0--T5. \tabularnewline
+\hline
 \raggedright \textbf{2. Điểm ngoại lai} & $3$ &
 \raggedright Điểm ngoại lai IQR; điểm bất thường Isolation Forest; điểm mật độ cục bộ LOF. &
 \raggedright Không gian $50$ chiều sau khi loại tuổi. Điểm IQR đếm số cột vượt rào $1{,}5$ IQR. Isolation Forest khớp trên T0--T5. LOF dùng tối đa $10.000$ hồ sơ tham chiếu; điểm trên tập huấn luyện được tính ngoài fold. \tabularnewline
+\hline
 \raggedright \textbf{3. Giá trị và phần dư hồi quy} & $9$ &
 \raggedright Với mỗi mục tiêu \texttt{credit\_\allowbreak risk\_\allowbreak score}, \texttt{proposed\_\allowbreak credit\_\allowbreak limit}, \texttt{income}: giá trị dự đoán ($\widehat{y}$), phần dư $r = y - \widehat{y}$ và trị tuyệt đối của phần dư $|r|$. &
 \raggedright LightGBM hồi quy dự báo từng mục tiêu từ các thuộc tính còn lại. Trên tập huấn luyện dùng dự đoán ngoài mẫu (OOF) với ba phần dữ liệu để hạn chế quá khớp và rò rỉ dữ liệu; trên T6/T7 dùng mô hình huấn luyện trên toàn bộ T0--T5. \tabularnewline
-\raggedright \textbf{Tổng cộng} & \textbf{22} & \multicolumn{2}{L{10.5cm}}{\raggedright Ghép với $51$ đặc trưng nền thành $73$ đặc trưng đầu vào cho phép so sánh AP ở Chương~5.} \tabularnewline
-\bottomrule
+\hline
+\raggedright \textbf{Tổng cộng} & \textbf{22} & \multicolumn{2}{L{10.5cm}|}{\raggedright Ghép với $51$ đặc trưng nền thành $73$ đặc trưng đầu vào cho phép so sánh AP ở Chương~5.} \tabularnewline
+\hline
 \end{tabular}
+\end{reportgrid}
 \end{table}
 
-K-means và GMM đường chéo dùng sáu cụm và khớp trên cùng mẫu 200.000 hồ sơ của T0--T5. Nhóm đo ngoại lai theo khoảng tứ phân vị, cây cô lập và mật độ cục bộ.
+Nhóm huấn luyện K-means và GMM trên cùng mẫu 200.000 hồ sơ T0--T5. K-means gán mỗi hồ sơ cho tâm gần nhất~\cite{macqueen1967kmeans}. GMM ước lượng xác suất hồ sơ thuộc từng thành phần của phân phối hỗn hợp~\cite{reynolds2009gmm}. Nhóm chọn sáu cụm cho K-means và sáu thành phần có ma trận hiệp phương sai đường chéo cho GMM.
+
+Ngoài số thuộc tính vượt ngưỡng theo khoảng tứ phân vị, nhóm dùng hai điểm ngoại lai. Isolation Forest đánh giá mức độ bất thường dựa trên số lần phân tách ngẫu nhiên cần để cô lập một hồ sơ~\cite{liu2008isolation}. LOF so sánh mật độ cục bộ quanh hồ sơ với mật độ quanh các hồ sơ lân cận~\cite{breunig2000lof}.
 
 Với mỗi mục tiêu hồi quy, nhóm chia T0--T5 thành ba fold và dự đoán mỗi fold bằng mô hình học trên hai fold còn lại. Trên T6 và T7, nhóm dùng mô hình khớp trên toàn bộ T0--T5. Nếu giá trị đích bị thiếu, hai cột phần dư nhận giá trị 0.
 
@@ -352,19 +440,25 @@ Sáu phiên bản dùng chung các tập ở Bảng~\ref{tab:ch3-partitions}. Nh
 \begin{table}[htbp]
 \caption{Cấu trúc bốn phân vùng thời gian dùng chung trong thiết kế thực nghiệm V1--V6.}
 \label{tab:ch3-partitions}
-\begin{tabularx}{\linewidth}{@{}lcrrrrY@{}}
-\toprule
-\multicolumn{1}{c}{\reporttablehead{\textbf{Phân vùng}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Tháng}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Tổng}\\\textbf{hồ sơ}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Gian}\\\textbf{lận}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Hợp lệ}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Tỷ số $d$}\\\textbf{(GL/HL)}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Vai trò trong thực nghiệm}}} \tabularnewline
-\midrule
+\begin{reportgrid}
+\begin{tabularx}{\linewidth}{|l|c|r|r|r|r|Y|}
+\hline
+\reportgridhead
+\multicolumn{1}{|c|}{\reporttablehead{\textbf{Phân vùng}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Tháng}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Tổng}\\\textbf{hồ sơ}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Gian}\\\textbf{lận}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Hợp lệ}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Tỷ số $d$}\\\textbf{(GL/HL)}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Vai trò}}} \tabularnewline
+\hline
 \texttt{train} (nền V1) & 0--5 & 794.733 & 8.023 & 786.710 & 0,010198 & \raggedright Huấn luyện chính; áp dụng ROS hoặc SMOTENC. \tabularnewline
+\hline
 
 \texttt{meta} & 5 & 256 & 128 & 128 & 1,000000 & \raggedright Tập tham chiếu cố định cho LRE và MWN. \tabularnewline
+\hline
 
 \texttt{validation} & 6 & 108.168 & 1.450 & 106.718 & 0,013587 & \raggedright Chọn siêu tham số theo AP và xác định ngưỡng FPR $\le 5\%$. \tabularnewline
+\hline
 
 \texttt{test} & 7 & 96.843 & 1.428 & 95.415 & 0,014966 & \raggedright Đánh giá ngoài mẫu theo cấu hình và ngưỡng đã xác định. \tabularnewline
-\bottomrule
+\hline
 \end{tabularx}
+\end{reportgrid}
 \end{table}
 
 Tỷ số đích $d$ được xác định bằng số hồ sơ gian lận chia cho số hồ sơ hợp lệ trên tập huấn luyện chính sau tăng cường. Số hồ sơ gian lận đích được tính theo công thức $N_{\textrm{pos}}^{\textrm{target}} = \lceil N_{\textrm{neg}} \cdot d \rceil$, với $N_{\textrm{neg}} = 786.710$. Bảng~\ref{tab:ch3-v1-v6} trình bày sáu phiên bản. Số lượng hồ sơ của V1 và V5 được đo trực tiếp trên dữ liệu đã tạo, còn số lượng của V2, V3, V4 và V6 được suy ra từ quy tắc lấy mẫu.
@@ -372,18 +466,26 @@ Tỷ số đích $d$ được xác định bằng số hồ sơ gian lận chia 
 \begin{table}[htbp]
 \caption{Cấu hình và số lượng hồ sơ trên tập huấn luyện chính của V1--V6.}
 \label{tab:ch3-v1-v6}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cllcrrrr@{}}
-\toprule
-\multicolumn{1}{c}{\reporttablehead{\textbf{Mã}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Xử lý}\\\textbf{thiếu}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Tăng}\\\textbf{cường}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Đích}\\\textbf{$d$}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{Hợp lệ}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{GL}\\\textbf{trước}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{GL}\\\textbf{sau}}} & \multicolumn{1}{c}{\reporttablehead{\textbf{GL}\\\textbf{thêm}}} \tabularnewline
-\midrule
+\begin{reportgrid}
+\begin{tabularx}{\linewidth}{|c|l|Y|c|r|r|r|r|}
+\hline
+\reportgridhead
+\multicolumn{1}{|c|}{\reporttablehead{\textbf{Mã}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Xử lý}\\\textbf{thiếu}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Tăng}\\\textbf{cường}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Đích}\\\textbf{$d$}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{Hợp lệ}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{GL}\\\textbf{trước}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{GL}\\\textbf{sau}}} & \multicolumn{1}{c|}{\reporttablehead{\textbf{GL}\\\textbf{thêm}}} \tabularnewline
+\hline
 V1 & Giữ thiếu & Không & -- & 786.710 & 8.023 & 8.023 & 0 \tabularnewline
+\hline
 V2 & Điền trung vị & Không & -- & 786.710 & 8.023 & 8.023 & 0 \tabularnewline
+\hline
 V3 & Giữ thiếu & ROS & 0,10 & 786.710 & 8.023 & 78.671 & 70.648 \tabularnewline
+\hline
 V4 & Điền trung vị & ROS & 0,10 & 786.710 & 8.023 & 78.671 & 70.648 \tabularnewline
+\hline
 V5 & Điền trung vị & SMOTENC & 0,10 & 786.710 & 8.023 & 78.671 & 70.648 \tabularnewline
+\hline
 V6 & Điền trung vị & SMOTENC & 0,05 & 786.710 & 8.023 & 39.336 & 31.313 \tabularnewline
-\bottomrule
-\end{tabular*}
+\hline
+\end{tabularx}
+\end{reportgrid}
 \end{table}
 
 \subsection{Phương pháp tăng cường dữ liệu và thiết kế đối chứng}

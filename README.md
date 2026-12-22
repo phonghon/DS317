@@ -4,7 +4,7 @@ Dự án so sánh các phương pháp xử lý mất cân bằng lớp trên sá
 
 **Kết quả:** [EDA, V1–V6, Raw–Enriched và phân tích lỗi CCRW-E](results/report/README.md).
 
-**Báo cáo cuối:** [PDF](docs/report/DS317_Final_Report.pdf) · [mã LaTeX](docs/report/README.md) · [hồ sơ bàn giao](docs/REPORT_HANDOFF.md).
+**Báo cáo cuối:** [PDF](docs/report/DS317_Final_Report.pdf) · [slide bảo vệ](docs/slides/DS317_Presentation.pdf) · [mã LaTeX](docs/report/README.md) · [hồ sơ bàn giao](docs/REPORT_HANDOFF.md).
 
 **Demo:** [web chấm điểm và giám sát T7](demo/README.md) · [dashboard BI ngoại tuyến](bi/README.md).
 

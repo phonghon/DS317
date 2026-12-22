@@ -53,6 +53,20 @@
 \captionsetup[table]{position=top}
 \captionsetup[figure]{position=bottom}
 
+% Bảng nhiều dòng trong phần mô tả và kiểm tra dữ liệu.
+\usepackage{colortbl}
+\definecolor{reportGridLine}{HTML}{AABCCB}
+\definecolor{reportGridHead}{HTML}{DCEAF5}
+\definecolor{reportGridGroup}{HTML}{EDF3F8}
+\newenvironment{reportgrid}{%
+  \arrayrulecolor{reportGridLine}%
+  \setlength{\arrayrulewidth}{0.45pt}%
+  \setlength{\extrarowheight}{1.5pt}%
+}{\arrayrulecolor{black}}
+\newcommand{\reportgridhead}{\rowcolor{reportGridHead}}
+\newcommand{\reportgridgroup}[2]{%
+  \rowcolor{reportGridGroup}\multicolumn{#1}{|l|}{\strut\textbf{#2}}\tabularnewline*}
+
 % Kiểu bảng chung. Các hook chỉ áp dụng cho bảng trong nội dung báo cáo.
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
@@ -62,12 +76,12 @@
   \ifreportfronttable
     \normalfont\normalsize\setstretch{1.5}%
   \else
-    \normalfont\setstretch{1}\fontsize{11}{14}\selectfont
+    \normalfont\normalsize\setstretch{1}
   \fi}
 \newcommand{\reporttableformat}{%
   \reporttablefont
-  \setlength{\tabcolsep}{4pt}%
-  \ifreportfronttable\renewcommand{\arraystretch}{1}\else\renewcommand{\arraystretch}{1.16}\fi}
+  \setlength{\tabcolsep}{2pt}%
+  \ifreportfronttable\renewcommand{\arraystretch}{1}\else\renewcommand{\arraystretch}{1.08}\fi}
 % Bảng ở các phần đầu báo cáo cùng cỡ và giãn dòng với các danh mục.
 \newenvironment{reportfronttable}{%
   \reportfronttabletrue\reportintabletrue
@@ -97,7 +111,12 @@
 \usepackage[hidelinks]{hyperref}
 % Đoạn văn bắt đầu cùng lề. Dùng khoảng cách đoạn thay cho thụt đầu dòng.
 \AtBeginDocument{\justifying\setlength{\parindent}{0pt}}
-\setlength{\parskip}{6pt}
+\setlength{\parskip}{3pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
 \setlist{leftmargin=*,listparindent=0pt,topsep=4pt,itemsep=3pt,parsep=0pt,partopsep=0pt}
 \setlength{\emergencystretch}{1em}
 \titleformat{\chapter}[hang]
@@ -105,13 +124,13 @@
   {\MakeUppercase{\chaptername}~\thechapter.}{.35em}{\MakeUppercase}
 \titleformat{name=\chapter,numberless}[display]
   {\normalfont\rmfamily\bfseries\centering}{}{0pt}{\reportfronttitle}
-\titlespacing*{\chapter}{0pt}{6pt}{19pt}
+\titlespacing*{\chapter}{0pt}{14pt plus 2pt}{8pt}
 \titleformat{\section}
   {\normalfont\rmfamily\normalsize\bfseries\raggedright}{\thesection}{.65em}{}
-\titlespacing*{\section}{0pt}{13pt plus 2pt}{5pt}
+\titlespacing*{\section}{0pt}{9pt plus 2pt}{4pt}
 \titleformat{\subsection}
   {\normalfont\rmfamily\normalsize\bfseries\raggedright}{\thesubsection}{.65em}{}
-\titlespacing*{\subsection}{0pt}{9pt plus 1pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt plus 1pt}{3pt}
 \setcounter{tocdepth}{2}
 % Một kiểu tiêu đề cho mục lục và các danh mục đầu báo cáo.
 \newcommand{\reportfronttitle}{\normalfont\rmfamily\LARGE\bfseries}
