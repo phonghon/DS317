@@ -1,6 +1,6 @@
 # Số liệu báo cáo DS317
 
-[PDF báo cáo cuối](../../docs/report/DS317_Final_Report.pdf) · [Mã LaTeX](../../docs/report/README.md).
+[PDF báo cáo cuối](../../docs/report/DS317_Final_Report.pdf).
 
 ## Kết quả chính trên BAF Base
 

@@ -4,7 +4,7 @@ Dự án so sánh các phương pháp xử lý mất cân bằng lớp trên sá
 
 **Kết quả:** [EDA, V1–V6, Raw–Enriched và phân tích lỗi CCRW-E](results/report/README.md).
 
-**Báo cáo cuối:** [PDF](docs/report/DS317_Final_Report.pdf) · [mã LaTeX](docs/report/README.md) · [hồ sơ bàn giao](docs/REPORT_HANDOFF.md).
+**Báo cáo cuối:** [PDF](docs/report/DS317_Final_Report.pdf) · [hồ sơ bàn giao](docs/REPORT_HANDOFF.md).
 
 **Demo:** [web chấm điểm và giám sát T7](demo/README.md) · [dashboard BI ngoại tuyến](bi/README.md).
 
@@ -31,7 +31,7 @@ DS317/
 │   ├── data_versions_team/     # Đầu ra huấn luyện V1–V6 trên máy chạy
 │   └── ccrw_e/                 # Đầu ra CCRW-E trên máy chạy
 ├── docs/
-│   └── report/                 # PDF cuối, mã LaTeX và hình
+│   └── report/                 # PDF báo cáo cuối
 ├── references/                 # Tài liệu tham khảo
 └── requirements.txt           # Các gói Python cần cài
 ```
@@ -110,6 +110,6 @@ Nếu đã có một CSV gộp theo phiên bản, đặt `Vn_bi_metrics.csv` t�
 ## 6. Tìm số liệu và minh chứng
 
 - [Bộ số liệu báo cáo](results/report/README.md) tập trung EDA, các CSV V1–V6 đã xác minh và phân tích lỗi CCRW‑E. [Tình trạng bàn giao theo phiên bản](results/report/data_versions/coverage.csv).
-- **Ngoại lai và làm giàu đặc trưng.** Thực nghiệm riêng trên BAF Base, so sánh dữ liệu gốc với dữ liệu thêm đặc trưng từ phân cụm, điểm ngoại lai và hồi quy. Báo cáo dùng kết quả thực nghiệm trên BAF Base với seed 317. [Mã thực nghiệm](scripts/enrichment/README.md) · [CSV kết quả](results/report/enrichment_reconstruction/metrics.csv) · [Chương 5 — Kết quả](docs/report/chapters/05-ket-qua.tex).
+- **Ngoại lai và làm giàu đặc trưng.** Thực nghiệm riêng trên BAF Base, so sánh dữ liệu gốc với dữ liệu thêm đặc trưng từ phân cụm, điểm ngoại lai và hồi quy. Báo cáo dùng kết quả thực nghiệm trên BAF Base với seed 317. [Mã thực nghiệm](scripts/enrichment/README.md) · [CSV kết quả](results/report/enrichment_reconstruction/metrics.csv).
 - **CCRW-E.** So sánh U, CW và CCRW-E trên V1 qua ba seed, kèm khảo sát D1–D3. [Hướng dẫn thực nghiệm](docs/CCRW_E_V1_PILOT.md) · [Kết quả và bảng Gain](results/report/ccrw_e/). Các tệp dự đoán và mô hình gốc được giữ ở thư mục kết quả trên máy chạy.
 - [Bản đồ tệp dự án](docs/PROJECT_MAP.md) chỉ vị trí notebook, biểu đồ và các đầu ra giữ trên máy.

@@ -10,7 +10,7 @@
 | Chạy phương pháp và đối chứng | [notebooks/reproduction/methods](../notebooks/reproduction/methods/) |
 | Gộp CSV bàn giao | [Notebook 19](../notebooks/data_versions/19_compare_versions.ipynb) |
 | Xem EDA, biểu đồ, số liệu và phân tích lỗi | [results/report](../results/report/README.md) |
-| Chia phần viết và dùng khung LaTeX | [REPORT_HANDOFF.md](REPORT_HANDOFF.md) · [Khung báo cáo](report_outline/README.md) |
+| Xem báo cáo cuối và thông tin bàn giao | [PDF](report/DS317_Final_Report.pdf) · [REPORT_HANDOFF.md](REPORT_HANDOFF.md) |
 | Tái tạo bảng và biểu đồ từ kết quả gốc | [scripts/build_report_artifacts.py](../scripts/build_report_artifacts.py) |
 | Xem thiết kế và lệnh CCRW‑E | [CCRW_E_V1_PILOT.md](CCRW_E_V1_PILOT.md) |
 | Tra cứu phương pháp, tài liệu gốc và giấy phép | [references](../references/) · [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) |

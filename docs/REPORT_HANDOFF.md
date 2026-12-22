@@ -1,6 +1,6 @@
 # Bàn giao viết báo cáo DS317
 
-Mở [khung LaTeX tách chương](report_outline/README.md) và dùng [bộ số liệu báo cáo đã kiểm tra](../results/report/README.md). Mỗi người viết phần được giao và ghi nguồn cho bảng, hình, số liệu. Hai người viết Chương 5 soạn theo từng nhóm mục rồi ghép chung. Người tổng hợp biên dịch `main.tex` để kiểm tra tham chiếu, bảng, hình và tài liệu tham khảo.
+Xem [PDF báo cáo cuối](report/DS317_Final_Report.pdf) và [bộ số liệu đã kiểm tra](../results/report/README.md).
 
 ## Đối chiếu thuyết minh và phụ lục
 
@@ -21,7 +21,7 @@ Số mẫu tăng cường của V1 và V5 đối chiếu được với kiểm k
 
 ## Chia phần viết cho bảy người
 
-Nhóm điền tên người phụ trách và hạn bàn giao vào [bảng phân công LaTeX](report_outline/frontmatter.tex). Người đang làm BI nhận đầu việc số 7.
+Xem bảng phân công trong [PDF báo cáo cuối](report/DS317_Final_Report.pdf).
 
 | Người phụ trách | Phần viết | Sản phẩm bàn giao |
 |---|---|---|
@@ -39,4 +39,4 @@ Các phần còn cần xác nhận minh chứng gồm mã và đầu ra gốc c�
 
 ## Phạm vi tệp trên GitHub
 
-Giữ toàn bộ tệp đang theo dõi của repo, gồm mã, notebook, tài liệu tham khảo, giấy phép và minh chứng lịch sử. Bổ sung bộ CSV và hình tổng hợp ở [results/report](../results/report/README.md), runner CCRW‑E, tài liệu bàn giao và khung LaTeX tách chương. Dữ liệu raw, cache, checkpoint, kết quả theo mã hàng, gói ZIP, PDF dựng và các bản Word có thông tin thành viên dùng kênh nội bộ.
+Giữ toàn bộ tệp đang theo dõi của repo, gồm mã, notebook, tài liệu tham khảo, giấy phép và minh chứng lịch sử. Bổ sung bộ CSV và hình tổng hợp ở [results/report](../results/report/README.md), runner CCRW‑E, tài liệu bàn giao và PDF báo cáo cuối. Dữ liệu raw, cache, checkpoint, kết quả theo mã hàng, gói ZIP LaTeX và các bản Word dùng kênh nội bộ.
