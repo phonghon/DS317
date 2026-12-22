@@ -50,37 +50,28 @@ Hồi quy logistic không trọng số là mốc nghiệm thu. LRE và MWN đư�
 \begin{table}[htbp]
 \caption{Danh mục 22 cấu hình và siêu tham số khảo sát trên từng phiên bản V1--V6.}
 \label{tab:ch4-nhom-phuong-phap}
-\begin{reportgrid}
-\begin{tabular}{|c|c|c|c|}
-\hline
-\reportgridhead
+\begin{tabular}{cccc}
+\toprule
 \reporttabletextcell{0.15\linewidth}{\textbf{Nhóm}} &
 \reporttablecentercell{0.10\linewidth}{\textbf{Số cấu hình}} &
 \reporttabletextcell{0.29\linewidth}{\textbf{Cấu hình đối sánh}} &
-\reporttabletextcell{0.35\linewidth}{\textbf{Siêu tham số khảo sát}}\\
-\hline
+\reporttabletextcell{0.35\linewidth}{\textbf{Siêu tham số khảo sát}}\\ \midrule
 \reporttabletextcell{0.15\linewidth}{LightGBM} & 2 &
 \reporttabletextcell{0.29\linewidth}{Không gán trọng số mẫu, cân bằng lớp.} &
 \reporttabletextcell{0.35\linewidth}{Số lá tối đa 15, 31 hoặc 63.}\\
-\hline
 \reporttabletextcell{0.15\linewidth}{Hàm mất mát MLP} & 8 &
 \reporttabletextcell{0.29\linewidth}{CE, CE cân bằng, Focal, CB-CE, CB-Focal, DRW, CE đầu ra chuẩn hóa, LDAM-DRW.} &
 \reporttabletextcell{0.35\linewidth}{Tốc độ học $0{,}01$, $0{,}03$, $0{,}10$; tham số riêng của CB và Focal mô tả chi tiết bên dưới.}\\
-\hline
 \reporttabletextcell{0.15\linewidth}{Học trọng số mẫu} & 3 &
 \reporttabletextcell{0.29\linewidth}{CE với lô 256, LRE, MWN.} &
 \reporttabletextcell{0.35\linewidth}{Tốc độ học của MLP $0{,}01$, $0{,}03$, $0{,}10$.}\\
-\hline
 \reporttabletextcell{0.15\linewidth}{XGBoost} & 3 &
 \reporttabletextcell{0.29\linewidth}{Entropy chéo nhị phân, có trọng số, Focal.} &
 \reporttabletextcell{0.35\linewidth}{Độ sâu 3, 5 hoặc 7; trọng số $IR^{1/4}$, $IR^{1/2}$, $IR$; Focal $\gamma=2$.}\\
-\hline
 \reporttabletextcell{0.15\linewidth}{LSR} & 6 &
 \reporttabletextcell{0.29\linewidth}{MLP và LightGBM với ba mức: không trọng số, cân bằng lớp và trọng số LSR.} &
-\reporttabletextcell{0.35\linewidth}{Tốc độ học MLP $0{,}0003$, $0{,}001$, $0{,}003$; số lá LightGBM 15, 31 hoặc 63.}\\
-\hline
+\reporttabletextcell{0.35\linewidth}{Tốc độ học MLP $0{,}0003$, $0{,}001$, $0{,}003$; số lá LightGBM 15, 31 hoặc 63.}\\ \bottomrule
 \end{tabular}
-\end{reportgrid}
 \end{table}
 
 Mỗi phiên bản có 22 cấu hình. Mã ứng viên trong mỗi cấu hình bắt đầu từ 0. Với XGBoost, $IR$ là tỷ số số hồ sơ hợp lệ trên số hồ sơ gian lận trong tập huấn luyện.
@@ -111,23 +102,16 @@ Trên V1 với seed 42, nhóm thử bốn mức $q$ gồm tỷ lệ gian lận g
 \begin{table}[htbp]
 \caption{Cấu trúc ba cửa sổ kiểm tra độ nhạy theo thời gian của CCRW-E.}
 \label{tab:ch4-cua-so}
-\begin{reportgrid}
-\begin{tabular}{|c|c|c|c|}
-\hline
-\reportgridhead
+\begin{tabular}{cccc}
+\toprule
 \reporttablecentercell{0.12\linewidth}{\textbf{Cửa sổ}} &
 \reporttablecentercell{0.22\linewidth}{\textbf{Tháng huấn luyện}} &
 \reporttablecentercell{0.22\linewidth}{\textbf{Tháng xác thực}} &
-\reporttablecentercell{0.22\linewidth}{\textbf{Tháng đánh giá}}\\
-\hline
+\reporttablecentercell{0.22\linewidth}{\textbf{Tháng đánh giá}}\\ \midrule
 \reporttablecentercell{0.12\linewidth}{D1} & 0--2 & 3 & 4\\
-\hline
 \reporttablecentercell{0.12\linewidth}{D2} & 0--3 & 4 & 5\\
-\hline
-\reporttablecentercell{0.12\linewidth}{D3} & 0--4 & 5 & 6\\
-\hline
+\reporttablecentercell{0.12\linewidth}{D3} & 0--4 & 5 & 6\\ \bottomrule
 \end{tabular}
-\end{reportgrid}
 \end{table}
 
 \section{Độ đo đánh giá và tiêu chí nghiệm thu}
@@ -167,30 +151,21 @@ Bảng~\ref{tab:ch4-do-do} giải thích ý nghĩa nghiệp vụ của các đ�
 \begin{table}[htbp]
 \caption{Tổng hợp ý nghĩa kỹ thuật và nghiệp vụ của các độ đo đánh giá.}
 \label{tab:ch4-do-do}
-\begin{reportgrid}
-\begin{tabular}{|c|c|}
-\hline
-\reportgridhead
+\begin{tabular}{cc}
+\toprule
 \reporttabletextcell{0.25\linewidth}{\textbf{Độ đo}} &
-\reporttabletextcell{0.64\linewidth}{\textbf{Ý nghĩa sử dụng trong bài toán}}\\
-\hline
+\reporttabletextcell{0.64\linewidth}{\textbf{Ý nghĩa sử dụng trong bài toán}}\\ \midrule
 \reporttabletextcell{0.25\linewidth}{AP và ROC-AUC} &
 \reporttabletextcell{0.64\linewidth}{Đánh giá xếp hạng hồ sơ. AP tổng hợp precision và recall của lớp gian lận.}\\
-\hline
 \reporttabletextcell{0.25\linewidth}{TPR (Recall)} &
 \reporttabletextcell{0.64\linewidth}{Tỷ lệ ca gian lận được đưa vào hàng đợi thẩm định trên tổng số ca gian lận thực tế.}\\
-\hline
 \reporttabletextcell{0.25\linewidth}{FPR} &
 \reporttabletextcell{0.64\linewidth}{Tỷ lệ hồ sơ hợp lệ bị đưa nhầm vào hàng đợi thẩm định.}\\
-\hline
 \reporttabletextcell{0.25\linewidth}{Precision} &
 \reporttabletextcell{0.64\linewidth}{Tỷ lệ hồ sơ gian lận thực sự trong danh sách cảnh báo, phản ánh hiệu suất của từng lượt thẩm định.}\\
-\hline
 \reporttabletextcell{0.25\linewidth}{Chênh lệch $\Delta\mathrm{FPR}_{\mathrm{tuổi}}$} &
-\reporttabletextcell{0.64\linewidth}{Đo mức độ chênh lệch gánh nặng cảnh báo sai giữa khách hàng từ 50 tuổi trở lên và dưới 50 tuổi (điểm \%).}\\
-\hline
+\reporttabletextcell{0.64\linewidth}{Đo mức độ chênh lệch gánh nặng cảnh báo sai giữa khách hàng từ 50 tuổi trở lên và dưới 50 tuổi (điểm \%).}\\ \bottomrule
 \end{tabular}
-\end{reportgrid}
 \end{table}
 
 \section{Môi trường thực nghiệm và lưu vết kết quả}

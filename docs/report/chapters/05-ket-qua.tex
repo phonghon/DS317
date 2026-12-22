@@ -7,98 +7,49 @@ Trên 96.843 hồ sơ T7, sáu cột trong Bảng~\ref{tab:chap5-missing-before-
 \begin{table}[htbp]
 \caption{Số ô thiếu trước và sau điền trung vị trên cùng 96.843 hồ sơ T7.}
 \label{tab:chap5-missing-before-after}
-\begin{reportgrid}
-\begin{tabularx}{\linewidth}{|Y|r|r|r|r|}
-\hline
-\reportgridhead
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
 \textbf{Thuộc tính} & \textbf{Trước điền} & \textbf{Tỷ lệ (\%)} & \textbf{Sau điền} & \textbf{Tỷ lệ (\%)} \\
-\hline
+\midrule
 \texttt{intended\_\allowbreak balcon\_\allowbreak amount} & 78.967 & 81,5413 & 0 & 0 \\
-\hline
 \texttt{prev\_\allowbreak address\_\allowbreak months\_\allowbreak count} & 63.204 & 65,2644 & 0 & 0 \\
-\hline
 \texttt{bank\_\allowbreak months\_\allowbreak count} & 27.635 & 28,5359 & 0 & 0 \\
-\hline
 \texttt{current\_\allowbreak address\_\allowbreak months\_\allowbreak count} & 835 & 0,8622 & 0 & 0 \\
-\hline
 \texttt{session\_\allowbreak length\_\allowbreak in\_\allowbreak minutes} & 199 & 0,2055 & 0 & 0 \\
-\hline
 \texttt{device\_\allowbreak distinct\_\allowbreak emails\_\allowbreak 8w} & 14 & 0,0145 & 0 & 0 \\
-\hline
+\midrule
 Tổng sáu thuộc tính & 170.854 & 29,4039 & 0 & 0 \\
-\hline
+\bottomrule
 \end{tabularx}
-\end{reportgrid}
 \end{table}
 
 V2, V4, V5 và V6 dùng trung vị tính từ 794.733 hồ sơ huấn luyện chính để điền dữ liệu thiếu. Quy tắc này điền đủ 170.854 ô trên T7 và giữ nguyên các giá trị đã quan sát. V1 và V3 giữ trạng thái thiếu. Nhóm chỉ áp dụng ROS và SMOTENC trên tập huấn luyện chính, nên cả sáu phiên bản đều chấm trên cùng 96.843 hồ sơ T7.
 
 Điền trung vị đưa tỷ lệ ô thiếu trong sáu cột về 0\%. Việc kiểm tra độ chính xác của giá trị điền cần giá trị gốc của các ô này. Mục~\ref{sec:chap5-versions} so sánh AP của các cặp V1 với V2 và V3 với V4.
 
-\section{Ảnh hưởng của các nhóm đặc trưng làm giàu đến kết quả phát hiện gian lận}
+\section{Kết quả phát hiện ngoại lai và đánh giá đặc trưng làm giàu}
 \label{sec:chap5-enrichment}
 
-\subsection{So sánh từng nhóm đặc trưng với Raw}
+Nhóm đối chiếu từng cấu hình làm giàu với Raw trên cùng mô hình và cùng tập hồ sơ BAF Base. Tập huấn luyện T0 đến T5 có 794.989 hồ sơ. T6 có 108.168 hồ sơ để xác thực, còn T7 có 96.843 hồ sơ để đánh giá. Raw có 51 đặc trưng sau tiền xử lý. Nhánh đầy đủ có 73 đặc trưng, gồm 51 đặc trưng gốc cộng 10 đặc trưng phân cụm, 3 điểm ngoại lai và 9 đặc trưng từ giá trị dự đoán và phần dư hồi quy.
 
-Nhóm huấn luyện hồi quy logistic và LightGBM trên 794.989 hồ sơ T0--T5, xác thực trên 108.168 hồ sơ T6 và đánh giá trên 96.843 hồ sơ T7. Mỗi mô hình dùng cùng một cấu hình và seed 317 cho năm bộ đầu vào. Với hồi quy logistic, nhóm chuẩn hóa các biến theo tham số ước lượng từ T0--T5.
+Thực nghiệm dùng seed 317. Hồi quy logistic chuẩn hóa đầu vào theo tham số tính từ T0--T5. Các mô hình giữ cấu hình cố định khi chấm T6 và T7.
 
-Từ 51 đặc trưng của Raw, nhóm lần lượt bổ sung 10 đặc trưng phân cụm, 3 điểm ngoại lai hoặc 9 đặc trưng hồi quy theo Bảng~\ref{tab:ch3-enrichment-groups}. Cấu hình đầy đủ dùng cả 73 đặc trưng. Bảng~\ref{tab:chap5-enrichment} trình bày AP của từng mô hình trên cùng tập hồ sơ ở mỗi tháng.
-
-% results/report/enrichment_reconstruction/metrics.csv (9d84b00)
 \begin{table}[!htbp]
-\caption{AP trên T6 và T7 theo bộ đặc trưng đầu vào (seed 317).}
+\caption{AP tháng 7 của Raw và các cấu hình làm giàu trên BAF Base.}
 \label{tab:chap5-enrichment}
-\begin{reportgrid}
-\begin{tabularx}{\linewidth}{|Y|r|r|r|r|}
-\hline
-\reportgridhead
-& \multicolumn{2}{c|}{\textbf{Hồi quy logistic}} & \multicolumn{2}{c|}{\textbf{LightGBM}} \\
-\hline
-\reportgridhead
-\textbf{Đầu vào} & \textbf{T6} & \textbf{T7} & \textbf{T6} & \textbf{T7} \\
-\hline
-Raw & 0,147886 & 0,181315 & 0,177472 & 0,213289 \\
-\hline
-Raw + phân cụm & 0,157456 & 0,191699 & 0,177400 & \textbf{0,215270} \\
-\hline
-Raw + ngoại lai & 0,156740 & 0,190779 & \textbf{0,181243} & 0,209819 \\
-\hline
-Raw + hồi quy & 0,159533 & 0,195467 & 0,178963 & 0,214031 \\
-\hline
-Raw + cả ba nhóm & \textbf{0,166327} & \textbf{0,202744} & 0,176322 & 0,212598 \\
-\hline
-\end{tabularx}
-\end{reportgrid}
+\begin{tabular*}{.91\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+\textbf{Mô hình} & \textbf{Đầu vào} & \textbf{AP T7} & \textbf{$\Delta$AP so với Raw} \\
+\midrule
+LightGBM & Raw & 0,213289 & -- \\
+LightGBM & Raw + ngoại lai & 0,209819 & $-0{,}003470$ \\
+Hồi quy logistic & Raw & 0,181315 & -- \\
+Hồi quy logistic & Raw + cả ba nhóm & 0,202744 & $+0{,}021429$ \\
+\bottomrule
+\end{tabular*}
 \end{table}
 
-Với hồi quy logistic, cả ba nhóm đặc trưng đều giúp tăng AP trên hai tháng khi được thêm riêng vào Raw. Trên T7, nhóm đặc trưng hồi quy đem lại mức tăng lớn nhất trong ba nhóm riêng lẻ ($+0{,}014152$). Khi kết hợp cả ba nhóm, AP tăng từ 0,181315 lên 0,202744, cao hơn Raw 0,021429.
-
-Với LightGBM, ba điểm ngoại lai từ IQR, Isolation Forest và LOF giúp AP tăng 0,003771 trên T6 nhưng giảm 0,003470 trên T7. Cấu hình dẫn đầu T6 vì thế có AP thấp nhất trên T7. Trên T7, thêm riêng đặc trưng phân cụm cho AP cao nhất (0,215270), trong khi thêm cả ba nhóm làm AP giảm 0,000691 so với Raw. Các chênh lệch được tính trước khi làm tròn và chỉ phản ánh lần chạy với seed 317.
-
-\subsection{Phân bố gian lận theo cụm trên T7}
-
-Nhóm dùng hai mô hình đã khớp trên mẫu 200.000 hồ sơ T0--T5 để gán cụm cho từng hồ sơ T7. K-means chọn tâm gần nhất, còn GMM chọn thành phần có xác suất hậu nghiệm lớn nhất. Nhóm dùng nhãn gian lận sau khi gán cụm để tính Purity và Entropy. Purity là tỷ lệ hồ sơ có nhãn trùng với nhãn đa số trong cụm. Entropy là trung bình entropy nhị phân của từng cụm, tính theo bit và lấy trọng số theo số hồ sơ.
-
-Ở cả hai phương pháp, hồ sơ hợp lệ chiếm đa số trong cả sáu cụm. Vì vậy, Purity đều bằng tỷ lệ hồ sơ hợp lệ trên T7 (95.415/96.843, tương ứng 98,53\%). Khi xem toàn bộ T7 là một nhóm, Entropy đạt 0,11082 bit. Sau khi phân cụm, chỉ số này giảm nhẹ xuống 0,10474 bit với K-means và 0,10779 bit với GMM.
-
-\begin{figure}[!htbp]
-\centering
-\begin{tikzpicture}[x=1.05cm,y=0.95cm]
-\foreach \y in {0,1,2,3,4}{
-  \draw[gray!35] (0,\y) -- (13,\y);
-  \node[left] at (0,\y) {\y\%};}
-\foreach \x/\rate/\lab in {1/1.04545/1,2/3.95918/2,3/1.39065/3,4/1.01283/4,5/1.90975/5,6/0.37720/6,8/0.60533/1,9/2.15339/2,10/2.22756/3,11/0.96740/4,12/0.797485/5,13/0.118343/6}{
-  \fill[blue!55!black] (\x-0.32,0) rectangle (\x+0.32,\rate);
-  \node[below] at (\x,0) {\lab};}
-\draw[dashed,thick] (0,1.47455) -- (13.5,1.47455);
-\node at (3.5,-0.95) {K-means};
-\node at (10.5,-0.95) {GMM};
-\end{tikzpicture}
-\caption{Tỷ lệ gian lận theo cụm trên T7. Đường đứt nét biểu thị tỷ lệ chung 1,47\%.}
-\label{fig:chap5-cluster-risk}
-\end{figure}
-
-Hình~\ref{fig:chap5-cluster-risk} cho thấy tỷ lệ gian lận giữa các cụm K-means dao động từ 0,38\% (108/28.632 hồ sơ ở cụm 6) đến 3,96\% (582/14.700 hồ sơ ở cụm 2). Với GMM, khoảng này là 0,12\% đến 2,23\%. Số thứ tự cụm chỉ có ý nghĩa trong từng phương pháp. Ngay cả ở cụm có tỷ lệ cao nhất, hơn 96\% hồ sơ vẫn hợp lệ. Vì vậy, thông tin về cụm hữu ích khi kết hợp với các thuộc tính khác để xếp hạng rủi ro, còn việc cảnh báo toàn bộ cụm sẽ tạo ra nhiều cảnh báo sai.
+Theo Bảng~\ref{tab:chap5-enrichment}, thêm ba điểm ngoại lai làm AP T7 của LightGBM giảm 0,003470. Với hồi quy logistic, thêm cả ba nhóm đặc trưng làm AP T7 tăng 0,021429. Mỗi cấu hình được đối chiếu với Raw của cùng mô hình.
 
 \section{Kết quả thực nghiệm V1--V6}
 \label{sec:chap5-versions}
@@ -112,26 +63,18 @@ Cả sáu phiên bản của BAF Base dùng chung 108.168 hồ sơ T6 để xác
 \begin{table}[!htbp]
 \caption{Cấu hình có AP cao nhất trên T6 của từng phiên bản.}
 \label{tab:chap5-ap-leaders}
-\begin{reportgrid}
-\begin{tabularx}{\linewidth}{|c|Y|r|r|}
-\hline
-\reportgridhead
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}clrr@{}}
+\toprule
 \textbf{Phiên bản} & \textbf{Cấu hình được chọn} & \textbf{AP T6 $\pm$ SD} & \textbf{AP T7 $\pm$ SD} \\
-\hline
+\midrule
 V3 & LightGBM không trọng số & $0{,}181546 \pm 0{,}001150$ & $0{,}215538 \pm 0{,}002671$ \\
-\hline
 V1 & LightGBM không trọng số & $0{,}181468 \pm 0{,}000755$ & $0{,}215412 \pm 0{,}001079$ \\
-\hline
 V2 & XGBoost không trọng số & $0{,}180926 \pm 0{,}001462$ & $0{,}217877 \pm 0{,}000977$ \\
-\hline
 V4 & LightGBM trọng số LSR & $0{,}180651 \pm 0{,}001349$ & $0{,}213519 \pm 0{,}001075$ \\
-\hline
 V6 & LightGBM cân bằng lớp & $0{,}167012 \pm 0{,}001449$ & $0{,}194350 \pm 0{,}001134$ \\
-\hline
 V5 & LightGBM cân bằng lớp & $0{,}157323 \pm 0{,}000971$ & $0{,}176355 \pm 0{,}000432$ \\
-\hline
-\end{tabularx}
-\end{reportgrid}
+\bottomrule
+\end{tabular*}
 \end{table}
 
 V3 đứng đầu xác thực với AP T6 là 0,181546, hơn V1 khoảng 0,000078. Trong sáu cấu hình chọn theo T6, XGBoost không trọng số trên V2 đứng thứ ba ở T6 và có AP T7 cao nhất, đạt 0,217877. Hình~\ref{fig:chap5-ap-leaders} đối chiếu hai tháng.
@@ -150,58 +93,38 @@ Mô hình cây đứng đầu AP T6 ở cả sáu phiên bản trong Bảng~\ref
 \begin{table}[!htbp]
 \caption{AP trung bình tháng 6 của 22 cấu hình theo phiên bản dữ liệu.}
 \label{tab:chap5-ap-all}
-\begin{reportgrid}
-\begin{tabularx}{\linewidth}{|Y|r|r|r|r|r|r|}
-\hline
-\reportgridhead
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
 \textbf{Cấu hình} & \textbf{V1} & \textbf{V2} & \textbf{V3} & \textbf{V4} & \textbf{V5} & \textbf{V6} \\
-\hline
+\midrule
 LightGBM không trọng số     & 0,18147 & 0,17959 & 0,18155 & 0,17936 & 0,14944 & 0,15993 \\
-\hline
 LightGBM cân bằng lớp       & 0,18134 & 0,18013 & 0,18069 & 0,18014 & 0,15732 & 0,16701 \\
-\hline
+\addlinespace[.35em]
 XGBoost không trọng số      & 0,18000 & 0,18093 & 0,17969 & 0,17930 & 0,14653 & 0,15609 \\
-\hline
 XGBoost có trọng số         & 0,18034 & 0,18085 & 0,18046 & 0,17963 & 0,15204 & 0,16238 \\
-\hline
 XGBoost Focal               & 0,17901 & 0,18020 & 0,18040 & 0,17980 & 0,14790 & 0,15717 \\
-\hline
+\addlinespace[.35em]
 CE                          & 0,16677 & 0,16786 & 0,16861 & 0,16570 & 0,13542 & 0,14255 \\
-\hline
 CE cân bằng                 & 0,16451 & 0,16616 & 0,16464 & 0,16139 & 0,13650 & 0,14622 \\
-\hline
 Focal                       & 0,15859 & 0,15065 & 0,16493 & 0,16245 & 0,13089 & 0,13163 \\
-\hline
 CB-CE                       & 0,16334 & 0,16067 & 0,16908 & 0,16509 & 0,13458 & 0,14466 \\
-\hline
 CB-Focal                    & 0,16170 & 0,15696 & 0,16869 & 0,16378 & 0,13466 & 0,14323 \\
-\hline
 DRW                         & 0,16650 & 0,16693 & 0,16864 & 0,16568 & 0,13542 & 0,14255 \\
-\hline
 CE đầu ra chuẩn hóa         & 0,15516 & 0,15966 & 0,16461 & 0,16694 & 0,13188 & 0,14133 \\
-\hline
 LDAM--DRW                   & 0,15448 & 0,15625 & 0,15557 & 0,14700 & 0,11909 & 0,12760 \\
-\hline
+\addlinespace[.35em]
 CE với lô 256               & 0,16478 & 0,16740 & 0,16828 & 0,16514 & 0,13317 & 0,14241 \\
-\hline
 LRE                         & 0,14512 & 0,09573 & 0,15037 & 0,09201 & 0,10363 & 0,09333 \\
-\hline
 MWN                         & 0,15804 & 0,16689 & 0,16538 & 0,16468 & 0,13480 & 0,14198 \\
-\hline
+\addlinespace[.35em]
 LSR: MLP không trọng số     & 0,17325 & 0,16924 & 0,16645 & 0,16196 & 0,12074 & 0,13004 \\
-\hline
 LSR: MLP cân bằng lớp       & 0,17180 & 0,17110 & 0,16488 & 0,15416 & 0,12909 & 0,13897 \\
-\hline
 LSR: MLP trọng số LSR       & 0,17239 & 0,16919 & 0,16721 & 0,16268 & 0,11909 & 0,12474 \\
-\hline
 LSR: LightGBM không trọng số & 0,18147 & 0,17959 & 0,18069 & 0,17936 & 0,14944 & 0,15993 \\
-\hline
 LSR: LightGBM cân bằng lớp   & 0,18134 & 0,18013 & 0,18030 & 0,18014 & 0,15732 & 0,16701 \\
-\hline
 LSR: LightGBM trọng số LSR   & 0,18052 & 0,17898 & 0,18094 & 0,18065 & 0,14761 & 0,15989 \\
-\hline
-\end{tabularx}
-\end{reportgrid}
+\bottomrule
+\end{tabular*}
 \end{table}
 
 \FloatBarrier
@@ -212,50 +135,35 @@ Nhóm xác định ngưỡng cảnh báo riêng cho mỗi lần chạy trên T6,
 \begin{table}[!htbp]
 \caption{Kết quả T7 theo lần chạy của các cấu hình được chọn.}
 \label{tab:chap5-seeds}
-\begin{reportgrid}
-\begin{tabularx}{\linewidth}{|Y|r|r|r|r|r|r|r|}
-\hline
-\reportgridhead
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
 \textbf{Phiên bản} & \textbf{Seed} & \textbf{Ứng viên} & \textbf{AP} & \textbf{ROC-AUC} & \textbf{Recall (\%)} & \textbf{FPR (\%)} & \textbf{Precision (\%)} \\
-\hline
+\midrule
 V1 & 42   & 0 & 0,21418 & 0,89713 & 55,25 & 4,50 & 15,54 \\
-\hline
-V1 & 317  & 0 & 0,21617 & 0,89703 & 56,09 & 4,54 & 15,59 \\
-\hline
-V1 & 2026 & 0 & 0,21589 & 0,89773 & 55,95 & 4,59 & 15,42 \\
-\hline
+   & 317  & 0 & 0,21617 & 0,89703 & 56,09 & 4,54 & 15,59 \\
+   & 2026 & 0 & 0,21589 & 0,89773 & 55,95 & 4,59 & 15,42 \\
+\addlinespace[.35em]
 V2 & 42   & 1 & 0,21900 & 0,89662 & 54,69 & 4,25 & 16,16 \\
-\hline
-V2 & 317  & 1 & 0,21727 & 0,89608 & 54,69 & 4,19 & 16,35 \\
-\hline
-V2 & 2026 & 1 & 0,21736 & 0,89686 & 54,41 & 4,22 & 16,18 \\
-\hline
+   & 317  & 1 & 0,21727 & 0,89608 & 54,69 & 4,19 & 16,35 \\
+   & 2026 & 1 & 0,21736 & 0,89686 & 54,41 & 4,22 & 16,18 \\
+\addlinespace[.35em]
 V3 & 42   & 0 & 0,21855 & 0,89690 & 55,88 & 4,62 & 15,34 \\
-\hline
-V3 & 317  & 0 & 0,21346 & 0,89624 & 55,46 & 4,65 & 15,15 \\
-\hline
-V3 & 2026 & 0 & 0,21460 & 0,89632 & 56,16 & 4,55 & 15,60 \\
-\hline
+   & 317  & 0 & 0,21346 & 0,89624 & 55,46 & 4,65 & 15,15 \\
+   & 2026 & 0 & 0,21460 & 0,89632 & 56,16 & 4,55 & 15,60 \\
+\addlinespace[.35em]
 V4 & 42   & 1 & 0,21244 & 0,89492 & 53,64 & 4,13 & 16,26 \\
-\hline
-V4 & 317  & 1 & 0,21353 & 0,89417 & 53,99 & 4,21 & 16,09 \\
-\hline
-V4 & 2026 & 1 & 0,21459 & 0,89423 & 53,43 & 4,18 & 16,05 \\
-\hline
+   & 317  & 1 & 0,21353 & 0,89417 & 53,99 & 4,21 & 16,09 \\
+   & 2026 & 1 & 0,21459 & 0,89423 & 53,43 & 4,18 & 16,05 \\
+\addlinespace[.35em]
 V5 & 42   & 0 & 0,17590 & 0,88147 & 46,71 & 3,64 & 16,10 \\
-\hline
-V5 & 317  & 0 & 0,17676 & 0,88182 & 45,94 & 3,65 & 15,86 \\
-\hline
-V5 & 2026 & 0 & 0,17640 & 0,88231 & 46,36 & 3,61 & 16,12 \\
-\hline
+   & 317  & 0 & 0,17676 & 0,88182 & 45,94 & 3,65 & 15,86 \\
+   & 2026 & 0 & 0,17640 & 0,88231 & 46,36 & 3,61 & 16,12 \\
+\addlinespace[.35em]
 V6 & 42   & 1 & 0,19315 & 0,88710 & 48,67 & 3,63 & 16,70 \\
-\hline
-V6 & 317  & 1 & 0,19450 & 0,88822 & 48,81 & 3,64 & 16,70 \\
-\hline
-V6 & 2026 & 1 & 0,19540 & 0,88719 & 48,81 & 3,57 & 17,00 \\
-\hline
-\end{tabularx}
-\end{reportgrid}
+   & 317  & 1 & 0,19450 & 0,88822 & 48,81 & 3,64 & 16,70 \\
+   & 2026 & 1 & 0,19540 & 0,88719 & 48,81 & 3,57 & 17,00 \\
+\bottomrule
+\end{tabular*}
 \end{table}
 
 Tại ngưỡng đã xác định, V3 phát hiện trung bình 55,84\% ca gian lận và cảnh báo sai 4,60\% hồ sơ hợp lệ. Với V2, hai tỷ lệ tương ứng là 54,60\% và 4,22\%. AP xét khả năng xếp hạng trên toàn bộ dải ngưỡng và cho kết quả cao hơn ở V2. Tại ngưỡng cảnh báo riêng của từng cấu hình, V3 phát hiện nhiều ca gian lận hơn và có tỷ lệ báo nhầm cao hơn. T7 đã được dùng trong các đợt khảo sát trước, nên kết quả tháng này thuộc phần đánh giá trong quá trình phát triển.
@@ -268,29 +176,20 @@ AP T7 của V3 dao động từ 0,21346 đến 0,21855. Trong sáu cấu hình �
 \begin{table}[!htbp]
 \caption{Kết quả theo nhóm tuổi trên T7 tại ngưỡng xác định trên T6.}
 \label{tab:chap5-age}
-\begin{reportgrid}
-\begin{tabularx}{\linewidth}{|Y|r|r|r|r|r|}
-\hline
-\reportgridhead
-& \multicolumn{2}{c|}{\textbf{Dưới 50 tuổi}} & \multicolumn{2}{c|}{\textbf{Từ 50 tuổi}} & \\
-\hline
-\reportgridhead
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{Dưới 50 tuổi}} & \multicolumn{2}{c}{\textbf{Từ 50 tuổi}} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
 \textbf{Phiên bản} & \textbf{FPR (\%)} & \textbf{TPR (\%)} & \textbf{FPR (\%)} & \textbf{TPR (\%)} & \textbf{Chênh FPR (điểm \%)} \\
-\hline
+\midrule
 V1 & 3,60 & 49,11 & 10,95 & 71,85 & 7,35 \\
-\hline
 V2 & 3,28 & 47,66 & 10,60 & 71,37 & 7,32 \\
-\hline
 V3 & 3,66 & 49,41 & 11,00 & 71,37 & 7,34 \\
-\hline
 V4 & 3,31 & 47,49 & 10,04 & 68,66 & 6,73 \\
-\hline
 V5 & 3,07 & 42,18 & 7,49 & 56,38 & 4,43 \\
-\hline
 V6 & 3,00 & 43,50 & 7,77 & 61,48 & 4,77 \\
-\hline
-\end{tabularx}
-\end{reportgrid}
+\bottomrule
+\end{tabular*}
 \end{table}
 
 Trong 84.176 hồ sơ dưới 50 tuổi có 1.010 ca gian lận. Nhóm từ 50 tuổi có 12.667 hồ sơ, gồm 418 ca gian lận. FPR tính trên hồ sơ hợp lệ, TPR tính trên hồ sơ gian lận trong từng nhóm tuổi. Mức chênh lấy FPR nhóm từ 50 tuổi trừ FPR nhóm dưới 50 tuổi trước khi làm tròn. Tại các ngưỡng đã xác định trên T6, cả sáu cấu hình đều cho TPR và FPR cao hơn ở nhóm từ 50 tuổi khi chấm T7. V5 có chênh lệch FPR nhỏ nhất (4,43 điểm phần trăm) và TPR thấp nhất ở cả hai nhóm tuổi theo Bảng~\ref{tab:chap5-age}.
@@ -308,27 +207,20 @@ Thực nghiệm sử dụng 794.733 hồ sơ huấn luyện chính từ T0--T5, 
 \begin{table}[htbp]
 \caption{AP của U, CW và CCRW-E trên V1 ở T6 và T7.}
 \label{tab:chap5-ccrw-pilot}
-\begin{reportgrid}
-\begin{tabularx}{\linewidth}{|Y|r|r|r|r|r|r|}
-\hline
-\reportgridhead
-& \multicolumn{3}{c|}{\textbf{T6 -- Xác thực}} & \multicolumn{3}{c|}{\textbf{T7 -- Đánh giá phát triển}} \\
-\hline
-\reportgridhead
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{\hspace{1.4em}}rrr@{}}
+\toprule
+& \multicolumn{3}{c}{\textbf{T6 -- Xác thực}} & \multicolumn{3}{c}{\textbf{T7 -- Đánh giá phát triển}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
 \textbf{Seed} & \textbf{U} & \textbf{CW} & \textbf{CCRW-E} & \textbf{U} & \textbf{CW} & \textbf{CCRW-E} \\
-\hline
+\midrule
 42   & 0,180678 & 0,181847 & 0,182609 & 0,213290 & 0,215518 & 0,210067 \\
-\hline
 317  & 0,176292 & 0,180104 & 0,179194 & 0,215287 & 0,213040 & 0,212199 \\
-\hline
 2026 & 0,178888 & 0,180340 & 0,180545 & 0,212117 & 0,213512 & 0,211923 \\
-\hline
+\midrule
 \textbf{Trung bình} & 0,178620 & 0,180764 & 0,180783 & 0,213564 & 0,214023 & 0,211397 \\
-\hline
 SD mẫu     & 0,002205 & 0,000946 & 0,001720 & 0,001603 & 0,001316 & 0,001159 \\
-\hline
-\end{tabularx}
-\end{reportgrid}
+\bottomrule
+\end{tabular*}
 \end{table}
 
 Ở seed chọn cấu hình, CCRW-E hơn CW 0,000762 AP trên T6. Trung bình ba lần chạy, chênh lệch là 0,000019 theo Bảng~\ref{tab:chap5-ccrw-pilot}. Trên T7, CCRW-E có AP thấp hơn CW ở cả ba seed và thấp hơn U khi tính trung bình. Chênh lệch AP theo cặp seed so với CW có trung bình $-0{,}002627$ và độ lệch chuẩn mẫu $0{,}002474$.
@@ -340,47 +232,35 @@ Nhóm giữ $q=0{,}10$ và khảo sát hai cách xác định miền gần nhấ
 \begin{table}[htbp]
 \caption{AP xác thực của các cấu hình CCRW-E, trung bình ba lần chạy.}
 \label{tab:chap5-ccrw-rolling-val}
-\begin{reportgrid}
-\begin{tabularx}{\linewidth}{|Y|r|r|r|r|}
-\hline
-\reportgridhead
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
 \textbf{Cấu hình} & \textbf{D1} & \textbf{D2} & \textbf{D3} & \textbf{Trung bình} \\
-\hline
+\midrule
 CW & 0,155641 & 0,180118 & 0,191893 & 0,175884 \\
-\hline
 Hai tháng; ESS $(0{,}70;\,0{,}85)$ & 0,154450 & 0,176053 & 0,184291 & 0,171598 \\
-\hline
 Một tháng; ESS $(0{,}70;\,0{,}85)$ & 0,156773 & 0,174233 & 0,183465 & 0,171490 \\
-\hline
 Hai tháng; ESS $(1{,}00;\,0{,}85)$ & 0,150415 & 0,175453 & 0,184525 & 0,170131 \\
-\hline
 Một tháng; ESS $(1{,}00;\,0{,}85)$ & 0,151481 & 0,174309 & 0,181358 & 0,169049 \\
-\hline
-\end{tabularx}
-\end{reportgrid}
+\bottomrule
+\end{tabular*}
 \end{table}
 
-Trong bốn cấu hình CCRW-E ở Bảng~\ref{tab:chap5-ccrw-rolling-val}, cấu hình dùng hai tháng gần nhất và ESS $(0{,}70;\,0{,}85)$ có AP xác thực trung bình cao nhất, vẫn thấp hơn CW 0,004286. Bảng~\ref{tab:chap5-ccrw-next} cho thấy AP trung bình của cấu hình này thấp hơn CW ở tháng kế tiếp của cả ba cửa sổ. Kết quả từng lần chạy cũng cho thấy CW đạt AP cao hơn trong cả chín lần đối chiếu. Cột $\Delta$AP là AP của CCRW-E trừ AP của CW. Chênh lệch FPR theo tuổi giảm khoảng 0,09 điểm phần trăm ở D1, tăng 0,34 điểm ở D2 và 0,62 điểm ở D3.
+Trong bốn cấu hình CCRW-E, cấu hình dùng hai tháng gần nhất và ESS $(0{,}70;\,0{,}85)$ có AP xác thực trung bình cao nhất, vẫn thấp hơn CW 0,004286. Khi đánh giá tháng kế tiếp, AP của cấu hình này thấp hơn CW ở cả ba cửa sổ và chín lần chạy. Cột $\Delta$AP là AP của CCRW-E trừ AP của CW. Chênh lệch FPR theo tuổi giảm khoảng 0,09 điểm phần trăm ở D1, tăng 0,34 điểm ở D2 và 0,62 điểm ở D3.
 
 Các cửa sổ dùng chung nhiều tháng huấn luyện. T4 và T5 là tháng đánh giá của một cửa sổ và tháng xác thực của cửa sổ tiếp theo.
 
 \begin{table}[htbp]
 \caption{AP trung bình qua ba lần chạy của CW và CCRW-E trên tháng đánh giá.}
 \label{tab:chap5-ccrw-next}
-\begin{reportgrid}
-\begin{tabularx}{\linewidth}{|l|Y|r|r|r|}
-\hline
-\reportgridhead
+\begin{tabular*}{.91\linewidth}{@{\extracolsep{\fill}}lcrrr@{}}
+\toprule
 \textbf{Cửa sổ} & \textbf{Tháng đánh giá} & \textbf{CW} & \textbf{CCRW-E} & \textbf{$\Delta$AP} \\
-\hline
+\midrule
 D1 & T4 & 0,174292 & 0,169273 & $-0{,}005019$ \\
-\hline
 D2 & T5 & 0,187743 & 0,183558 & $-0{,}004185$ \\
-\hline
 D3 & T6 & 0,179186 & 0,178338 & $-0{,}000848$ \\
-\hline
-\end{tabularx}
-\end{reportgrid}
+\bottomrule
+\end{tabular*}
 \end{table}
 
 \section{Phân tích lỗi và giải thích mô hình}
@@ -393,20 +273,15 @@ Nhóm dùng điểm dự đoán đã lưu của 96.843 hồ sơ T7, gồm 1.428 
 \begin{table}[htbp]
 \caption{Ma trận nhầm lẫn trên T7, trung bình ba lần chạy.}
 \label{tab:chap5-ccrw-confusion}
-\begin{reportgrid}
-\begin{tabularx}{\linewidth}{|Y|r|r|r|r|r|}
-\hline
-\reportgridhead
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
 \textbf{Phương án} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{TN} & \textbf{Tổng cảnh báo} \\
-\hline
+\midrule
 U & 782,33 & 4.176,33 & 645,67 & 91.238,67 & 4.958,67 \\
-\hline
 CW & 763,67 & 3.857,67 & 664,33 & 91.557,33 & 4.621,33 \\
-\hline
 CCRW-E & 692,00 & 3.181,00 & 736,00 & 92.234,00 & 3.873,00 \\
-\hline
-\end{tabularx}
-\end{reportgrid}
+\bottomrule
+\end{tabular*}
 \end{table}
 
 Tại các ngưỡng đã khóa, CCRW-E giảm trung bình 676,67 cảnh báo sai và phát hiện ít hơn 71,67 ca so với CW. Khối lượng rà soát giảm 748,33 lượt. Recall giảm từ 53,48\% xuống 48,46\%, FPR giảm từ 4,04\% xuống 3,33\% và precision tăng từ 16,53\% lên 17,88\%. Khi đọc đường ROC trên T7 tại FPR không quá 5\%, TPR trung bình tương ứng của CW và CCRW-E là 57,35\% và 56,82\%.
@@ -416,25 +291,19 @@ Bảng~\ref{tab:chap5-ccrw-disagree} ghi trung bình 98 ca gian lận chỉ CW p
 \begin{table}[htbp]
 \caption{Hồ sơ T7 chỉ một trong hai phương án cảnh báo.}
 \label{tab:chap5-ccrw-disagree}
-\begin{reportgrid}
-\begin{tabularx}{\linewidth}{|Y|r|r|r|r|}
-\hline
-\reportgridhead
-& \multicolumn{2}{c|}{\textbf{Gian lận}} & \multicolumn{2}{c|}{\textbf{Hợp lệ}} \\
-\hline
-\reportgridhead
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{Gian lận}} & \multicolumn{2}{c}{\textbf{Hợp lệ}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
 \textbf{Seed} & \textbf{Chỉ CW} & \textbf{Chỉ CCRW-E} & \textbf{Chỉ CW} & \textbf{Chỉ CCRW-E} \\
-\hline
+\midrule
 42   & 114 & 33 & 1.085 & 362 \\
-\hline
 317  & 90  & 27 & 1.019 & 351 \\
-\hline
 2026 & 90  & 19 & 973 & 334 \\
-\hline
+\midrule
 Trung bình & 98,00 & 26,33 & 1.025,67 & 349,00 \\
-\hline
-\end{tabularx}
-\end{reportgrid}
+\bottomrule
+\end{tabular*}
 \end{table}
 
 Bảng~\ref{tab:chap5-ccrw-cases} ghi hai hồ sơ T7 gần ngưỡng ở seed 42. Ngưỡng đã khóa trên T6 là 0,323724 cho CW và 0,270499 cho CCRW-E. Một hồ sơ là ca gian lận CCRW-E bỏ sót, hồ sơ còn lại là ca hợp lệ CW báo nhầm. Hai trường hợp minh họa sự thay đổi quyết định tại ngưỡng.
@@ -442,18 +311,14 @@ Bảng~\ref{tab:chap5-ccrw-cases} ghi hai hồ sơ T7 gần ngưỡng ở seed 4
 \begin{table}[htbp]
 \caption{Hai hồ sơ T7 gần ngưỡng của CW và CCRW-E ở seed 42}
 \label{tab:chap5-ccrw-cases}
-\begin{reportgrid}
-\begin{tabularx}{\linewidth}{|l|r|r|Y|}
-\hline
-\reportgridhead
+\begin{tabular*}{.92\linewidth}{@{\extracolsep{\fill}}lrrl@{}}
+\toprule
 \textbf{Nhãn thực tế} & \textbf{Điểm CW} & \textbf{Điểm CCRW-E} & \textbf{Kết quả cảnh báo} \\
-\hline
+\midrule
 Gian lận & 0,335508 & 0,267007 & CW phát hiện, CCRW-E bỏ sót \\
-\hline
 Hợp lệ & 0,324060 & 0,264695 & CW báo nhầm, CCRW-E cho qua \\
-\hline
-\end{tabularx}
-\end{reportgrid}
+\bottomrule
+\end{tabular*}
 \end{table}
 
 \subsection{Phân tích theo nhóm tuổi và tình trạng thiếu}
@@ -463,25 +328,18 @@ Recall và FPR lần lượt dùng số hồ sơ gian lận và số hồ sơ h�
 \begin{table}[htbp]
 \caption{Recall và FPR theo nhóm hồ sơ trên T7.}
 \label{tab:chap5-ccrw-slices}
-\begin{reportgrid}
-\begin{tabularx}{\linewidth}{|Y|r|r|r|r|r|}
-\hline
-\reportgridhead
-& & \multicolumn{2}{c|}{\textbf{Recall (\%)}} & \multicolumn{2}{c|}{\textbf{FPR (\%)}} \\
-\hline
-\reportgridhead
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{\textbf{Recall (\%)}} & \multicolumn{2}{c}{\textbf{FPR (\%)}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
 \textbf{Nhóm} & \textbf{Số ca gian lận} & \textbf{CW} & \textbf{CCRW-E} & \textbf{CW} & \textbf{CCRW-E} \\
-\hline
+\midrule
 Dưới 50 tuổi & 1.010 & 46,86 & 41,16 & 3,17 & 2,49 \\
-\hline
 Từ 50 tuổi & 418 & 69,46 & 66,11 & 9,94 & 9,04 \\
-\hline
 Có ít nhất một ô thiếu & 1.418 & 53,86 & 48,80 & 4,30 & 3,54 \\
-\hline
 Không có ô thiếu & 10 & 0,00 & 0,00 & 0,08 & 0,08 \\
-\hline
-\end{tabularx}
-\end{reportgrid}
+\bottomrule
+\end{tabular*}
 \end{table}
 
 \begin{figure}[htbp]
@@ -491,7 +349,7 @@ Không có ô thiếu & 10 & 0,00 & 0,00 & 0,08 & 0,08 \\
 \label{fig:chap5-ccrw-slices}
 \end{figure}
 
-Bảng~\ref{tab:chap5-ccrw-slices} và Hình~\ref{fig:chap5-ccrw-slices} đối chiếu Recall và FPR theo nhóm tuổi và tình trạng thiếu dữ liệu trên T7. Tại ngưỡng xác định trên T6, Recall giảm 5,71 điểm phần trăm ở nhóm dưới 50 tuổi và 3,35 điểm phần trăm ở nhóm từ 50 tuổi khi chuyển từ CW sang CCRW-E. Chênh lệch FPR giữa hai nhóm giảm từ 6,77 xuống 6,55 điểm phần trăm. Nhóm từ 50 tuổi vẫn có FPR cao hơn. Kết quả khi sử dụng cùng số lượt rà soát được trình bày ở Mục~\ref{sec:chap5-ccrw-business}. Trong 5.733 hồ sơ không có ô thiếu, cả hai phương án đều bỏ sót 10 hồ sơ gian lận. Do nhóm này chỉ có 10 hồ sơ gian lận, mỗi hồ sơ phát hiện thêm làm Recall thay đổi 10 điểm phần trăm.
+Tại ngưỡng xác định trên T6, Recall giảm 5,71 điểm phần trăm ở nhóm dưới 50 tuổi và 3,35 điểm phần trăm ở nhóm từ 50 tuổi khi chuyển từ CW sang CCRW-E. Chênh lệch FPR giữa hai nhóm giảm từ 6,77 xuống 6,55 điểm phần trăm. Nhóm từ 50 tuổi vẫn có FPR cao hơn. Kết quả khi sử dụng cùng số lượt rà soát được trình bày ở Mục~\ref{sec:chap5-ccrw-business}. Trong 5.733 hồ sơ không có ô thiếu, cả hai phương án đều bỏ sót 10 hồ sơ gian lận. Do nhóm này chỉ có 10 hồ sơ gian lận, mỗi hồ sơ phát hiện thêm làm Recall thay đổi 10 điểm phần trăm.
 
 \subsection{Mức độ quan trọng của thuộc tính}
 
@@ -520,20 +378,15 @@ Mỗi mô hình giữ 4.842 hồ sơ có điểm cao nhất trên T7 ở mỗi l
 \begin{table}[htbp]
 \caption{Kết quả T7 trung bình qua ba lần chạy, mỗi lần rà soát 4.842 hồ sơ.}
 \label{tab:chap5-ccrw-top}
-\begin{reportgrid}
-\begin{tabularx}{\linewidth}{|Y|r|r|r|r|r|r|}
-\hline
-\reportgridhead
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
 \textbf{Phương án} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Recall (\%)} & \textbf{FPR (\%)} & \textbf{Precision (\%)} \\
-\hline
+\midrule
 U & 775,00 & 4.067,00 & 653,00 & 54,27 & 4,26 & 16,01 \\
-\hline
 CW & 778,33 & 4.063,67 & 649,67 & 54,51 & 4,26 & 16,07 \\
-\hline
 CCRW-E & 769,33 & 4.072,67 & 658,67 & 53,87 & 4,27 & 15,89 \\
-\hline
-\end{tabularx}
-\end{reportgrid}
+\bottomrule
+\end{tabular*}
 \end{table}
 
 Ở cùng khối lượng rà soát, CCRW-E phát hiện ít hơn CW trung bình 9 ca. Chênh lệch số ca phát hiện ở seed 42, 317 và 2026 lần lượt là $-13$, $0$ và $-14$. Chênh lệch FPR theo tuổi là 7,04 điểm phần trăm với CW và 7,88 điểm với CCRW-E.

@@ -61,111 +61,65 @@ MỞ TÀI KHOẢN NGÂN HÀNG TRỰC TUYẾN\par}
 
 \reportfrontchapter{Danh mục từ viết tắt}
 \begin{reportfronttable}
-\begin{reportgrid}
-\begin{longtable}{|L{3.5cm}|L{12cm}|}
-\hline
-\reportgridhead
+\begin{longtable}{@{}L{3.5cm}L{12.2cm}@{}}
+\toprule
 \textbf{Từ viết tắt} & \textbf{Ý nghĩa} \\
-\hline
+\midrule
 \endfirsthead
 \multicolumn{2}{@{}l}{\textit{Danh mục từ viết tắt (tiếp)}}\\[3pt]
-\hline
-\reportgridhead
+\toprule
 \textbf{Từ viết tắt} & \textbf{Ý nghĩa} \\
-\hline
+\midrule
 \endhead
 AP & Average Precision, độ chính xác trung bình theo đường cong precision--recall \\
-\hline
 ARI & Adjusted Rand Index, chỉ số đo độ đồng nhất giữa hai lần phân cụm \\
-\hline
 BAF & Bank Account Fraud, bộ dữ liệu mở tài khoản ngân hàng trực tuyến \\
-\hline
 BI & Business Intelligence, hệ thống phân tích và trực quan hóa nghiệp vụ \\
-\hline
 CB-CE / CB-Focal & Class-Balanced Cross-Entropy / Class-Balanced Focal Loss \\
-\hline
 CCRW-E & Class-Conditional Relevance Weighting with ESS constraint, trọng số tương đồng theo lớp có ràng buộc cỡ mẫu hiệu dụng \\
-\hline
 CLDL & Chất lượng dữ liệu \\
-\hline
 CW & Class Weighting, gán trọng số cân bằng theo lớp với tỷ phần $q$ \\
-\hline
 DRW & Deferred Re-Weighting, trì hoãn bật trọng số lớp về cuối quá trình huấn luyện \\
-\hline
 EDA & Exploratory Data Analysis, phân tích khám phá dữ liệu \\
-\hline
 ESS & Effective Sample Size, cỡ mẫu hiệu dụng của tập trọng số \\
-\hline
 FN / FP & False Negative, bỏ sót gian lận / False Positive, cảnh báo sai hồ sơ hợp lệ \\
-\hline
 FPR & False Positive Rate, tỷ lệ cảnh báo sai trên lớp hợp lệ \\
-\hline
 GMM & Gaussian Mixture Model, mô hình hỗn hợp chuẩn \\
-\hline
 IQR & Interquartile Range, khoảng tứ phân vị \\
-\hline
 LDAM & Label-Distribution-Aware Margin, hàm mất mát biên theo phân bố lớp \\
-\hline
 LOF & Local Outlier Factor, hệ số ngoại lai cục bộ \\
-\hline
 LR & Logistic Regression, hồi quy logistic \\
-\hline
 LRE & Learning to Reweight Examples, học trọng số mẫu qua meta-gradient \\
-\hline
 LSR & Latent Score-Based Reweighting, đánh trọng số theo sai số khử nhiễu không gian ẩn \\
-\hline
 MLP & Multilayer Perceptron, mạng nơ-ron đa tầng \\
-\hline
 MWN & Meta-Weight-Net, mạng ánh xạ hàm mất mát sang trọng số mẫu \\
-\hline
 OOF & Out-of-Fold, dự đoán ngoài mẫu huấn luyện \\
-\hline
 ROC-AUC & Area Under the ROC Curve, diện tích dưới đường cong ROC \\
-\hline
 ROS & Random Over-Sampling, lấy mẫu lặp ngẫu nhiên lớp thiểu số \\
-\hline
 SHAP & SHapley Additive exPlanations, giải thích mức đóng góp đặc trưng \\
-\hline
 SMOTENC & Synthetic Minority Over-sampling Technique for Nominal and Continuous \\
-\hline
 TN / TP & True Negative, cho qua đúng / True Positive, phát hiện đúng gian lận \\
-\hline
 TPR & True Positive Rate, tỷ lệ phát hiện gian lận, đồng nghĩa Recall \\
-\hline
 U & Unweighted, mô hình không gán trọng số mẫu \\
-\hline
 XGBoost & eXtreme Gradient Boosting \\
-\hline
+\bottomrule
 \end{longtable}
-\end{reportgrid}
 \end{reportfronttable}
 
 \clearpage
 \reportfrontchapter{Bảng phân công và đánh giá công việc nhóm}
 \begin{reportfronttable}
-\begin{reportgrid}
-\renewcommand{\tabularxcolumn}[1]{m{#1}}
-\begin{tabularx}{\linewidth}{|c|>{\centering\arraybackslash}m{3.7cm}|c|Y|c|}
-\hline
-\reportgridhead
+\begin{tabularx}{\linewidth}{@{}r L{3.7cm} c Y r@{}}
+\toprule
 \textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Công việc} & \textbf{Hoàn thành} \\
-\hline
+\midrule
 1 & Đinh Hoàng Phong & 24521330 & Điều phối nhóm, thực nghiệm V1 và CCRW-E, phân tích lỗi và đánh đổi nghiệp vụ. & 100\% \\
-\hline
 2 & Nguyễn An & 24520053 & Thực nghiệm V2, tổng hợp kết quả V1--V6 và đối chiếu các cấu hình làm giàu. & 100\% \\
-\hline
 3 & Ngô Trường & 24521895 & Thực nghiệm V5, tổng hợp cơ sở lý thuyết, công trình liên quan và trích dẫn. & 100\% \\
-\hline
 4 & Nguyễn Cao Hoàng Khang & 24520752 & Thực nghiệm V6, viết tổng quan và kết luận, kiểm tra số liệu và ghép báo cáo. & 100\% \\
-\hline
 5 & Vũ Thiên An & 24520081 & Xây dựng bảng điều khiển BI và web demo, mô tả luồng sử dụng. & 100\% \\
-\hline
 6 & Phan Tuấn Anh & 24520126 & Thực nghiệm V4, trình bày quy trình huấn luyện, chia tập và khóa cấu hình. & 100\% \\
-\hline
 7 & Lê Nguyễn Hồng Doanh & 24520307 & Thực nghiệm V3, trình bày EDA, chất lượng dữ liệu và cách làm giàu đặc trưng. & 100\% \\
-\hline
+\bottomrule
 \end{tabularx}
-\end{reportgrid}
 \end{reportfronttable}
-
-\clearpage

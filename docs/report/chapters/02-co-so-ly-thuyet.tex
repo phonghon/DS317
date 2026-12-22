@@ -45,22 +45,16 @@ Với biến phân loại, thuật toán lấy nhãn phổ biến nhất trong $
 \begin{table}[ht]
 \caption{Các phương án xử lý dữ liệu huấn luyện.}
 \label{tab:imputeaug}
-\begin{reportgrid}
-\begin{tabularx}{\linewidth}{|L{2.6cm}|Y|Y|}
-\hline
-\reportgridhead
+\begin{tabularx}{\textwidth}{L{2.6cm}Y Y}
+\toprule
 \textbf{Phương án} & \textbf{Thao tác} & \textbf{Hạn chế} \\
-\hline
+\midrule
 Giữ trạng thái thiếu & Bảo toàn thông tin ẩn trong trạng thái thiếu & Cần mô hình hỗ trợ giá trị thiếu hoặc mã số riêng\\
-\hline
 Điền trung vị & Tạo đầu vào hữu hạn đồng nhất cho mọi mô hình & Giảm phương sai và xóa tín hiệu thiếu\\
-\hline
 ROS & Nâng tỷ lệ lớp hiếm mà không tạo giá trị mới & Lặp mẫu dễ gây quá khớp cục bộ\\
-\hline
 SMOTENC & Bổ sung mẫu tổng hợp dọc theo vùng lớp hiếm & Có thể tạo mẫu kém thực tế và tốn chi phí tìm láng giềng\\
-\hline
+\bottomrule
 \end{tabularx}
-\end{reportgrid}
 \end{table}
 
 %====================================================================
@@ -95,24 +89,17 @@ Bảng~\ref{tab:families} đối chiếu cơ chế gán trọng số, ưu như�
 \begin{table}[htbp]
 \caption{Tóm tắt nguyên lý, ưu nhược điểm và độ phức tạp năm họ phương pháp đối sánh.}
 \label{tab:families}
-\begin{reportgrid}
-\begin{tabularx}{\linewidth}{|L{2.4cm}|Y|Y|L{3.3cm}|}
-\hline
-\reportgridhead
+\begin{tabularx}{\textwidth}{L{2.4cm} Y Y L{3.3cm}}
+\toprule
 \textbf{Họ phương pháp} & \textbf{Cơ chế trọng số} & \textbf{Ưu / nhược điểm chính} & \textbf{Độ phức tạp thời gian} \\
-\hline
+\midrule
 LightGBM & Không trọng số hoặc cân bằng lớp & Nhanh, xử lý trực tiếp ô thiếu / nhạy siêu tham số khi lệch lớp & $\mathcal{O}(T_{\text{cây}} \cdot F \cdot N)$ (Thấp)\\
-\hline
 Hàm mất mát & Focal, CB, DRW, LDAM đổi hàm mất mát hoặc biên & Cài đặt gọn / nhiều siêu tham số cần dò & $\mathcal{O}(E \cdot N \cdot P)$ (Thấp--vừa)\\
-\hline
 Meta-weighting & Học trọng số bằng meta-gradient trên tập tham chiếu & Thích nghi tự động theo mẫu / tốn đạo hàm bậc hai & $\mathcal{O}(E \cdot N \cdot P)$ với vòng lặp hai cấp (Vừa--cao)\\
-\hline
 XGBoost & Gradient và Hessian tùy biến cho weighted và focal & Chính xác cao trên bảng / nhạy biến thiên Hessian & $\mathcal{O}(T_{\text{cây}} \cdot D \cdot \text{nnz}(X))$ (Vừa)\\
-\hline
 LSR & Điểm khó từ sai số khử nhiễu không gian ẩn & Dùng điểm trong không gian ẩn / cần huấn luyện thêm các mô hình & $\mathcal{O}\big((E_{\text{VAE}}+E_{\text{EDM}}) N d_z + N S M_{\text{MC}} d_z\big)$\\
-\hline
+\bottomrule
 \end{tabularx}
-\end{reportgrid}
 \end{table}
 
 \FloatBarrier
@@ -124,28 +111,19 @@ Bảng~\ref{tab:related} tổng hợp bảy công trình trên BAF, gồm phươ
 \begin{table}[htbp]
 \caption{Các công trình liên quan đã công bố thực nghiệm trên bộ dữ liệu BAF.}
 \label{tab:related}
-\begin{reportgrid}
-\begin{tabularx}{\linewidth}{|L{2.7cm}|Y|Y|Y|}
-\hline
-\reportgridhead
+\begin{tabularx}{\textwidth}{L{2.7cm} Y Y Y}
+\toprule
 \textbf{Công trình} & \textbf{Cơ chế chính} & \textbf{Kết quả công bố} & \textbf{Khác biệt với đề tài} \\
-\hline
+\midrule
 Jesus và cộng sự (2022) \cite{jesus2022baf} & Giới thiệu bộ BAF và mốc LightGBM & Minh họa đánh đổi công bằng và hiệu năng & Chia 0--5 train, 6--7 test; nhóm tách riêng T6 chọn ngưỡng và T7 kiểm thử\\
-\hline
 Sun và cộng sự (2025) \cite{p02} & LR, SVM, RF, LightGBM cân bằng và GRU có trọng số & GRU đạt recall 0,78 và precision 0,05 & Chia ngẫu nhiên phân tầng 80/20 thay vì chia theo thời gian\\
-\hline
 Alves và cộng sự (2024) \cite{alves2024deccaf} & Trì hoãn tới chuyên gia với log-loss trọng số chi phí & Giảm 8,4\% chi phí hệ thống DeCCaF & Nhóm chỉ chuyển giao cơ chế trọng số theo chi phí trên toàn tập\\
-\hline
 Hossain và cộng sự (2026) \cite{p04} & TEMPLAR kết hợp Focal ở encoder, routing và hiệu chỉnh & AUC-PR đạt 0,498 trên BAF & Hệ đa tầng phức tạp, không tách riêng đóng góp của trọng số\\
-\hline
 Sourav và cộng sự (2026) \cite{p05} & VR-FraudNet kết hợp LightGBM triage, graph và LLM & AUPRC đạt 0,5247 ở D1 & Kết quả của hệ thống kết hợp nhiều thành phần\\
-\hline
 Bhuiyan và cộng sự (2026) \cite{p06} & LR cân bằng đánh giá độ ổn định giải thích SHAP & Tập trung độ tin cậy giải thích dưới drift & Không khảo sát hệ thống các họ trọng số\\
-\hline
 Nasif và cộng sự (2026) \cite{p07} & Mạng nơ-ron xung và tối ưu siêu tham số & Recall đạt 90,8\% tại FPR 5\% & Khác kiến trúc, chia 90/10 thay vì chia theo chuỗi tháng\\
-\hline
+\bottomrule
 \end{tabularx}
-\end{reportgrid}
 \end{table}
 
 Nhóm dùng chung cách chia tập theo tháng cho 22 cấu hình trên sáu phiên bản dữ liệu và so sánh CCRW-E với các cấu hình LightGBM trên V1.
