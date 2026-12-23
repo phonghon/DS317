@@ -21,6 +21,23 @@ SMOTENC làm việc trước mã hóa one-hot, xử lý cột phân loại, tu�
 
 Tháng 0–5 dùng cho huấn luyện, tháng 6 cho xác thực và tháng 7 cho đánh giá. Tập tham chiếu của LRE và MWN được tách từ hồ sơ thật tháng 5, 128 hồ sơ mỗi lớp ở chế độ full, và giữ nguyên giữa các phiên bản. Pipeline kiểm mã hàng, nhãn, tháng, tuổi và tỷ lệ lớp của các tập trước khi chạy. Tăng cường chỉ được áp dụng cho tập huấn luyện chính.
 
+## Phân công và tổng hợp V1–V6
+
+Sáu thành viên phụ trách riêng từng phiên bản theo cùng giao thức, mỗi người bàn giao một tệp `Vn_bi_metrics.csv` (132 dòng = 22 cấu hình × 3 seed × 2 tháng). Sau đó nhóm tổng hợp thành bảng chung 792 dòng bằng [19_compare_versions.ipynb](../notebooks/data_versions/19_compare_versions.ipynb).
+
+| Phiên bản | Thành viên phụ trách | Tệp nguồn bàn giao |
+|---|---|---|
+| V1 | Hoàng Phong (Đinh Hoàng Phong) | `demo/data/bi_metrics/V1_bi_metrics.csv` |
+| V2 | Nguyễn An | `demo/data/bi_metrics/V2_bi_metrics.csv` |
+| V3 | Doanh Lê (Lê Nguyễn Hồng Doanh) | `demo/data/bi_metrics/V3_bi_metrics.csv` |
+| V4 | Tuấn Anh (Phan Tuấn Anh) | `demo/data/bi_metrics/V4_bi_metrics.csv` |
+| V5 | Ngô Trường | `demo/data/bi_metrics/V5_bi_metrics.csv` |
+| V6 | Hoàng Khang (Nguyễn Cao Hoàng Khang) | `demo/data/bi_metrics/V6_bi_metrics.csv` |
+
+Thành viên thứ bảy (Vũ Thiên An) phụ trách bảng điều khiển BI và ứng dụng web demo.
+
+Notebook tổng hợp mặc định đọc sáu CSV đã có trong [demo/data/bi_metrics/](../demo/data/bi_metrics/). Nếu có bộ bàn giao khác, đặt `SOURCE_DIR` trỏ tới thư mục chứa đủ sáu tệp.
+
 ## Chạy bằng notebook
 
 Chọn kernel đã cài `requirements.txt`. Các notebook tự tìm thư mục repo khi mở từ `BAF_project/` hoặc từ thư mục con. Thiết lập chung nằm ở [notebooks/data_versions/config.json](../notebooks/data_versions/config.json), mặc định dùng `data/raw/Base.csv`, chế độ `full` và tất cả nhóm phương pháp. Đường dẫn tương đối trong file này tính từ thư mục gốc repo.
@@ -58,7 +75,7 @@ Dữ liệu gốc, cache tiền xử lý, checkpoint, log và đầu ra trung gi
 
 ## Chạy bằng PowerShell
 
-Mở PowerShell tại thư mục gốc dự án. Đặt Base.csv của BAF tại `data/raw/Base.csv` hoặc thêm `--data "đường dẫn tới Base.csv"`. Chế độ pilot và full kiểm tra SHA-256 của Base giống đợt khảo sát cũ.
+Mở PowerShell tại thư mục gốc dự án. Đặt `Base.csv` của BAF tại `data/raw/Base.csv` hoặc thêm `--data "đường dẫn tới Base.csv"`. Chế độ `pilot` và `full` kiểm tra SHA-256 của `Base.csv` theo mã chuẩn của bộ dữ liệu.
 
 ```powershell
 $Python = 'D:\UIT\.venvs\ml-gpu\Scripts\python.exe'
@@ -67,7 +84,7 @@ $Python = 'D:\UIT\.venvs\ml-gpu\Scripts\python.exe'
 & $Python -B scripts/baf_variants.py fit --mode pilot --suites lightgbm --device cpu --output results/data_versions_pilot_no_standalone_ldam
 ```
 
-Lệnh pilot chạy LightGBM không trọng số và có trọng số lớp trên cả sáu phiên bản, với mẫu nhỏ hơn và ngân sách rút gọn. Bảng xếp hạng của lượt chạy mới nằm ở `results/data_versions_pilot_no_standalone_ldam/validation_ranking.csv`. Thêm `--versions V1 V2 V4 V5` nếu muốn chọn một phần. Có thể dùng `prepare` thay `fit` nếu chỉ cần tạo cache và kiểm tra số hàng. Khi chuyển từ prepare sang fit, giữ cùng lựa chọn phiên bản, nhóm phương pháp và thư mục kết quả.
+Lệnh pilot chạy LightGBM không trọng số và có trọng số lớp trên cả sáu phiên bản, với mẫu nhỏ hơn và ngân sách rút gọn. Bảng xếp hạng của phiên chạy nằm ở `results/data_versions_pilot_no_standalone_ldam/validation_ranking.csv`. Thêm `--versions V1 V2 V4 V5` nếu muốn chọn một phần. Có thể dùng `prepare` thay `fit` nếu chỉ cần chuẩn bị dữ liệu và kiểm tra số hàng. Khi chuyển từ `prepare` sang `fit`, giữ cùng lựa chọn phiên bản, nhóm phương pháp và thư mục kết quả.
 
 Lượt chạy đầy đủ dùng các phương pháp đã tái triển khai và đối chứng cùng mô hình. Khi cần XGBoost với loss tùy chỉnh hoặc LSR, bước `fit` tự lấy và kiểm tra mã tác giả theo khóa nguồn của dự án. Cần Git và mạng ở lần tải đầu. LSR có thêm các mô hình phụ nên cần nhiều thời gian và dung lượng đĩa hơn. Có thể chạy từng nhóm vào thư mục riêng, chẳng hạn `--suites losses meta` hoặc `--suites lsr`.
 
@@ -77,7 +94,7 @@ $Run = 'results/data_versions_full_no_standalone_ldam'
 & $Python -B scripts/baf_variants.py evaluate --mode full --suites all --device auto --output $Run
 ```
 
-Dùng thư mục mới cho phase này vì manifest của các lượt cũ ghi hash runner trước khi lọc LDAM. Dùng cùng tùy chọn và thư mục cho cả `fit` và `evaluate`. `fit` chốt cấu hình theo AP xác thực và ghi `FROZEN.json`. `evaluate` dùng cấu hình và ngưỡng đã khóa để tính kết quả trên tháng 7.
+Dùng thư mục đầu ra riêng cho cấu hình thực nghiệm không có LDAM độc lập để đảm bảo manifest nhất quán. Dùng cùng tùy chọn và thư mục cho cả `fit` và `evaluate`. `fit` chốt cấu hình theo AP xác thực và ghi `FROZEN.json`. `evaluate` dùng cấu hình và ngưỡng đã khóa để đánh giá trên tháng 7.
 
 | Nhóm | Các cấu hình |
 |---|---|
@@ -89,7 +106,7 @@ Dùng thư mục mới cho phase này vì manifest của các lượt cũ ghi ha
 
 Với `--suites all`, mỗi phiên bản V1–V6 có **22 cấu hình phương pháp** trước khi chọn siêu tham số theo AP. Phase này bỏ LDAM độc lập và giữ LDAM–DRW vì phương pháp kết hợp có áp dụng trọng số lớp theo giai đoạn. Định nghĩa LDAM dùng chung nằm trong `src/gru.py`.
 
-ROS nằm ở bước tạo phiên bản. Kết quả RUS của đợt khảo sát trước vẫn được đối chiếu ở notebook 19. Chọn từng cấu hình bằng AP xác thực ở seed đầu tiên, sau đó xếp hạng theo AP trung bình ở các seed đã chạy. Tháng 7 của Base từng được quan sát trong khảo sát trước, nên kết quả trên đó được dùng làm kết quả phát triển.
+ROS nằm ở bước chuẩn bị dữ liệu. Chọn từng cấu hình bằng AP xác thực ở seed đầu tiên, sau đó xếp hạng theo AP trung bình qua các seed đã chạy. Tháng 7 của Base được sử dụng làm tập đánh giá phát triển sau khi khóa cấu hình và ngưỡng ở tháng 6.
 
 ## Tệp kết quả
 

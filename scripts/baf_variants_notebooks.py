@@ -172,21 +172,24 @@ class Experiment:
             runner.reporting.write_csv(rows, destination)
             print("BI export", destination)
 
-    def collect_bi(self):
-        """Combine local and teammate CSVs without importing models or row data."""
-        paths = sorted(
-            path
-            for version in runner.VERSIONS
-            for path in self.run_dir(version).glob(f"methods/*/{version}_*.csv")
-        )
-        paths += [
-            path for version in runner.VERSIONS
-            if (path := self.run_dir(version) / f"{version}_bi_metrics.csv").is_file()
-        ]
-        paths += sorted(
-            path for path in (self.output / "bi_inbox").glob("*.csv")
-            if path.name.split("_", 1)[0] in runner.VERSIONS
-        )
+    def collect_bi(self, *, source_dir=None):
+        """Combine selected handoff CSVs or discover local method outputs."""
+        if source_dir is not None:
+            paths = [Path(source_dir) / f"{version}_bi_metrics.csv" for version in runner.VERSIONS]
+        else:
+            paths = sorted(
+                path
+                for version in runner.VERSIONS
+                for path in self.run_dir(version).glob(f"methods/*/{version}_*.csv")
+            )
+            paths += [
+                path for version in runner.VERSIONS
+                if (path := self.run_dir(version) / f"{version}_bi_metrics.csv").is_file()
+            ]
+            paths += sorted(
+                path for path in (self.output / "bi_inbox").glob("*.csv")
+                if path.name.split("_", 1)[0] in runner.VERSIONS
+            )
         if not paths:
             raise FileNotFoundError(
                 "Chạy các notebook 02–18 trong notebooks/reproduction/methods/ "

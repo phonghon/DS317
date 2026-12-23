@@ -46,7 +46,7 @@ Cần Python 3.11 trở lên, Node 24 như cấu hình Docker và `Base.csv` c�
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r demo/backend/requirements.txt
 .\.venv\Scripts\python.exe demo/backend/train_model.py --data data/raw/Base.csv   # ~15 giây, ghi demo/backend/artifacts/
-# (tuỳ chọn) dựng lại số liệu Dashboard dữ liệu; file đã có sẵn trong repo
+# (tuỳ chọn) cập nhật số liệu Dashboard dữ liệu; file đã có sẵn trong repo
 .\.venv\Scripts\python.exe demo/backend/build_dashboard.py --data data/raw/Base.csv  # ~8 giây
 
 # 2. Frontend (build một lần)

@@ -14,17 +14,21 @@
 | Nội dung | Tệp |
 | --- | --- |
 | Chất lượng dữ liệu và phân bố theo tháng | [EDA](results/report/eda/) |
-| So sánh V1–V6 qua ba seed trên tháng 6 và tháng 7 | [Bảng theo seed](results/report/data_versions/bi_metrics.csv) · [Bảng tổng hợp](results/report/data_versions/metrics_summary.csv) |
-| So sánh Raw và Enriched | [Bảng kết quả](results/report/enrichment_reconstruction/metrics.csv) |
-| CCRW-E, kiểm tra độ nhạy, phân tích lỗi và Gain | [Các bảng đối chiếu](results/report/ccrw_e/) |
+| So sánh V1–V6 qua ba seed trên tháng 6 và tháng 7 | [Bảng theo seed](results/report/data_versions/bi_metrics.csv) · [Bảng tổng hợp](results/report/data_versions/metrics_summary.csv) · [Notebook tổng hợp](notebooks/data_versions/19_compare_versions.ipynb) |
+| Raw–Enriched | [Bảng kết quả](results/report/enrichment_reconstruction/metrics.csv) · [Notebook](notebooks/experiments/01_enrichment.ipynb) |
+| CCRW-E, kiểm tra độ nhạy, phân tích lỗi và Gain | [Các bảng đối chiếu](results/report/ccrw_e/) · [Notebook](notebooks/experiments/02_ccrw_e.ipynb) |
 
 Tháng 0–5 dùng để huấn luyện. Tháng 6 dùng để chọn cấu hình theo AP và chốt ngưỡng. Tháng 7 dùng để đánh giá cấu hình đã chốt. [Hướng dẫn đọc số liệu báo cáo](results/report/README.md)
+
+Mở [notebook EDA](notebooks/eda/01_BAF_EDA.ipynb) và chọn **Run All**. Notebook đọc `Base.csv`, phân tích chất lượng dữ liệu và xuất sáu biểu đồ cùng các bảng CSV. Bạn có thể chạy notebook độc lập với `Base.csv` và các thư viện ghi ở đầu notebook.
 
 ## Mở web demo
 
 Web minh họa quy trình nộp hồ sơ, chấm điểm và rà soát cảnh báo, kèm dashboard kết quả. Web đọc số liệu từ `demo/data/bi_metrics/` và `results/report/`. [Cách cài và chạy](demo/README.md)
 
 ## Mã nguồn
+
+[Mã nguồn theo từng phần, bảng đối chiếu báo cáo và hướng dẫn kiểm tra](docs/REPRODUCIBILITY.md).
 
 ```text
 data/raw/       Vị trí đặt bộ dữ liệu gốc Base.csv

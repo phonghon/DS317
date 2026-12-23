@@ -18,13 +18,17 @@
 
 BAF Base có 1.000.000 hồ sơ, trong đó 11.029 hồ sơ gian lận (1,1029%). Tỷ lệ gian lận là 1,3405% ở tháng 6 và 1,4746% ở tháng 7. Theo quy ước làm sạch dùng trong mã, hai biến có tỷ lệ thiếu cao nhất là `intended_balcon_amount` (74,2523%) và `prev_address_months_count` (71,2920%).
 
-Bảng BI đã xác minh có **792 dòng** của V1–V6, đủ 22 cấu hình × 3 seed × 2 tháng cho mỗi phiên bản. V2, V3, V4 và V6 dùng CSV bàn giao. Bảng `partition_counts.csv` dùng kiểm kê phân vùng lưu tại máy của V1 và V5. Bảng `train_sampling_targets.csv` ghi riêng các số đếm suy ra từ quy tắc tăng cường cho V2, V3, V4 và V6. Trong số liệu theo seed, tháng 6 dùng chọn cấu hình, tháng 7 dùng đánh giá các cấu hình đã khóa. `ap_mean` là trung bình AP qua ba seed và `ap_std` là độ lệch chuẩn mẫu.
+Bảng BI chính thức có **792 dòng** của V1–V6, tổng hợp từ sáu tệp `Vn_bi_metrics.csv` do sáu thành viên phụ trách riêng từng phiên bản bàn giao (**V1** – Hoàng Phong, **V2** – Nguyễn An, **V3** – Doanh Lê, **V4** – Tuấn Anh, **V5** – Ngô Trường, **V6** – Hoàng Khang), đủ 22 cấu hình × 3 seed × 2 tháng cho mỗi phiên bản. Bảng `partition_counts.csv` ghi kiểm kê phân vùng của V1 và V5. Bảng `train_sampling_targets.csv` ghi quy tắc tăng cường cho cả sáu phiên bản. Trong số liệu theo seed, tháng 6 dùng chọn cấu hình, tháng 7 dùng đánh giá cấu hình đã khóa. `ap_mean` là trung bình AP qua ba seed và `ap_std` là độ lệch chuẩn mẫu.
+
+Khi đọc AP tháng 7 (trung bình ba seed), cần phân biệt rõ hai phạm vi:
+- **Cao nhất trong toàn bộ bảng V1–V6 (132 cấu hình):** `V2 / xgboost / xgb_focal` đạt **0,218409 ± 0,001316** (AP T6: 0,180195), tiếp theo là `V1 / xgboost / xgb_weighted` đạt **0,217904 ± 0,000447** (AP T6: 0,180335).
+- **Cao nhất trong nhóm sáu cấu hình đứng đầu T6:** `V2 / xgboost / xgb_none` đạt **0,217877 ± 0,000977** (AP T6: 0,180926, đứng thứ ba trên T6 sau `V3 / lgbm_none` 0,181546 và `V1 / lgbm_none` 0,181468).
 
 Biểu đồ chọn một cấu hình theo thứ tự bảng để trình bày khi có đồng hạng AP tháng 6. CSV đi kèm giữ tất cả cấu hình đồng hạng và AP tháng 7 tương ứng.
 
 ## So sánh Raw và đặc trưng làm giàu
 
-Bảng Raw–Enriched trong báo cáo lấy AP tháng 7 từ một lượt thực nghiệm trên BAF Base với seed 317. [Mã thực nghiệm](../../scripts/enrichment/README.md). Cột chênh lệch lấy AP của cấu hình có thêm đặc trưng trừ AP Raw của cùng mô hình. [CSV AP T6 và T7](enrichment_reconstruction/metrics.csv) · [Cấu hình đặc trưng](enrichment_reconstruction/prepared_manifest.json) · [Cấu hình đối sánh](enrichment_reconstruction/evaluation_manifest.json).
+Bảng Raw–Enriched trong báo cáo lấy AP tháng 6 và tháng 7 trên BAF Base với seed 317. [Mã thực nghiệm](../../scripts/enrichment/README.md). Cột chênh lệch lấy AP của cấu hình có thêm đặc trưng trừ AP Raw của cùng mô hình. [CSV AP T6 và T7](enrichment_reconstruction/metrics.csv) · [Cấu hình đặc trưng](enrichment_reconstruction/prepared_manifest.json) · [Cấu hình đối sánh](enrichment_reconstruction/evaluation_manifest.json).
 
 ## CCRW‑E là thực nghiệm bổ sung
 
@@ -65,7 +69,7 @@ Trung bình mỗi seed, **98** hồ sơ gian lận chỉ CW cảnh báo và **26
 
 Nhóm không có ô thiếu chỉ có 10 hồ sơ gian lận. Kết quả theo ô thiếu và theo tuổi mang tính mô tả. Các nhóm tuổi và nhóm thiếu có thể chồng nhau. So sánh tại ngưỡng khóa phản ánh hai mức cảnh báo khác nhau. AP dùng thêm điểm dự đoán toàn bộ để đánh giá chất lượng xếp hạng.
 
-## Tái tạo bộ số liệu
+## Tổng hợp bộ số liệu báo cáo
 
 Trình xuất dùng `Base.csv` đúng SHA-256, CSV bàn giao chế độ `full` và điểm dự đoán đã lưu. Lệnh chỉ đọc các kết quả, tính lại thống kê và biểu đồ. Tệp [SOURCE_MANIFEST.json](SOURCE_MANIFEST.json) ghi nguồn và mã băm để đối chiếu trên máy có dữ liệu.
 

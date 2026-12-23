@@ -121,6 +121,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", default=str(ROOT / "data/raw/Base.csv"))
     parser.add_argument("--threads", type=int, default=8)
+    parser.add_argument("--artifacts", type=Path, default=ARTIFACTS)
     args = parser.parse_args()
 
     if baf.sha256(args.data) != pipeline.BASE_SHA256:
@@ -176,12 +177,12 @@ def main():
     gain = gain.groupby(level=0).sum().sort_values(ascending=False)
     importance = [{"feature": f, "gain": float(g)} for f, g in gain.items()]
 
-    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    args.artifacts.mkdir(parents=True, exist_ok=True)
     # LightGBM's C writer fails on non-ASCII paths (e.g. "Đại học"), so write from Python.
-    (ARTIFACTS / "model.txt").write_text(booster_text, encoding="utf-8")
-    joblib.dump(encoder, ARTIFACTS / "encoder.joblib")
-    samples.to_csv(ARTIFACTS / "samples.csv", index=False)
-    day.to_csv(ARTIFACTS / "day.csv", index=False)
+    (args.artifacts / "model.txt").write_text(booster_text, encoding="utf-8")
+    joblib.dump(encoder, args.artifacts / "encoder.joblib")
+    samples.to_csv(args.artifacts / "samples.csv", index=False)
+    day.to_csv(args.artifacts / "day.csv", index=False)
     meta = {
         "model": "LightGBM (lgbm_none), data scenario V1",
         "seed": SEED,
@@ -210,7 +211,7 @@ def main():
         "schema": feature_schema(parts["train"]),
         "base_sha256": baf.sha256(args.data),
     }
-    baf.write_json(ARTIFACTS / "meta.json", meta)
+    baf.write_json(args.artifacts / "meta.json", meta)
     print(json.dumps({"threshold": threshold, **{k: v["ap"] for k, v in metrics.items()},
                       "fit_seconds": round(fit_seconds, 1), "max_abs_diff_vs_report": worst}, indent=2))
     if worst > 1e-6:

@@ -26,6 +26,8 @@ REC, PERM và các kiểm tra cơ chế trong thuyết minh thuộc các lượt
 
 ## Chạy từ repo root
 
+Có thể chạy toàn bộ quy trình (huấn luyện, khóa ngưỡng, đánh giá T7, khảo sát D1–D3, phân tích lỗi và Gain) qua [notebook CCRW-E](../notebooks/experiments/02_ccrw_e.ipynb), hoặc gọi trực tiếp từng script bên dưới.
+
 Kiểm tra nhanh trên 2.048 hồ sơ giả lập. Runner kiểm tra luồng cả ba seed LightGBM với tối đa 30 cây và lưu riêng kết quả có nhãn `SYNTHETIC`.
 
 ```powershell

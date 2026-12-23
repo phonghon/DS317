@@ -13,6 +13,7 @@ import pandas as pd
 from sklearn.metrics import average_precision_score
 
 from baf_ccrw_e import ROOT, baf, reporting
+from baf_eda import export_eda, save_plot
 from baf_variants_notebooks import BI_COLUMNS, BI_KEYS
 from data_versions import BASE_SHA256, VERSIONS
 
@@ -20,32 +21,6 @@ from data_versions import BASE_SHA256, VERSIONS
 def setup_output(root):
     for name in ("eda", "data_versions", "ccrw_e"):
         (root / name).mkdir(parents=True, exist_ok=True)
-
-
-def save_plot(fig, output):
-    fig.savefig(output, dpi=160, bbox_inches="tight", facecolor="white")
-    plt.close(fig)
-
-
-def eda(frame, output):
-    month = frame.groupby("month").fraud_bool.agg(rows="size", fraud="sum").reset_index()
-    month["legit"] = month["rows"] - month["fraud"]
-    month["fraud_share"] = month["fraud"] / month["rows"]
-    columns = baf.clean_features(frame)
-    missing = columns.isna().sum().rename("missing_rows").sort_values(ascending=False).rename_axis("feature").reset_index()
-    missing["missing_share"] = missing["missing_rows"] / len(frame)
-    reporting.write_csv(month, output / "class_by_month.csv")
-    reporting.write_csv(missing, output / "missing_by_feature.csv")
-
-    fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 3.8), layout="constrained", gridspec_kw={"width_ratios": [0.9, 1.3]})
-    ax.bar(month["month"], month.fraud_share * 100, color=["#197d78"] * 6 + ["#bb7428", "#7953a1"])
-    ax.set(xlabel="Tháng", ylabel="Tỷ lệ gian lận (%)", title="Gian lận theo tháng", xticks=month["month"])
-    top = missing[missing.missing_rows.gt(0)].head(8).iloc[::-1]
-    bx.barh(top.feature, top.missing_share * 100, color="#197d78")
-    bx.set(xlabel="Tỷ lệ thiếu (%)", title="Biến có giá trị thiếu sau làm sạch")
-    for axis in (ax, bx):
-        axis.spines[["top", "right"]].set_visible(False)
-    save_plot(fig, output / "base_overview.png")
 
 
 def validation_leaders(summary, output):
@@ -260,7 +235,7 @@ def main():
         raise ValueError("Expected audited BAF Base.csv")
     frame = baf.load_data(data)
     setup_output(args.output)
-    eda(frame, args.output / "eda")
+    export_eda(frame, args.output / "eda", detailed=False)
     sources = versions_report(args.full, args.output / "data_versions")
     sources += ccrw_e_report(frame, args.pilot, args.rolling, args.output / "ccrw_e")
     reporting.save_json(args.output / "SOURCE_MANIFEST.json", {
