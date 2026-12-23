@@ -1,0 +1,13 @@
+component,rows,fraud,method
+1,19800,207,K-means
+2,14700,582,K-means
+3,16611,231,K-means
+4,2962,30,K-means
+5,14138,270,K-means
+6,28632,108,K-means
+1,3304,20,GMM
+2,21501,463,GMM
+3,26621,593,GMM
+4,14265,138,GMM
+5,26082,208,GMM
+6,5070,6,GMM

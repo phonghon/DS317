@@ -6,8 +6,8 @@
 
 - [Báo cáo cuối · PDF](docs/report/DS317_Final_Report.pdf)
 - [Slide thuyết trình · PDF](docs/slides/DS317_Presentation.pdf)
-- [Thuyết minh · Word](docs/proposal/DS317_Thuyet_minh_BAF.docx)
-- [Phụ lục thuyết minh · Word](docs/proposal/DS317_Phu_luc_thuyet_minh_BAF.docx)
+- [Thuyết minh · Word](docs/proposal/DS317_Thuyet_minh_BAF.docx) · [PDF](docs/proposal/DS317_Thuyet_minh_BAF.pdf)
+- [Phụ lục thuyết minh · Word](docs/proposal/DS317_Phu_luc_thuyet_minh_BAF.docx) · [PDF](docs/proposal/DS317_Phu_luc_thuyet_minh_BAF.pdf)
 
 ## Số liệu đối chiếu
 

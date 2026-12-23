@@ -28,7 +28,7 @@ Biểu đồ chọn một cấu hình theo thứ tự bảng để trình bày k
 
 ## So sánh Raw và đặc trưng làm giàu
 
-Bảng Raw–Enriched trong báo cáo lấy AP tháng 6 và tháng 7 trên BAF Base với seed 317. [Mã thực nghiệm](../../scripts/enrichment/README.md). Cột chênh lệch lấy AP của cấu hình có thêm đặc trưng trừ AP Raw của cùng mô hình. [CSV AP T6 và T7](enrichment_reconstruction/metrics.csv) · [Cấu hình đặc trưng](enrichment_reconstruction/prepared_manifest.json) · [Cấu hình đối sánh](enrichment_reconstruction/evaluation_manifest.json).
+Bảng Raw–Enriched trong báo cáo lấy AP tháng 6 và tháng 7 trên BAF Base với seed 317. [Mã thực nghiệm](../../scripts/enrichment/README.md). Cột chênh lệch lấy AP của cấu hình có thêm đặc trưng trừ AP Raw của cùng mô hình. [CSV AP T6 và T7](enrichment_reconstruction/metrics.csv) · [Cấu hình đặc trưng](enrichment_reconstruction/prepared_manifest.json) · [Cấu hình đối sánh](enrichment_reconstruction/evaluation_manifest.json) · [Số hồ sơ và ca gian lận theo cụm T7](enrichment_reconstruction/cluster_t7.csv).
 
 ## CCRW‑E là thực nghiệm bổ sung
 
@@ -39,18 +39,20 @@ Bảng Raw–Enriched trong báo cáo lấy AP tháng 6 và tháng 7 trên BAF B
 | TP, FP, FN, TN theo nhóm hồ sơ và seed | [CSV](ccrw_e/error_slices_by_seed.csv) |
 | Hồ sơ chỉ một trong hai phương pháp CW và CCRW‑E cảnh báo | [CSV](ccrw_e/alert_disagreements_by_seed.csv) |
 | Recall và FPR theo nhóm ở tháng 7 | [PNG](ccrw_e/error_slices.png) |
-| Gain của CW và CCRW‑E theo thuộc tính và seed | [CSV](ccrw_e/feature_gain_by_seed.csv) |
+| Gain của CW và CCRW‑E theo thuộc tính và seed | [CSV](ccrw_e/feature_gain_by_seed.csv) · [PNG](ccrw_e/feature_gain.png) |
+| So sánh ở cùng 4.842 lượt rà soát | [CSV](ccrw_e/fixed_budget_by_seed.csv) |
+| Hai hồ sơ gần ngưỡng ở seed 42 | [JSON](ccrw_e/threshold_examples.json) |
 
-Trên V1 tháng 7, AP trung bình của CW là **0,214023**, so với **0,211397** của CCRW‑E. Bản CCRW‑E dùng hai tháng gần nhất tốt nhất trong lưới khảo sát D1–D3 vẫn có AP thấp hơn CW ở 9/9 cặp cửa sổ–seed trên tháng kế tiếp. U, CW và CCRW-E dùng cùng mô hình nền LightGBM trên V1.
+Trên V1 tháng 7, AP trung bình của CW là **0,214023**, so với **0,211782** của CCRW‑E. Bản CCRW‑E dùng hai tháng gần nhất tốt nhất trong lưới khảo sát D1–D3 vẫn có AP thấp hơn CW ở 9/9 cặp cửa sổ–seed trên tháng kế tiếp. U, CW và CCRW-E dùng cùng mô hình nền LightGBM trên V1.
 
 ### Gain theo thuộc tính
 
-Gain được trích từ các mô hình LightGBM V1 đã lưu ở lần chạy `fit_20261208_205114_d30afbb5`. Với mỗi mô hình, cộng Gain của các cột one-hot về thuộc tính gốc rồi chia cho tổng Gain để thu được `gain_share`. Lấy trung bình `gain_share` qua seed 42, 317 và 2026 để đối chiếu hình trong báo cáo. Ví dụ, tình trạng nhà ở chiếm 24,43% ở CW và 25,61% ở CCRW‑E. CSV ghi mã băm từng mô hình để đối chiếu với bảng tháng 7.
+Gain được trích từ các mô hình LightGBM V1 đã lưu ở lần chạy `fit_20261223_152547_08a2bfbf`. Với mỗi mô hình, cộng Gain của các cột one-hot về thuộc tính gốc rồi chia cho tổng Gain để thu được `gain_share`. Lấy trung bình `gain_share` qua seed 42, 317 và 2026 để đối chiếu hình trong báo cáo. Ví dụ, tình trạng nhà ở chiếm 24,43% ở CW và 25,31% ở CCRW‑E. CSV ghi mã băm từng mô hình để đối chiếu với bảng tháng 7.
 
 Xuất lại CSV từ run đã lưu:
 
 ~~~powershell
-python scripts/ccrw_e/export_feature_gain.py --run results/ccrw_e/v1_pilot/fit_20261208_205114_d30afbb5 --output results/ccrw_e/feature_gain_by_seed.csv
+python scripts/ccrw_e/export_feature_gain.py --run results/ccrw_e/v1_pilot/fit_20261223_152547_08a2bfbf --output results/ccrw_e/feature_gain_by_seed.csv
 ~~~
 
 ### Phân tích lỗi tháng 7
@@ -59,13 +61,13 @@ Mỗi phương pháp dùng ngưỡng cảnh báo riêng đã chốt từ tháng 
 
 | Nhóm | Hồ sơ gian lận | Recall CW | Recall CCRW‑E | FPR CW | FPR CCRW‑E |
 |---|---:|---:|---:|---:|---:|
-| Toàn bộ | 1.428 | 53,48% | 48,46% | 4,04% | 3,33% |
-| Dưới 50 tuổi | 1.010 | 46,86% | 41,16% | 3,17% | 2,49% |
-| Từ 50 tuổi | 418 | 69,46% | 66,11% | 9,94% | 9,04% |
-| Có ít nhất một ô thiếu | 1.418 | 53,86% | 48,80% | 4,30% | 3,54% |
-| Không có ô thiếu | 10 | 0,00% | 0,00% | 0,08% | 0,08% |
+| Toàn bộ | 1.428 | 53,48% | 47,67% | 4,04% | 3,22% |
+| Dưới 50 tuổi | 1.010 | 46,86% | 40,36% | 3,17% | 2,40% |
+| Từ 50 tuổi | 418 | 69,46% | 65,31% | 9,94% | 8,78% |
+| Có ít nhất một ô thiếu | 1.418 | 53,86% | 48,00% | 4,30% | 3,42% |
+| Không có ô thiếu | 10 | 0,00% | 0,00% | 0,08% | 0,05% |
 
-Trung bình mỗi seed, **98** hồ sơ gian lận chỉ CW cảnh báo và **26,33** hồ sơ gian lận chỉ CCRW‑E cảnh báo. Số cảnh báo sai giảm khoảng **676,67** hồ sơ mỗi seed, đồng thời số gian lận phát hiện giảm khoảng **71,67**. Mức giảm recall lớn hơn ở nhóm dưới 50 tuổi, khoảng **5,71 điểm phần trăm**, so với **3,35 điểm phần trăm** ở nhóm từ 50 tuổi.
+Trung bình mỗi seed, **109,67** hồ sơ gian lận chỉ CW cảnh báo và **26,67** hồ sơ gian lận chỉ CCRW‑E cảnh báo. Tại ngưỡng đã khóa, CCRW‑E giảm trung bình **789,67** cảnh báo sai và phát hiện ít hơn **83** ca gian lận. Với cùng **4.842** lượt rà soát, CCRW‑E phát hiện ít hơn CW trung bình **10,67** ca.
 
 Nhóm không có ô thiếu chỉ có 10 hồ sơ gian lận. Kết quả theo ô thiếu và theo tuổi mang tính mô tả. Các nhóm tuổi và nhóm thiếu có thể chồng nhau. So sánh tại ngưỡng khóa phản ánh hai mức cảnh báo khác nhau. AP dùng thêm điểm dự đoán toàn bộ để đánh giá chất lượng xếp hạng.
 
@@ -75,8 +77,8 @@ Trình xuất dùng `Base.csv` đúng SHA-256, CSV bàn giao chế độ `full` 
 
 ```powershell
 python -B scripts/build_report_artifacts.py `
-  --pilot results/ccrw_e/v1_pilot/fit_20261208_205114_d30afbb5 `
-  --rolling results/ccrw_e/rolling/tune_20261208_211051_dad5787a
+  --pilot results/ccrw_e/v1_pilot/fit_20261223_152547_08a2bfbf `
+  --rolling results/ccrw_e/rolling/tune_20261223_153151_9b0bbcbf
 ```
 
 Khi có CSV bàn giao còn thiếu, đặt `Vn_bi_metrics.csv` vào `results/data_versions_team/full/Vn/` rồi xuất lại. Trình xuất kiểm tra schema, seed, cấu hình đã khóa và mã băm phân vùng trước khi gộp. Sau khi clone, có thể xem ngay các số liệu tổng hợp trong thư mục này.
